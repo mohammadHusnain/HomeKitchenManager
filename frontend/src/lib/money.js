@@ -10,6 +10,9 @@ export function formatRupees(paisa) {
   return `${paisa < 0 ? '−' : ''}Rs ${text}`
 }
 
+/** 33.75 becomes "33.75%". There is no margin when nothing was sold. */
+export const formatPercent = (value) => (value === null ? 'None' : `${value < 0 ? '−' : ''}${Math.abs(value)}%`)
+
 /** What a person typed, such as "1,300.50", becomes paisa. Anything else becomes NaN. */
 export function rupeesToPaisa(text) {
   const clean = String(text ?? '').replace(/[,\s]/g, '')

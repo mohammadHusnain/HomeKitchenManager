@@ -16,7 +16,8 @@ export function useForm({ initial, schema, toRequest = (values) => values, send,
 
   const set = (name, value) => {
     setValues((now) => ({ ...now, [name]: value }))
-    if (errors[name]) setErrors(({ [name]: _solved, ...others }) => others)
+    // Changing a list, such as the recipe, also clears the errors of its rows.
+    setErrors((now) => Object.fromEntries(Object.entries(now).filter(([key]) => key !== name && !key.startsWith(`${name}.`))))
   }
 
   const submit = async (event) => {

@@ -1,4 +1,5 @@
-import { ChevronDown, Minus, Plus } from 'lucide-react'
+import { useState } from 'react'
+import { ChevronDown, Eye, EyeOff, Minus, Plus } from 'lucide-react'
 import { cx } from '../lib/cx.js'
 import { useFieldProps } from './Field.jsx'
 
@@ -6,6 +7,19 @@ const box = 'w-full min-w-0 rounded-control border border-control bg-surface tex
 
 export function Input({ className, ...rest }) {
   return <input {...useFieldProps()} className={cx(box, 'min-h-control px-3', className)} {...rest} />
+}
+
+export function PasswordInput(props) {
+  const [isVisible, setIsVisible] = useState(false)
+  const Icon = isVisible ? EyeOff : Eye
+  return (
+    <span className="relative block">
+      <Input type={isVisible ? 'text' : 'password'} className="pr-12" {...props} />
+      <button type="button" aria-label={isVisible ? 'Hide password' : 'Show password'} aria-pressed={isVisible} onClick={() => setIsVisible(!isVisible)} className="absolute top-0 right-0 flex size-control items-center justify-center rounded-control text-primary hover:text-primary-strong">
+        <Icon aria-hidden="true" className="size-icon" />
+      </button>
+    </span>
+  )
 }
 
 export function Textarea({ className, rows = 4, ...rest }) {

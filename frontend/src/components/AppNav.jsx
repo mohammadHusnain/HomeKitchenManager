@@ -21,14 +21,14 @@ function NavRows({ links, onNavigate }) {
 /** The left column on computers. `account` is shown at the bottom. */
 export function Sidebar({ links, extra = [], account }) {
   return (
-    <div className="sticky top-0 hidden h-dvh w-sidebar shrink-0 flex-col gap-4 overflow-y-auto border-r border-line bg-surface p-3 lg:flex print:hidden">
+    <header className="sticky top-0 hidden h-dvh w-sidebar shrink-0 flex-col gap-4 overflow-y-auto border-r border-line bg-surface p-3 lg:flex print:hidden">
       <Logo short to={links[0].to} />
       <nav aria-label="App" className="flex flex-col gap-1"><NavRows links={links} /></nav>
       <div className="mt-auto flex flex-col gap-1 border-t border-line pt-3">
         {account && <div className="px-3 pb-2">{account}</div>}
         <NavRows links={extra} />
       </div>
-    </div>
+    </header>
   )
 }
 

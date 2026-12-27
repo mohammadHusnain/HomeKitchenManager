@@ -87,6 +87,7 @@
     .stack-table tr { padding: 12px 0; border-bottom: 1px solid var(--color-line); }
     .stack-table td { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 4px 0; text-align: right; }
     .stack-table td::before { content: attr(data-label); color: var(--color-muted); text-align: left; flex-shrink: 0; }
+    .stack-table td[data-label=''] { justify-content: flex-end; }
     .stack-table td[data-label='']::before { content: none; }
     .stack-table td.lead { display: block; text-align: left; }
     .stack-table td.lead::before { content: none; }
@@ -120,6 +121,7 @@
 @layer components {
   .skip-link { position: fixed; top: 8px; left: 8px; z-index: 60; transform: translateY(-200%); }
   .skip-link:focus { transform: none; }
+  .order-bar { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
   .bottom-bar { padding-bottom: env(safe-area-inset-bottom); }
   .app-main { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
   @media (width >= 64rem) {
@@ -155,3 +157,12 @@
   details .turns { transition: transform 200ms var(--ease-standard); }
   details[open] .turns { transform: rotate(180deg); }
 }
+
+/* Shown only while the sample data of Stage 4 is switched on. Removed in Stage 5. */
+@layer components {
+  .sample-label { @apply pointer-events-none fixed top-2 right-2 z-50 rounded-control bg-turmeric px-2 text-sm font-semibold text-ink; }
+}
+
+/* The text of the profit chart, drawn by Recharts. */
+.chart text { font-size: var(--text-sm); font-weight: var(--font-weight-semibold); }
+.chart .name { fill: var(--color-ink); font-size: var(--text-base); font-weight: var(--font-weight-normal); }

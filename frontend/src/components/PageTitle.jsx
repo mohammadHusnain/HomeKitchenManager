@@ -7,7 +7,7 @@ export function PageTitle({ title, action, children }) {
         <h1 className="text-2xl md:text-3xl">{title}</h1>
         {children && <p className="mt-1 text-muted">{children}</p>}
       </div>
-      {action}
+      {action && <div className="flex flex-wrap gap-2 print:hidden">{action}</div>}
     </div>
   )
 }

@@ -15,10 +15,10 @@ export function EmptyState({ picture, title, action, children }) {
 }
 
 /** Shown when loading failed. */
-export function ErrorState({ title = 'This did not load', message, onRetry }) {
+export function ErrorState({ title = 'This did not load', message, heading: Heading = 'h2', onRetry }) {
   return (
     <div role="alert" className="flex flex-col items-center gap-3 px-4 py-12 text-center">
-      <h2 className="text-xl">{title}</h2>
+      <Heading className="text-xl">{title}</Heading>
       <p className="max-w-form text-muted">{message ?? 'Check your internet connection and try again.'}</p>
       {onRetry && <Button look="quiet" icon={RotateCw} onClick={onRetry}>Try again</Button>}
     </div>

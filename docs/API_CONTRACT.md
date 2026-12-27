@@ -676,7 +676,7 @@ An unknown, hidden or other kitchen's ingredient gives `VALIDATION_FAILED` with 
 | `date` | Optional date. If missing, today and later (D46) |
 | `status` | Optional: `new`, `accepted`, `cooking`, `ready`, `delivered`, `rejected` or `cancelled` |
 
-**Success: 200.** `days` counts accepted and cooking orders (D45), and does not change with the status filter.
+**Success: 200.** `days` counts accepted and cooking orders (D45), and does not change with the status filter. New orders come first, then the earliest delivery day, then the oldest order.
 
 ```json
 {

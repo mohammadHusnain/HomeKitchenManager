@@ -1,0 +1,24 @@
+// Date rules used by the pages and the backend.
+// A date such as "2026-12-28" is a day in Pakistan. Pakistan is always 5 hours ahead of UTC.
+
+const asDate = (date) => new Date(`${date}T00:00:00Z`)
+
+export const todayInPakistan = (now = new Date()) => new Date(now.getTime() + 5 * 60 * 60 * 1000).toISOString().slice(0, 10)
+
+export function addDays(date, count) {
+  const day = asDate(date)
+  day.setUTCDate(day.getUTCDate() + count)
+  return day.toISOString().slice(0, 10)
+}
+
+/** The Monday of the week that holds this date. */
+export const mondayOf = (date) => addDays(date, -((asDate(date).getUTCDay() + 6) % 7))
+
+/** Seven days, starting with this one. */
+export const sevenDays = (start) => Array.from({ length: 7 }, (_, index) => addDays(start, index))
+
+/** Orders for a day close the evening before, at the kitchen's closing time. */
+export const closesAt = (date, closingTime) => `${addDays(date, -1)}T${closingTime}:00+05:00`
+
+/** An order that arrives exactly at the closing time is too late. */
+export const isClosed = (date, closingTime, now = new Date()) => now.getTime() >= new Date(closesAt(date, closingTime)).getTime()

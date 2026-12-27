@@ -10,7 +10,7 @@ export function MenuDish({ dish, quantity, onChange, disabled = false }) {
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line py-4 last:border-b-0">
       <CategoryPicture category={dish.category} className="size-16 shrink-0" />
-      <div className="min-w-0 flex-1">
+      <div className="min-w-stepper flex-1">
         <h3 dir="auto" className="text-lg">{dish.dish_name}</h3>
         {dish.description && <p dir="auto" className="text-muted">{dish.description}</p>}
         <p className="flex flex-wrap gap-x-3">
