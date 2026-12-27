@@ -16,7 +16,7 @@ import { TextLink } from '../../components/TextLink.jsx'
 import { useToast } from '../../components/Toast.jsx'
 import { WeekSwitch } from '../../components/WeekSwitch.jsx'
 import { download } from '../../lib/api.js'
-import { mondayOf, todayInPakistan } from '../../lib/dates.js'
+import { dateParam, mondayOf, todayInPakistan } from '../../lib/dates.js'
 import { formatPercent } from '../../lib/money.js'
 import { useMe, useReport } from '../../lib/queries.js'
 
@@ -26,7 +26,7 @@ const ProfitChart = lazy(() => import('./ProfitChart.jsx'))
 export default function Reports() {
   const [params, setParams] = useSearchParams()
   const thisWeek = mondayOf(todayInPakistan())
-  const week = mondayOf(params.get('week') ?? thisWeek)
+  const week = mondayOf(dateParam(params, 'week') ?? thisWeek)
   const report = useReport(week)
   const { kitchen } = useMe().data
   const hasDishes = report.data?.dishes.length > 0

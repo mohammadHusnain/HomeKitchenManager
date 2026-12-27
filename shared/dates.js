@@ -3,6 +3,12 @@
 
 const asDate = (date) => new Date(`${date}T00:00:00Z`)
 
+/** True for "2026-02-28", false for "2026-02-30" and for any other text. */
+export function isRealDate(text) {
+  const day = asDate(text)
+  return /^\d{4}-\d{2}-\d{2}$/.test(text) && !Number.isNaN(day.getTime()) && day.toISOString().startsWith(text)
+}
+
 export const todayInPakistan = (now = new Date()) => new Date(now.getTime() + 5 * 60 * 60 * 1000).toISOString().slice(0, 10)
 
 export function addDays(date, count) {

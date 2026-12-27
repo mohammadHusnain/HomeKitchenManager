@@ -158,11 +158,6 @@
   details[open] .turns { transform: rotate(180deg); }
 }
 
-/* Shown only while the sample data of Stage 4 is switched on. Removed in Stage 5. */
-@layer components {
-  .sample-label { @apply pointer-events-none fixed top-2 right-2 z-50 rounded-control bg-turmeric px-2 text-sm font-semibold text-ink; }
-}
-
 /* The text of the profit chart, drawn by Recharts. */
 .chart text { font-size: var(--text-sm); font-weight: var(--font-weight-semibold); }
 .chart .name { fill: var(--color-ink); font-size: var(--text-base); font-weight: var(--font-weight-normal); }

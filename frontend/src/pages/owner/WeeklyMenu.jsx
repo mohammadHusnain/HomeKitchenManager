@@ -11,7 +11,7 @@ import { ShareLink } from '../../components/ShareLink.jsx'
 import { WeekGrid } from '../../components/WeekGrid.jsx'
 import { WeekSwitch } from '../../components/WeekSwitch.jsx'
 import { api } from '../../lib/api.js'
-import { longDate, mondayOf, shortDate, todayInPakistan } from '../../lib/dates.js'
+import { dateParam, longDate, mondayOf, shortDate, todayInPakistan } from '../../lib/dates.js'
 import { useAction, useMenu } from '../../lib/queries.js'
 import { AddToMenu, ChangeLimit } from './MenuForms.jsx'
 
@@ -20,7 +20,7 @@ const reasons = { hidden: 'was deleted', already_there: 'is already there', day_
 export default function WeeklyMenu() {
   const [params, setParams] = useSearchParams()
   const today = todayInPakistan()
-  const week = mondayOf(params.get('week') ?? today)
+  const week = mondayOf(dateParam(params, 'week') ?? today)
   const menu = useMenu(week)
   const [adding, setAdding] = useState(null)
   const [editing, setEditing] = useState(null)

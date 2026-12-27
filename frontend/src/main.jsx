@@ -3,10 +3,11 @@ import { createRoot, hydrateRoot } from 'react-dom/client'
 import { createBrowserRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { App } from './App.jsx'
+import { Crash } from './pages/Crash.jsx'
 import './styles/index.css'
 
 // One browser route holds the whole app. The real pages are listed in App.jsx.
-const router = createBrowserRouter([{ path: '*', element: <App /> }])
+const router = createBrowserRouter([{ path: '*', element: <App />, errorElement: <Crash /> }])
 const app = <StrictMode><RouterProvider router={router} /></StrictMode>
 const root = document.getElementById('root')
 

@@ -6,7 +6,7 @@ import { Button } from '../components/Button.jsx'
 import { Field } from '../components/Field.jsx'
 import { Input, Textarea } from '../components/Inputs.jsx'
 import { PageHead } from '../components/PageHead.jsx'
-import { api, ApiError } from '../lib/api.js'
+import { api } from '../lib/api.js'
 import { useForm } from '../lib/useForm.js'
 
 const questions = [
@@ -30,19 +30,16 @@ function Question({ title, children }) {
   )
 }
 
-/** The backend gets this address in Stage 5. Until then the form says so and never pretends to send. */
-const sendMessage = (message) => api.post('/public/contact', message).catch((error) => {
-  throw error.status === 404 ? new ApiError({ message: 'This form is not available yet. Nothing was sent.' }) : error
-})
-
 const empty = { name: '', email: '', message: '' }
+// The form disappears after sending, so the keyboard and the screen reader continue at the answer.
+const moveFocusHere = (box) => box?.focus()
 
 export default function Contact() {
   const [isSent, setIsSent] = useState(false)
   const form = useForm({
     schema: contactSchema,
     initial: empty,
-    send: sendMessage,
+    send: (message) => api.post('/public/contact', message),
     onDone: () => setIsSent(true),
   })
 
@@ -58,9 +55,11 @@ export default function Contact() {
           <h2 id="ask" className="text-2xl">Ask your own</h2>
           <div className="mt-4">
             {isSent ? (
-              <Alert tone="good" title="Your message was sent" action={<Button look="quiet" onClick={() => { form.reset(); setIsSent(false) }}>Write another</Button>}>
-                The person who runs this website will read it.
-              </Alert>
+              <div role="status" tabIndex={-1} ref={moveFocusHere}>
+                <Alert tone="good" title="Your message was sent" action={<Button look="quiet" onClick={() => { form.reset(); setIsSent(false) }}>Write another</Button>}>
+                  The person who runs this website will read it.
+                </Alert>
+              </div>
             ) : (
               <form onSubmit={form.submit} noValidate className="flex flex-col gap-4">
                 {form.failure && <Alert tone="bad">{form.failure}</Alert>}

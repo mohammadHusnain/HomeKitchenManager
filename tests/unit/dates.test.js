@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { addDays, closesAt, isClosed, mondayOf, sevenDays, todayInPakistan } from '../../shared/dates.js'
+import { addDays, closesAt, isClosed, isRealDate, mondayOf, sevenDays, todayInPakistan } from '../../shared/dates.js'
 
 describe('Dates in Pakistan', () => {
   test('the day changes at midnight in Pakistan, which is 19:00 UTC', () => {
@@ -20,4 +20,8 @@ describe('Dates in Pakistan', () => {
     expect(isClosed('2026-12-29', '21:00', new Date('2026-12-28T15:59:59Z'))).toBe(false)
     expect(isClosed('2026-12-29', '21:00', new Date('2026-12-28T16:00:00Z'))).toBe(true)
   })
+})
+
+test('only real days are dates', () => {
+  expect(['2026-12-28', '2028-02-29', '2026-02-29', '2026-13-01', 'soon', '', '2026-1-1'].map(isRealDate)).toEqual([true, true, false, false, false, false, false])
 })

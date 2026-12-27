@@ -1,5 +1,10 @@
 // How dates look on the page. The date rules themselves are in shared/dates.js.
+import { isRealDate } from '@shared/dates.js'
+
 export { addDays, mondayOf, todayInPakistan } from '@shared/dates.js'
+
+/** Reads a date from the address, such as ?week=2026-12-28. Anything else there is ignored. */
+export const dateParam = (params, name) => (isRealDate(params.get(name) ?? '') ? params.get(name) : null)
 
 // A date such as "2026-12-28" is a day in Pakistan. It is read as UTC here so that
 // the computer's own time zone can never move it to the day before.

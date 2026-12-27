@@ -34,7 +34,6 @@ const Kitchens = lazy(() => import('./pages/admin/Kitchens.jsx'))
 
 // The gallery exists only while developing. The production build drops this line and the page.
 const Gallery = import.meta.env.DEV ? lazy(() => import('./pages/dev/Gallery.jsx')) : null
-const isSample = import.meta.env.DEV && import.meta.env.VITE_USE_FIXTURES === 'true'
 
 /** A new page starts at the top, as it does on any website. */
 function ScrollToTop() {
@@ -81,7 +80,6 @@ export function App() {
           </Route>
         </Route>
       </Routes>
-      {isSample && <aside className="sample-label">Sample data</aside>}
     </ToastProvider>
   )
 }

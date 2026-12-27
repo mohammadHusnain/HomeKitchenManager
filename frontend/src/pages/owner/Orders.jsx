@@ -11,14 +11,14 @@ import { PageTitle } from '../../components/PageTitle.jsx'
 import { QueryView } from '../../components/QueryView.jsx'
 import { EmptyState } from '../../components/States.jsx'
 import { Table } from '../../components/Table.jsx'
-import { dayName, longDate, shortDate } from '../../lib/dates.js'
+import { dateParam, dayName, longDate, shortDate } from '../../lib/dates.js'
 import { useOrders } from '../../lib/queries.js'
 import { OrderDrawer } from './OrderDrawer.jsx'
 import { stepNames, useStatusChange } from './order-actions.js'
 
 export default function Orders() {
   const [params, setParams] = useSearchParams()
-  const filters = { date: params.get('date') ?? '', status: params.get('status') ?? '' }
+  const filters = { date: dateParam(params, 'date') ?? '', status: Object.hasOwn(statusNames, params.get('status')) ? params.get('status') : '' }
   const orders = useOrders(filters)
   const change = useStatusChange()
   // The open order is in the address, so the dashboard can link to it.

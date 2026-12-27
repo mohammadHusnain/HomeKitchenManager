@@ -17,8 +17,6 @@ let whenLoggedOut = () => {}
 export const onLoggedOut = (listener) => { whenLoggedOut = listener }
 
 async function send(method, path, body) {
-  if (import.meta.env.DEV && import.meta.env.VITE_USE_FIXTURES === 'true') return (await import('../fixtures/api.js')).sampleApi(method, path, body)
-
   let response
   try {
     response = await fetch(`/api${path}`, {

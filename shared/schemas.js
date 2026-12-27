@@ -1,6 +1,7 @@
 // The rules for every form and API, used twice: the page checks them for quick help,
 // and the backend checks them again because a browser can be bypassed.
 import { z } from 'zod'
+import { isRealDate } from './dates.js'
 
 export const units = ['kg', 'gram', 'litre', 'ml', 'piece', 'dozen', 'pack']
 export const categoryNames = ['rice', 'curry', 'barbecue', 'bread', 'sweets', 'drinks']
@@ -25,11 +26,7 @@ const phone = z.string({ error: phoneMessage }).transform((value) => value.repla
   .pipe(z.string().regex(/^(03|\+923)\d{9}$/, phoneMessage))
   .transform((value) => value.replace(/^0/, '+92'))
 
-const isRealDate = (value) => {
-  const date = new Date(`${value}T00:00:00Z`)
-  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value)
-}
-const date = z.string({ error: 'Choose a date.' }).regex(/^\d{4}-\d{2}-\d{2}$/, 'Choose a date.').refine(isRealDate, 'Choose a real date.')
+const date = z.string({ error: 'Choose a date.' }).refine(isRealDate, 'Choose a real date.')
 
 const noRepeats = (rows, key, message, context) => {
   rows.forEach((row, index) => {

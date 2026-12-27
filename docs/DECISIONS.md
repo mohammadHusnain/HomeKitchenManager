@@ -145,3 +145,10 @@ The PRD lists these. They do not block the build.
 2. What are Riphah's rules on using AI tools, and how must their use be declared?
 3. Does the department need a particular technology or a live hosted link?
 4. Which report format and diagrams does the department expect?
+| D84 | The contract gained two common errors: 413 `TOO_LARGE`, and 404 `NOT_FOUND` for an address that does not exist. | Both can happen, and the first version did not name them. |
+| D85 | `npm run demo-data` refuses to run when any kitchen owner exists. The automatic admin account alone does not stop it. | The admin is created on the first start, so a strict "no users at all" would block the normal order: start, then add demo data. |
+| D86 | The demo data uses the real services and moves the clock from day to day. | Every business rule also applies to it, and there is no second way to write an order. |
+| D87 | A wrong date or status in a page address is ignored. A broken page shows "This page stopped working" with a button to load again. | An old or mistyped link must never lead to an empty page. |
+| D88 | A visitor on the login page causes one 401 answer in the browser's console. | The page asks who is logged in, and "nobody" is the correct answer in the contract. |
+| D89 | In a spreadsheet, a dish name that starts with `=`, `+`, `-` or `@` gets a leading `'`. | Excel would otherwise run it as a formula. |
+| D90 | Browser tests use one server and one database for each screen size. | Two sizes can run at the same time without disturbing each other. |
