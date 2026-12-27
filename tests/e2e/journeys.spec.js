@@ -68,8 +68,9 @@ test('J2: an owner plans the week, answers orders and reads the report', async (
   await logIn(page, 'owner')
   await expect(page.getByRole('heading', { name: /Orders to answer: \d/ })).toBeVisible()
 
-  // Next week is empty, so every visible dish of this week is copied.
+  // The demo data fills this week and the next one. The week after that is empty.
   await page.goto('/app/menu')
+  await page.getByRole('button', { name: 'Week after' }).click()
   await page.getByRole('button', { name: 'Week after' }).click()
   await page.getByRole('button', { name: 'Copy last week' }).click()
   await expect(page.getByText(/\d+ dishes were copied/)).toBeVisible()
@@ -133,30 +134,35 @@ test('J3: a customer orders, follows the order and cancels it', async ({ page })
   await expect(page.getByRole('button', { name: 'Cancel order' })).toHaveCount(0)
 })
 
-test('J4: the admin switches a kitchen off and on again', async ({ page }) => {
+test('J4: the admin switches a kitchen off and on again', async ({ page, request, baseURL }, info) => {
+  // Its own kitchen, so that the other tests can keep ordering.
+  const owner = { email: `rida-${info.project.name}@example.com`, password: 'a short sentence' }
+  await request.post('/api/auth/signup', { headers: { Origin: baseURL }, data: { owner_name: 'Rida Noor', kitchen_name: "Rida's Table", ...owner } })
   await logIn(page, 'admin')
   await expect(page.getByRole('heading', { name: 'Messages' })).toBeVisible()
   await page.goto('/admin/kitchens')
-  await page.getByLabel('Search').fill('grill')
+  await page.getByLabel('Search').fill('rida')
   await expect(page.getByRole('switch')).toHaveCount(1)
-  const power = page.getByRole('switch', { name: "Bilal's Grill is on" })
+  const power = page.getByRole('switch', { name: "Rida's Table is on" })
   await power.click()
   await page.getByRole('dialog').getByRole('button', { name: 'Switch off' }).click()
   await expect(power).not.toBeChecked()
 
-  await page.goto('/k/bilals-grill')
+  await page.goto('/k/ridas-table')
   await expect(page.getByText('This menu is not available.')).toBeVisible()
   await page.goto('/admin')
   await logOut(page)
-  await logIn(page, 'proOwner')
+  await page.getByLabel('Email').fill(owner.email)
+  await page.getByLabel('Password', { exact: true }).fill(owner.password)
+  await page.getByRole('main').getByRole('button', { name: 'Log in' }).click()
   await expect(page.getByText('Your kitchen is switched off')).toBeVisible()
   await logOut(page)
 
   await logIn(page, 'admin')
   await page.goto('/admin/kitchens')
-  await page.getByRole('switch', { name: "Bilal's Grill is on" }).click()
+  await page.getByRole('switch', { name: "Rida's Table is on" }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Switch on' }).click()
-  await expect(page.getByRole('switch', { name: "Bilal's Grill is on" })).toBeChecked()
-  await page.goto('/k/bilals-grill')
-  await expect(page.getByRole('heading', { name: "Bilal's Grill" })).toBeVisible()
+  await expect(page.getByRole('switch', { name: "Rida's Table is on" })).toBeChecked()
+  await page.goto('/k/ridas-table')
+  await expect(page.getByRole('heading', { name: "Rida's Table" })).toBeVisible()
 })

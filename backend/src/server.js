@@ -1,6 +1,24 @@
 import { createApp } from './app.js'
 import { config } from './config.js'
+import { closeDatabase } from './db/connection.js'
+import { credentialsFile } from './lib/secrets.js'
+import { ensureAdmin } from './services/accounts.js'
 
-createApp().listen(config.port, () => {
-  console.log(`Backend ready on http://localhost:${config.port}`)
+if (ensureAdmin()) console.log(`An admin account was created. Its password is in ${credentialsFile}`)
+
+const server = createApp().listen(config.port, (error) => {
+  if (error?.code === 'EADDRINUSE') {
+    console.error(`Port ${config.port} is already in use. Close the other program, or choose another port with PORT.`)
+    process.exit(1)
+  }
+  if (error) throw error
+  console.log(`Backend ready on http://localhost:${server.address().port}`)
 })
+
+/** Finishes the running requests and closes the database before stopping. */
+function stop() {
+  server.close(() => { closeDatabase(); process.exit(0) })
+  server.closeIdleConnections()
+}
+process.on('SIGINT', stop)
+process.on('SIGTERM', stop)

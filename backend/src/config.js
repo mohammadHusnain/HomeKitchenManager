@@ -10,4 +10,6 @@ export const config = {
   // Set SITE_HTTPS=true when the site is hosted behind HTTPS.
   isHttps: process.env.SITE_HTTPS === 'true',
   isDev: process.argv.includes('--dev'),
+  // Each step up makes guessing passwords twice as slow. The tests use the smallest one to stay fast.
+  passwordCost: process.env.NODE_ENV === 'test' ? 4 : 12,
 }

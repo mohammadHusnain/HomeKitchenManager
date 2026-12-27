@@ -51,10 +51,10 @@ A route receives a request, a service applies the business rules, and the databa
 
 ```text
 HomeKitchenManager-FYP/
-  frontend/src/   pages, components, features, lib, styles
-  backend/src/    routes, services, db, middleware
-  shared/         costing.js, schemas.js, order-status.js
-  tests/e2e/      browser tests
+  frontend/src/   pages, layouts, components, lib, styles, fonts, photos
+  backend/src/    routes, middleware, services, db, lib
+  shared/         costing.js, dates.js, order-status.js, plans.js, schemas.js
+  tests/          unit, api and e2e (browser) tests
   data/           SQLite file and secrets, created on first run, ignored by Git
   docs/           PRD, blueprint, decisions, reports, learning notes
   DESIGN.md       design rules (Stage 2)

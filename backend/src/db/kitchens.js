@@ -1,0 +1,32 @@
+import { all, one, run } from './connection.js'
+
+export const findKitchen = (id) => one('SELECT * FROM kitchens WHERE id = ?', id)
+export const findKitchenOfOwner = (ownerId) => one('SELECT * FROM kitchens WHERE owner_id = ?', ownerId)
+export const findKitchenBySlug = (slug) => one('SELECT * FROM kitchens WHERE slug = ?', slug)
+
+export const insertKitchen = (ownerId, name, slug) => run('INSERT INTO kitchens (owner_id, name, slug) VALUES (?, ?, ?)', ownerId, name, slug)
+
+export const updateKitchen = (id, values) => run(
+  'UPDATE kitchens SET name = ?, phone = ?, area = ?, delivery_fee_paisa = ?, closing_time = ?, menu_theme = ? WHERE id = ?',
+  values.name, values.phone, values.area, values.delivery_fee_paisa, values.closing_time, values.menu_theme, id,
+)
+export const setPlan = (id, plan) => run('UPDATE kitchens SET plan = ? WHERE id = ?', plan, id)
+export const setActive = (id, isActive) => run('UPDATE kitchens SET is_active = ? WHERE id = ?', isActive ? 1 : 0, id)
+
+const forAdmin = `
+  SELECT k.id, k.name, k.slug, k.area, k.plan, k.is_active, u.name AS owner_name, u.email AS owner_email,
+    (SELECT COUNT(*) FROM orders o WHERE o.kitchen_id = k.id) AS orders_count
+  FROM kitchens k JOIN users u ON u.id = k.owner_id`
+
+export const findKitchenForAdmin = (id) => one(`${forAdmin} WHERE k.id = ?`, id)
+
+export function searchKitchens(text) {
+  // % and _ have a special meaning in LIKE, so a typed one is marked with a backslash.
+  const like = `%${text.replace(/[\\%_]/g, '\\$&')}%`
+  return all(`${forAdmin}
+    WHERE k.name LIKE ? ESCAPE '\\' OR k.area LIKE ? ESCAPE '\\' OR u.name LIKE ? ESCAPE '\\' OR u.email LIKE ? ESCAPE '\\'
+    ORDER BY k.name COLLATE NOCASE`, like, like, like, like)
+}
+
+export const countKitchens = () => one(`
+  SELECT COUNT(*) AS total, COALESCE(SUM(is_active), 0) AS active, COALESCE(SUM(plan = 'pro'), 0) AS pro FROM kitchens`)

@@ -30,6 +30,8 @@ Each API below lists its own errors. These groups also apply, and are not repeat
 | Every API | 500 | `SERVER_ERROR` | Something went wrong on our side. Please try again. |
 | Every POST, PUT, PATCH and DELETE | 403 | `BAD_ORIGIN` | This request did not come from this website. |
 | Every POST, PUT and PATCH with a body | 400 | `BAD_JSON` | The request could not be read. |
+| Every POST, PUT and PATCH with a body | 413 | `TOO_LARGE` | This request is too large. |
+| Any other address | 404 | `NOT_FOUND` | This address does not exist. |
 | Logged in, Owner and Admin APIs | 401 | `NOT_LOGGED_IN` | Please log in to continue. |
 | Owner and Admin APIs | 403 | `NOT_ALLOWED` | Your account cannot open this page. |
 
@@ -441,7 +443,7 @@ Errors: common errors only.
 | Status | Code | Message |
 | --- | --- | --- |
 | 400 | `VALIDATION_FAILED` | Please check the marked fields. |
-| 403 | `DISH_LIMIT_REACHED` | The Free plan allows 10 active dishes. Upgrade to Pro or hide a dish. |
+| 403 | `DISH_LIMIT_REACHED` | The Free plan allows 10 active dishes. Upgrade to Pro or delete a dish. |
 | 409 | `NAME_TAKEN` | You already have a dish with this name. |
 
 An unknown, hidden or other kitchen's ingredient gives `VALIDATION_FAILED` with `"recipe.0.ingredient_id": "Pick one of your ingredients."` A price below cost is saved, with `is_loss` set to `true`.

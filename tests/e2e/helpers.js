@@ -1,17 +1,25 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import AxeBuilder from '@axe-core/playwright'
-import { expect } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 
 export const accounts = {
-  owner: { email: 'ayesha@example.com', password: 'sample-kitchen', home: '/app' },
-  proOwner: { email: 'bilal@example.com', password: 'sample-kitchen', home: '/app' },
-  admin: { email: 'admin@homekitchen.test', password: 'sample-admin', home: '/admin' },
+  owner: { email: 'ayesha@example.com', home: '/app' },
+  proOwner: { email: 'bilal@example.com', home: '/app' },
+  admin: { email: 'admin@homekitchen.test', home: '/admin' },
+}
+
+/** The demo data command generates the passwords, so they are read from its file. */
+function passwordOf(email) {
+  const saved = readFileSync(join(process.env.E2E_DATA_DIR, test.info().project.name, 'demo-credentials.txt'), 'utf8')
+  return saved.split('Email:').find((part) => part.trim().startsWith(email)).match(/Password: (\S+)/)[1]
 }
 
 export async function logIn(page, who) {
-  const { email, password, home } = accounts[who]
+  const { email, home } = accounts[who]
   await page.goto('/login')
   await page.getByLabel('Email').fill(email)
-  await page.getByLabel('Password', { exact: true }).fill(password)
+  await page.getByLabel('Password', { exact: true }).fill(passwordOf(email))
   await page.getByRole('main').getByRole('button', { name: 'Log in' }).click()
   await expect(page).toHaveURL(new RegExp(`${home}$`))
 }
@@ -45,6 +53,9 @@ export function watchErrors(page) {
   return errors
 }
 
+const isData = (url) => url.pathname.startsWith('/api/') && url.pathname !== '/api/auth/me'
+const serverError = { status: 500, json: { error: { code: 'SERVER_ERROR', message: 'Something went wrong on our side. Please try again.', fields: {} } } }
+
 /** Makes every request for data fail or wait, but not the login check. */
-export const breakApi = (page, how) => page.evaluate((mode) => sessionStorage.setItem('sample-mode', mode), how)
-export const repairApi = (page) => page.evaluate(() => sessionStorage.removeItem('sample-mode'))
+export const breakApi = (page, how) => page.route(isData, (route) => (how === 'error' ? route.fulfill(serverError) : undefined))
+export const repairApi = (page) => page.unroute(isData)

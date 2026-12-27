@@ -15,6 +15,7 @@
     "dev": "concurrently -k -n api,web -c yellow,magenta \"npm run dev -w backend\" \"npm run dev -w frontend\"",
     "build": "npm run build -w frontend",
     "start": "npm start -w backend",
+    "demo-data": "npm run demo-data -w backend",
     "test": "vitest run",
     "test:e2e": "npm run build && playwright test",
     "lint": "eslint ."

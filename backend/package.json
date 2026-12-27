@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "node --watch --disable-warning=ExperimentalWarning src/server.js --dev",
-    "start": "node --disable-warning=ExperimentalWarning src/server.js"
+    "start": "node --disable-warning=ExperimentalWarning src/server.js",
+    "demo-data": "node --disable-warning=ExperimentalWarning src/demo-data.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

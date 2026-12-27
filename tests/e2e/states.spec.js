@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 import { breakApi, expectGoodPage, logIn, repairApi } from './helpers.js'
 
 const pages = {
-  owner: ['/app', '/app/orders', '/app/menu', '/app/dishes', '/app/dishes/4', '/app/ingredients', '/app/reports', '/app/settings'],
+  owner: ['/app', '/app/orders', '/app/menu', '/app/dishes', '/app/dishes/1', '/app/ingredients', '/app/reports', '/app/settings'],
   admin: ['/admin', '/admin/kitchens'],
 }
 
@@ -56,4 +56,26 @@ test('a new kitchen tells its owner what to do on every page', async ({ page }, 
   await page.goto('/app/menu')
   await page.getByRole('button', { name: /^Add a dish on Sunday/ }).click()
   await expect(page.getByRole('heading', { name: 'You have no dishes yet' })).toBeVisible()
+})
+
+test('a wrong date in the address is ignored', async ({ page }) => {
+  await logIn(page, 'owner')
+  await page.goto('/app/reports?week=hello')
+  await expect(page.getByRole('heading', { name: 'Profit report' })).toBeVisible()
+  await page.goto('/app/menu?week=2026-02-30')
+  await expect(page.getByRole('button', { name: /^Add a dish on Sunday/ })).toBeVisible()
+  await page.goto('/app/orders?date=soon&status=lost')
+  await expect(page.getByRole('table', { name: 'Orders' })).toBeVisible()
+})
+
+test('a page that cannot be downloaded explains it and offers to load again', async ({ page }) => {
+  const isPage = '**/assets/Dishes-*.js'
+  await logIn(page, 'owner')
+  await page.route(isPage, (route) => route.abort())
+  await page.goto('/app/dishes')
+  await expect(page.getByRole('heading', { name: 'This page stopped working' })).toBeVisible()
+  await expectGoodPage(page)
+  await page.unroute(isPage)
+  await page.getByRole('button', { name: 'Load again' }).click()
+  await expect(page.getByRole('heading', { name: 'Dishes' })).toBeVisible()
 })

@@ -1,0 +1,18 @@
+import { Router } from 'express'
+import { contactSchema, orderSchema } from '../../../shared/schemas.js'
+import { check } from '../lib/check.js'
+import { receiveMessage } from '../services/admin.js'
+import * as ordering from '../services/ordering.js'
+
+/** Open to everyone. */
+export const open = Router()
+
+open.get('/kitchens/:slug/menu', (request, response) => response.json(ordering.getMenu(request.params.slug)))
+open.post('/kitchens/:slug/orders', (request, response) => response.status(201).json({ order: ordering.placeOrder(request.params.slug, check(orderSchema, request.body)) }))
+open.get('/orders/:code', (request, response) => response.json({ order: ordering.track(request.params.code) }))
+open.post('/orders/:code/cancel', (request, response) => response.json({ order: ordering.cancel(request.params.code) }))
+
+open.post('/contact', (request, response) => {
+  receiveMessage(check(contactSchema, request.body))
+  response.status(201).json({ result: 'sent' })
+})

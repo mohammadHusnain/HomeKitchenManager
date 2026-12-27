@@ -1,0 +1,89 @@
+import request from 'supertest'
+import { afterAll, expect } from 'vitest'
+import { createApp } from '../../backend/src/app.js'
+import { closeDatabase, run } from '../../backend/src/db/connection.js'
+import { clock } from '../../backend/src/lib/clock.js'
+import { hashPassword } from '../../backend/src/services/accounts.js'
+
+export const password = 'a long sentence'
+
+/** Travels to a moment, written in Pakistan time, such as setTime('2026-12-28T09:00'). */
+export const setTime = (moment) => { clock.now = () => new Date(`${moment}:00+05:00`) }
+
+export function startApp(options = { hasLimits: false }) {
+  const server = createApp(options).listen(0)
+  const address = `http://127.0.0.1:${server.address().port}`
+  // Keeps its login cookie, like one browser, and sends the Origin header that browsers send.
+  const newBrowser = () => request.agent(server).set('Origin', address)
+  afterAll(() => server.close())
+  return { address, newBrowser }
+}
+afterAll(closeDatabase)
+
+export const { address, newBrowser } = startApp()
+
+let count = 0
+/** Signs up a new owner and returns their logged-in browser and kitchen. */
+export async function newOwner(kitchen_name = 'Test Kitchen') {
+  count += 1
+  const browser = newBrowser()
+  const { body } = await browser.post('/api/auth/signup').send({ owner_name: 'Test Owner', kitchen_name, email: `owner${count}@example.com`, password }).expect(201)
+  return Object.assign(browser, { user: body.user, kitchen: body.kitchen })
+}
+
+export async function newAdmin() {
+  run("INSERT OR IGNORE INTO users (name, email, password_hash, role) VALUES ('Admin', 'admin@homekitchen.test', ?, 'admin')", await hashPassword(password))
+  const browser = newBrowser()
+  await browser.post('/api/auth/login').send({ email: 'admin@homekitchen.test', password }).expect(200)
+  return browser
+}
+
+const ok = async (call) => {
+  const response = await call
+  expect(response.status, JSON.stringify(response.body)).toBeLessThan(300)
+  return response.body
+}
+
+export const addIngredient = async (owner, name = 'Chicken', unit_price_paisa = 65000, unit = 'kg') => (await ok(owner.post('/api/ingredients').send({ name, unit, unit_price_paisa }))).ingredient
+
+export const dishOf = (ingredient, changes = {}) => ({
+  name: 'Raita', category: 'curry', description: '', price_paisa: 40000, portions_per_batch: 10, packaging_cost_paisa: 0, other_cost_paisa: 0,
+  recipe: [{ ingredient_id: ingredient?.id, quantity: 1 }], ...changes,
+})
+export const addDish = async (owner, ingredient, changes) => (await ok(owner.post('/api/dishes').send(dishOf(ingredient, changes)))).dish
+
+/** The biryani of the PRD: cost Rs 265, price Rs 400. */
+export async function addBiryani(owner) {
+  const recipe = []
+  for (const [name, unit, price, quantity] of [['Chicken', 'kg', 65000, 2], ['Rice', 'kg', 35000, 1.5], ['Cooking oil', 'litre', 55000, 0.3], ['Vegetables and yogurt', 'kg', 20000, 1], ['Spice mix', 'pack', 11000, 1]]) {
+    recipe.push({ ingredient_id: (await addIngredient(owner, name, price, unit)).id, quantity })
+  }
+  return addDish(owner, null, { name: 'Chicken biryani', category: 'rice', description: 'Served with raita.', packaging_cost_paisa: 2000, other_cost_paisa: 1500, recipe })
+}
+
+export const addToMenu = async (owner, dish, menu_date, portion_limit = 20) => (await ok(owner.post('/api/menu').send({ dish_id: dish.id, menu_date, portion_limit }))).menu_item
+
+export const orderOf = (items, delivery_date, changes = {}) => ({
+  customer_name: 'Hina Tariq', phone: '0301 1234567', address: 'House 12, Street 4, Gulberg', delivery_date,
+  items: items.map(([item, quantity]) => ({ menu_item_id: item.id, quantity })), ...changes,
+})
+export const placeOrder = (kitchen, items, date, changes) => newBrowser().post(`/api/public/kitchens/${kitchen.slug}/orders`).send(orderOf(items, date, changes))
+
+/** Places an order and returns it as the owner sees it. */
+export async function newOrder(owner, items, date) {
+  const { order } = await ok(placeOrder(owner.kitchen, items, date))
+  const { orders } = await ok(owner.get(`/api/orders?date=${date}`))
+  return { ...orders.toSorted((a, b) => b.id - a.id)[0], tracking_code: order.tracking_code }
+}
+
+const path = { accepted: ['accepted'], cooking: ['accepted', 'cooking'], ready: ['accepted', 'cooking', 'ready'], delivered: ['accepted', 'cooking', 'ready', 'delivered'], rejected: ['rejected'], cancelled: ['accepted', 'cancelled'] }
+export async function moveTo(owner, order, status) {
+  for (const step of path[status]) await ok(owner.patch(`/api/orders/${order.id}/status`).send({ status: step }))
+}
+
+/** Checks a refused request: its status, its code and, when given, its messages. */
+export function expectError(response, status, code, { message, fields } = {}) {
+  expect({ status: response.status, code: response.body.error?.code }).toEqual({ status, code })
+  if (message) expect(response.body.error.message).toBe(message)
+  if (fields) expect(response.body.error.fields).toEqual(fields)
+}

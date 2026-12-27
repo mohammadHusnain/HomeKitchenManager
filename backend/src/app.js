@@ -1,12 +1,65 @@
+import cookieParser from 'cookie-parser'
 import express from 'express'
+import helmet from 'helmet'
+import { config } from './config.js'
 import { serveFrontend } from './frontend.js'
+import { AppError } from './lib/errors.js'
+import { handleErrors } from './middleware/errors.js'
+import { addLimits } from './middleware/limits.js'
+import { sameOrigin } from './middleware/same-origin.js'
+import { requireAdmin, requireOwner } from './middleware/session.js'
+import { adminRoutes } from './routes/admin.js'
+import { auth } from './routes/auth.js'
+import { dishRoutes, ingredientRoutes, kitchenRoutes, menuRoutes, orderRoutes, reportRoutes } from './routes/owner.js'
+import { open } from './routes/public.js'
 
-/** Builds the backend. server.js starts it, and the tests use it without a port. */
-export function createApp() {
+/** Which files, scripts and pages the browser may use: only our own. */
+const securityHeaders = helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'"],
+      styleSrc: ["'self'"],
+      // React writes positions, such as the price bar, into style attributes.
+      styleSrcAttr: ["'unsafe-inline'"],
+      imgSrc: ["'self'", 'data:'],
+      fontSrc: ["'self'"],
+      objectSrc: ["'none'"],
+      baseUri: ["'none'"],
+      formAction: ["'self'"],
+      frameAncestors: ["'none'"],
+      upgradeInsecureRequests: config.isHttps ? [] : null,
+    },
+  },
+  strictTransportSecurity: config.isHttps,
+  xFrameOptions: { action: 'deny' },
+})
+
+/** Builds the backend. server.js starts it. The tests use it without a port, most of them without limits. */
+export function createApp({ hasLimits = true } = {}) {
   const app = express()
-  app.disable('x-powered-by')
+  // Behind HTTPS there is one proxy in front of us. It tells us the visitor's real address.
+  if (config.isHttps) app.set('trust proxy', 1)
+  app.use(securityHeaders)
+
   app.get('/api/health', (_request, response) => response.json({ status: 'ok' }))
-  app.use('/api', (_request, response) => response.status(404).json({ error: { code: 'NOT_FOUND', message: 'This address does not exist.' } }))
+  // Private answers must not stay in a cache.
+  app.use('/api', (_request, response, next) => { response.set('Cache-Control', 'no-store'); next() }, sameOrigin)
+  if (hasLimits) addLimits(app)
+  app.use('/api', express.json(), cookieParser())
+
+  app.use('/api/auth', auth)
+  app.use('/api/public', open)
+  app.use('/api/ingredients', requireOwner, ingredientRoutes)
+  app.use('/api/dishes', requireOwner, dishRoutes)
+  app.use('/api/menu', requireOwner, menuRoutes)
+  app.use('/api/orders', requireOwner, orderRoutes)
+  app.use('/api/reports', requireOwner, reportRoutes)
+  app.use('/api/kitchen', requireOwner, kitchenRoutes)
+  app.use('/api/admin', requireAdmin, adminRoutes)
+  app.use('/api', () => { throw new AppError(404, 'NOT_FOUND', 'This address does not exist.') })
+
   serveFrontend(app)
+  app.use(handleErrors)
   return app
 }
