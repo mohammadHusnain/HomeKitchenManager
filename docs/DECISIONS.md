@@ -1,0 +1,127 @@
+# Decisions
+
+Every choice that the PRD or the blueprint left open, with its reason. If a later stage changes one, edit the row here first.
+
+"PRD" means [PRD.md](PRD.md). "Blueprint" means [BLUEPRINT.md](BLUEPRINT.md).
+
+## 1. Project setup
+
+| No. | Decision | Reason |
+| --- | --- | --- |
+| D1 | The two main folders are `frontend/` and `backend/`, not the blueprint's `client/` and `server/`. | The project owner asked for these names. Wherever the blueprint says `client/`, read `frontend/`; wherever it says `server/`, read `backend/`. |
+| D2 | The database driver is Node's built-in `node:sqlite`. Only `backend/src/db/connection.js` may import it. | It was tested on the installed Node 24.14.1 and works. It needs no compiler on Windows. Node still prints an "experimental" warning for it, so if it ever breaks, `better-sqlite3` can replace it by changing one file. |
+| D3 | The project needs Node 24 or newer. | Everything was checked on Node 24.14.1. React Router 8 alone needs Node 22.22 or newer. |
+| D4 | `shared/` is a plain folder, not an npm package. | One package less to explain. |
+| D5 | The React Router package is `react-router`. | The older `react-router-dom` name is no longer needed. |
+| D6 | These helper packages are added to the approved list: `@vitejs/plugin-react`, `@tailwindcss/vite`, `@axe-core/playwright`, and ESLint's own config packages. | The approved packages cannot run in this project without them. They are used only while developing. |
+| D7 | A health check, `GET /api/health`, exists beside the 38 PRD operations. | Blueprint Prompt 2, Step 1 asks for it. It returns no data about users. |
+| D8 | On first run the backend creates `data/secrets.json` (login secret) and `data/demo-credentials.txt` (admin and demo passwords). Git ignores `data/`. | PRD and blueprint: secrets are generated, never written in code. |
+| D9 | The admin's email is `admin@homekitchen.test`. | `.test` addresses can never belong to a real person. |
+
+## 2. The five additions to the PRD
+
+These come from blueprint section 4, not from the PRD.
+
+| No. | Addition | Decision |
+| --- | --- | --- |
+| D10 | Color picker | `kitchens.menu_theme` holds one of six names: `aubergine`, `coriander`, `indigo`, `brick`, `teal`, `charcoal`. The default is `aubergine`. |
+| D11 | Live updates | Orders and Track order refresh every 15 seconds while the page is visible. |
+| D12 | Photographs | Two or three licensed food photographs, on public pages only. Owners cannot upload photos. |
+| D13 | Product film | A silent recording of the real website, made in Stage 6. |
+| D14 | Cursor trail | One landing page section, only on computers with a mouse. |
+
+## 3. Money and costing
+
+| No. | Decision | Reason |
+| --- | --- | --- |
+| D15 | Money is a whole number of paisa everywhere: database, API and code. Names end in `_paisa`. Only the `Money` component turns it into rupees. | Whole numbers never drift. One name means one thing. |
+| D16 | The API uses the same field names as the database, such as `price_paisa`. | The student learns one name, not two. |
+| D17 | Rounding happens in two places only. Each recipe line is rounded to a whole paisa, then the batch cost divided by portions is rounded to a whole paisa. | The parts of the price bar then always add up exactly to the selling price. |
+| D18 | A recipe quantity allows up to 3 decimal places. The code multiplies in thousandths. | 1 gram of a kilogram is enough detail, and it avoids decimal errors. |
+| D19 | A suggested price that is already a multiple of Rs 10 stays the same. | Blueprint. Rs 400 should not become Rs 410. |
+| D20 | The target margin is a whole number from 1 to 90 percent. | At 100% the formula divides by zero. Whole numbers keep D19 exact. |
+| D21 | A dish price must be above zero. Packaging, other cost, delivery fee and ingredient prices may be zero. The largest amount is Rs 1,000,000. | Margin divides by the price. Some ingredients are free, such as home-grown mint. |
+| D22 | A dish is a loss only when its price is below its cost. Equal means zero profit, not a loss. | PRD rule 8 says "below its cost". |
+| D23 | A dish needs at least one recipe row. | Without ingredients, the profit would look far too high. |
+| D24 | Costs are calculated when they are read, not stored on the dish. | F2: a new ingredient price must change every dish that uses it. Nothing can go out of date. |
+| D25 | In reports, the price bar has two parts: cost and profit. | An order saves one `saved_cost` number, as the PRD defines, so the ingredient and packaging split is not known for old orders. |
+
+## 4. Dates, menu and ordering
+
+| No. | Decision | Reason |
+| --- | --- | --- |
+| D26 | The public menu shows seven days starting from today, not Monday to Sunday. | Orders for a day close the evening before. On a Sunday, a Monday to Sunday page would have nothing left to order, and Monday's food could never be ordered. The owner's own menu page and the reports still use Monday to Sunday. |
+| D27 | Today is shown on the public menu but is always closed. | Its closing time was yesterday (rule 2). Showing it stops customers wondering where it went. |
+| D28 | An order that arrives exactly at the closing time is refused. | "Closes at 9:00 pm" means 9:00 pm is too late. |
+| D29 | Pakistan time is always UTC+5. `delivery_date` is a Pakistan date. `created_at` is stored in UTC. | Pakistan does not change its clocks. |
+| D30 | An API that takes a week accepts any date and uses the Monday of that week. | A wrong day cannot cause an error. |
+| D31 | Checking and saving an order is one database transaction, started with `BEGIN IMMEDIATE`. | Two people cannot buy the last portion. This was tested: SQLite refuses the second writer until the first is done. |
+| D32 | Portions left are calculated from the orders, never stored. | Rejecting or cancelling returns the portions automatically (rule 1). |
+| D33 | The backend looks up every price. The saved total is shown on the tracking page. | A price changed in the browser has no effect. |
+| D34 | The owner cannot add or change menu dishes on past days. | Old records stay correct. |
+| D35 | A menu dish that has any order cannot be removed. The owner can lower its limit to the number already ordered, or to 0 if all those orders were cancelled. | The order still points to it. Lowering the limit stops new orders. |
+| D36 | A portion limit cannot go below the portions already ordered. | Portions left would become negative. |
+| D37 | A dish appears at most once on a day. | Raise the limit instead of adding it twice. |
+| D38 | "Copy last week" skips hidden dishes, dishes already on that day and days that have passed. It lists what it skipped. | Blueprint slice 3 says it must tell the owner. |
+| D39 | A hidden dish disappears from the public menu at once. Orders already placed continue. | Hiding means "stop selling this". |
+| D40 | Tracking codes are 24 letters and digits from `crypto.randomBytes(12)`, written in hex. | Longer than the 16 required, and with no capital letters to mix up. |
+| D41 | The tracking page never shows the customer's phone or address. | Anyone with the link can open it. |
+
+## 5. Orders and reports
+
+| No. | Decision | Reason |
+| --- | --- | --- |
+| D42 | Statuses are saved in small letters: `new`, `accepted`, `cooking`, `ready`, `delivered`, `rejected`, `cancelled`. The allowed moves live in `shared/order-status.js`. | The page and the backend use the same list. |
+| D43 | The owner rejects a New order and cancels an Accepted one. She cannot cancel a New order, and nothing can be cancelled once cooking starts. | This is the PRD's status diagram. |
+| D44 | Paid or unpaid can be changed at any status. | A customer may pay in advance, or get money back after cancelling. |
+| D45 | "Portions to cook" counts accepted and cooking orders. | New orders are not agreed yet. Ready and delivered ones are already cooked. |
+| D46 | Without a day filter, the Orders page shows today and later. | Every New order is for tomorrow or later, so a page that opened on today only would hide the orders that need an answer. |
+| D47 | A report groups by dish, not by name, and shows the newest saved name. | Renaming a dish must not split it into two rows. |
+| D48 | "Best dish" is the dish with the highest profit this week. With no delivered orders, there is none. | The product is about profit, not only sales. |
+| D49 | The CSV starts with a UTF-8 mark. A text cell that starts with `=`, `+`, `-` or `@` gets a `'` in front. | Excel then shows Urdu correctly and never runs a dish name as a formula. |
+
+## 6. Accounts, plans and admin
+
+| No. | Decision | Reason |
+| --- | --- | --- |
+| D50 | Sign up asks only for the PRD's four fields. A new kitchen starts with no phone or area, a Rs 0 delivery fee, a 21:00 closing time and the Free plan. | The PRD lists four fields. Settings has the rest. |
+| D51 | The kitchen address (`slug`) is made from its name. If it is taken, `-2`, `-3` and so on is added. A name with no English letters becomes `kitchen`. | Links must be unique and easy to type. |
+| D52 | The slug never changes, even when the kitchen is renamed. | Links already shared on WhatsApp must keep working. |
+| D53 | Phone numbers are saved as `+923XXXXXXXXX`. Spaces and dashes are removed first. | One format to store and compare. |
+| D54 | Active dishes are the ones that are not hidden. Moving from Pro to Free hides nothing, but no dish can be added until there are fewer than 10. | Nothing the owner made is lost. |
+| D55 | Every order created in a calendar month counts toward the Free limit of 50, including cancelled ones. | Blueprint. Otherwise the limit could be avoided. |
+| D56 | An owner whose kitchen is switched off can still log in and manage her records. Her menu is hidden and new orders are refused. Customers can still track old orders. | Blueprint. |
+| D57 | A switched-off kitchen and an unknown address give the same "not available" answer. | The public does not need to know that an admin acted. |
+| D58 | An ingredient or dish that was never used is really deleted. One that is in use is hidden. Hidden ones cannot be brought back in version 1. | PRD rule 7. The name can be used again, so adding it again is easy. |
+| D59 | Two visible ingredients, or two visible dishes, in one kitchen cannot share a name. | Two rows called "Chicken" would make costs confusing. |
+| D60 | An ingredient's unit cannot change while a recipe uses it. | "2" would silently change from 2 kg to 2 grams. |
+| D61 | An admin has no kitchen, so owner APIs refuse the admin, and admin APIs refuse owners. | Simple and safe. |
+
+## 7. Security
+
+| No. | Decision | Reason |
+| --- | --- | --- |
+| D62 | The login token holds only the user's id. Role and kitchen are read from the database on every request. | Blueprint. A change by the admin works at once. |
+| D63 | Every request that changes data must carry an `Origin` header from this website. A missing or different one is refused. | Browsers always send it for these requests. It blocks other websites from acting as the owner. |
+| D64 | Another kitchen's record gives 404, the same as a record that does not exist. | Blueprint. The owner cannot tell that it exists. |
+| D65 | Limits per internet address: 10 failed logins, 20 orders and 20 wrong tracking codes in 15 minutes; 10 sign ups and 5 contact messages in an hour. | PRD: limit repeated attempts. |
+| D66 | Only wrong tracking codes are counted, not every visit. | The tracking page refreshes 60 times in 15 minutes by itself (D11). Counting those would block honest customers. |
+| D67 | Unknown fields in a request, such as `role`, `plan` or `kitchen_id`, are ignored. | Nobody can give themselves more rights. |
+| D68 | Logging out removes the cookie. A copied token would still work until its 7 days end. | Fixing this needs a tenth table. It is an honest limit to mention in the viva. |
+
+## 8. Where the PRD and the blueprint disagree
+
+| Topic | PRD | Blueprint | Followed |
+| --- | --- | --- | --- |
+| Build order | Six stages | Seven stages | Blueprint. It says that its order replaces the PRD's. |
+| Costing file | "All money calculations in the backend" | `shared/costing.js`, used by the frontend for live previews only | Blueprint. Every saved or reported number still comes from the backend. |
+| Kitchen menu days | "This week's dishes by day" | Tests "an order for Monday placed on Sunday" | Both, through D26. |
+
+## 9. Questions only the university can answer
+
+The PRD lists these. They do not block the build.
+
+1. Does the supervisor approve this topic and scope?
+2. What are Riphah's rules on using AI tools, and how must their use be declared?
+3. Does the department need a particular technology or a live hosted link?
+4. Which report format and diagrams does the department expect?

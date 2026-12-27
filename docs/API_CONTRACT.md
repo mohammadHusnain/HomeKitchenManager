@@ -1,0 +1,1037 @@
+# API contract
+
+30 addresses, 38 operations. The frontend (Stage 4) and the backend (Stage 5) both follow this file. If it turns out to be wrong, fix it here first and note why in [DECISIONS.md](DECISIONS.md).
+
+All names, phone numbers and prices in the examples are fictional.
+
+## Rules for every API
+
+- Every address starts with `/api`. Requests and responses are JSON, except the CSV download.
+- Money is a whole number of paisa, and its name ends in `_paisa`. Rs 400 is `40000`.
+- Dates are `YYYY-MM-DD` in Pakistan time. Times such as `created_at` are UTC, for example `2026-12-28T09:15:00.000Z`.
+- Text is trimmed before it is checked. Unknown fields are ignored (D67).
+- Login is a cookie named `session`. The browser sends it by itself.
+- The backend finds the kitchen from the logged-in user. No owner API accepts a kitchen id.
+
+### The error shape
+
+```json
+{ "error": { "code": "SOLD_OUT", "message": "Only 5 portions left.", "fields": {} } }
+```
+
+`message` can be shown to the user. `fields` holds a message for each wrong field, such as `{ "email": "Enter a valid email." }`. A field inside a list uses its position: `items.0.quantity`.
+
+### Common errors
+
+Each API below lists its own errors. These groups also apply, and are not repeated.
+
+| Group | Status | Code | Message |
+| --- | --- | --- | --- |
+| Every API | 500 | `SERVER_ERROR` | Something went wrong on our side. Please try again. |
+| Every POST, PUT, PATCH and DELETE | 403 | `BAD_ORIGIN` | This request did not come from this website. |
+| Every POST, PUT and PATCH with a body | 400 | `BAD_JSON` | The request could not be read. |
+| Logged in, Owner and Admin APIs | 401 | `NOT_LOGGED_IN` | Please log in to continue. |
+| Owner and Admin APIs | 403 | `NOT_ALLOWED` | Your account cannot open this page. |
+
+`VALIDATION_FAILED` always has status 400 and the message "Please check the marked fields."
+
+### Shared validation
+
+| Kind | Rule |
+| --- | --- |
+| Person, kitchen, dish or ingredient name | 1 to 80 characters |
+| Email | A valid address, up to 254 characters, saved in small letters |
+| Password | 8 to 72 bytes |
+| Phone | `03XXXXXXXXX` or `+923XXXXXXXXX`; spaces and dashes are removed; saved as `+923XXXXXXXXX` |
+| Money | Whole number of paisa, 0 to 100000000 (Rs 1,000,000) |
+| Week | Any date. The backend uses the Monday of that week. If missing, this week |
+
+---
+
+## Accounts
+
+### 1. POST /auth/signup
+
+**Access:** Public. Creates an owner and her empty kitchen, then logs her in.
+
+| Field | Rule |
+| --- | --- |
+| `owner_name` | Required name |
+| `kitchen_name` | Required name |
+| `email` | Required email |
+| `password` | Required password |
+
+**Success: 201**, and sets the login cookie.
+
+```json
+{
+  "user": { "id": 2, "name": "Ayesha Khan", "email": "ayesha@example.com", "role": "owner" },
+  "kitchen": {
+    "id": 1, "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "phone": "", "area": "",
+    "delivery_fee_paisa": 0, "closing_time": "21:00", "menu_theme": "aubergine", "plan": "free", "is_active": true
+  }
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+| 409 | `EMAIL_TAKEN` | An account with this email already exists. Try logging in. |
+| 429 | `TOO_MANY_ATTEMPTS` | Too many attempts. Please wait and try again. |
+
+### 2. POST /auth/login
+
+**Access:** Public. For owners and the admin.
+
+| Field | Rule |
+| --- | --- |
+| `email` | Required |
+| `password` | Required |
+
+**Success: 200**, and sets the login cookie for 7 days. `kitchen` is `null` for the admin.
+
+```json
+{
+  "user": { "id": 1, "name": "Admin", "email": "admin@homekitchen.test", "role": "admin" },
+  "kitchen": null
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+| 401 | `WRONG_LOGIN` | The email or password is wrong. |
+| 429 | `TOO_MANY_ATTEMPTS` | Too many attempts. Please wait and try again. |
+
+`WRONG_LOGIN` is the same for an unknown email and a wrong password.
+
+### 3. POST /auth/logout
+
+**Access:** Logged in. No request fields.
+
+**Success: 200**, and removes the login cookie.
+
+```json
+{ "result": "logged_out" }
+```
+
+Errors: common errors only.
+
+### 4. GET /auth/me
+
+**Access:** Logged in. No request fields. Tells the page who is logged in.
+
+**Success: 200**
+
+```json
+{
+  "user": { "id": 2, "name": "Ayesha Khan", "email": "ayesha@example.com", "role": "owner" },
+  "kitchen": {
+    "id": 1, "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "phone": "+923001234567", "area": "Gulberg, Lahore",
+    "delivery_fee_paisa": 10000, "closing_time": "21:00", "menu_theme": "coriander", "plan": "free", "is_active": true
+  }
+}
+```
+
+Errors: common errors only.
+
+---
+
+## Public menu, ordering and tracking
+
+No public API returns a cost or a profit.
+
+### 5. GET /public/kitchens/:slug/menu
+
+**Access:** Public. Seven days starting today (D26). No request fields.
+
+**Success: 200.** `days` always has 7 entries; two are shown here.
+
+```json
+{
+  "kitchen": {
+    "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "area": "Gulberg, Lahore", "phone": "+923001234567",
+    "delivery_fee_paisa": 10000, "menu_theme": "coriander"
+  },
+  "ordering": { "is_open": true, "reason": null },
+  "days": [
+    { "date": "2026-12-28", "closes_at": "2026-12-27T21:00:00+05:00", "is_closed": true, "items": [] },
+    {
+      "date": "2026-12-29", "closes_at": "2026-12-28T21:00:00+05:00", "is_closed": false,
+      "items": [
+        {
+          "menu_item_id": 11, "dish_name": "Chicken biryani", "category": "rice", "description": "Served with raita.",
+          "price_paisa": 40000, "portions_left": 5
+        }
+      ]
+    }
+  ]
+}
+```
+
+When a Free kitchen has used its 50 orders, the menu is still returned, with:
+
+```json
+{ "ordering": { "is_open": false, "reason": "MONTH_LIMIT_REACHED" } }
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 404 | `KITCHEN_NOT_FOUND` | This menu is not available. Please check the link with the kitchen. |
+
+A switched-off kitchen gives the same 404 (D57).
+
+### 6. POST /public/kitchens/:slug/orders
+
+**Access:** Public. Places one order for one delivery day.
+
+| Field | Rule |
+| --- | --- |
+| `delivery_date` | Required date |
+| `customer_name` | Required name |
+| `phone` | Required phone |
+| `address` | Required, 5 to 300 characters |
+| `items` | 1 to 30 rows, each dish once |
+| `items[].menu_item_id` | Required id of a dish on that day's menu |
+| `items[].quantity` | Whole number, 1 to 100 |
+
+Prices or totals sent by the browser are ignored.
+
+**Success: 201**
+
+```json
+{
+  "order": {
+    "tracking_code": "9f2c4e7a1b8d3f60a5c2e714", "status": "new", "payment_status": "unpaid",
+    "delivery_date": "2026-12-29", "created_at": "2026-12-28T09:15:00.000Z",
+    "items": [{ "dish_name": "Chicken biryani", "quantity": 3, "price_paisa": 40000, "line_total_paisa": 120000 }],
+    "subtotal_paisa": 120000, "delivery_fee_paisa": 10000, "total_paisa": 130000, "can_cancel": true,
+    "kitchen": { "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "phone": "+923001234567", "menu_theme": "coriander" }
+  }
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+| 404 | `KITCHEN_NOT_FOUND` | This menu is not available. Please check the link with the kitchen. |
+| 409 | `MONTH_LIMIT_REACHED` | This kitchen is not taking more orders this month. |
+| 409 | `DAY_CLOSED` | Orders for this day are closed. Please pick another day. |
+| 409 | `ITEM_NOT_AVAILABLE` | A dish in your order is no longer on this day's menu. |
+| 409 | `SOLD_OUT` | Only 5 portions left. |
+| 429 | `TOO_MANY_ATTEMPTS` | Too many attempts. Please wait and try again. |
+
+`SOLD_OUT` names the row, so the page can mark it. With no portions left, the message is "This dish is sold out."
+
+```json
+{ "error": { "code": "SOLD_OUT", "message": "Only 5 portions left.", "fields": { "items.0.quantity": "Only 5 portions left." } } }
+```
+
+### 7. GET /public/orders/:code
+
+**Access:** Public, for anyone with the code. No request fields. Never returns the customer's name, phone or address (D41).
+
+**Success: 200**
+
+```json
+{
+  "order": {
+    "tracking_code": "9f2c4e7a1b8d3f60a5c2e714", "status": "accepted", "payment_status": "unpaid",
+    "delivery_date": "2026-12-29", "created_at": "2026-12-28T09:15:00.000Z",
+    "items": [{ "dish_name": "Chicken biryani", "quantity": 3, "price_paisa": 40000, "line_total_paisa": 120000 }],
+    "subtotal_paisa": 120000, "delivery_fee_paisa": 10000, "total_paisa": 130000, "can_cancel": false,
+    "kitchen": { "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "phone": "+923001234567", "menu_theme": "coriander" }
+  }
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 404 | `ORDER_NOT_FOUND` | We could not find an order with this code. Please check the link. |
+| 429 | `TOO_MANY_ATTEMPTS` | Too many attempts. Please wait and try again. |
+
+### 8. POST /public/orders/:code/cancel
+
+**Access:** Public, for anyone with the code. No request fields. Works only while the order is New.
+
+**Success: 200**
+
+```json
+{
+  "order": {
+    "tracking_code": "9f2c4e7a1b8d3f60a5c2e714", "status": "cancelled", "payment_status": "unpaid",
+    "delivery_date": "2026-12-29", "created_at": "2026-12-28T09:15:00.000Z",
+    "items": [{ "dish_name": "Chicken biryani", "quantity": 3, "price_paisa": 40000, "line_total_paisa": 120000 }],
+    "subtotal_paisa": 120000, "delivery_fee_paisa": 10000, "total_paisa": 130000, "can_cancel": false,
+    "kitchen": { "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "phone": "+923001234567", "menu_theme": "coriander" }
+  }
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 404 | `ORDER_NOT_FOUND` | We could not find an order with this code. Please check the link. |
+| 409 | `CANNOT_CANCEL` | The kitchen has already answered this order. Please call them to change it. |
+| 429 | `TOO_MANY_ATTEMPTS` | Too many attempts. Please wait and try again. |
+
+### 9. POST /public/contact
+
+**Access:** Public. Sends a message that the admin can read.
+
+| Field | Rule |
+| --- | --- |
+| `name` | Required name |
+| `email` | Required email |
+| `message` | Required, 10 to 2000 characters |
+
+**Success: 201**
+
+```json
+{ "result": "sent" }
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+| 429 | `TOO_MANY_ATTEMPTS` | Too many attempts. Please wait and try again. |
+
+---
+
+## Ingredients
+
+### 10. GET /ingredients
+
+**Access:** Owner. No request fields. Hidden ingredients are left out. Sorted by name.
+
+**Success: 200.** `dish_count` is the number of visible dishes that use it.
+
+```json
+{
+  "ingredients": [
+    { "id": 1, "name": "Chicken", "unit": "kg", "unit_price_paisa": 65000, "dish_count": 3 },
+    { "id": 2, "name": "Rice", "unit": "kg", "unit_price_paisa": 35000, "dish_count": 1 }
+  ]
+}
+```
+
+Errors: common errors only.
+
+### 11. POST /ingredients
+
+**Access:** Owner.
+
+| Field | Rule |
+| --- | --- |
+| `name` | Required name, not already used by a visible ingredient |
+| `unit` | One of `kg`, `gram`, `litre`, `ml`, `piece`, `dozen`, `pack` |
+| `unit_price_paisa` | Required money |
+
+**Success: 201**
+
+```json
+{ "ingredient": { "id": 1, "name": "Chicken", "unit": "kg", "unit_price_paisa": 65000, "dish_count": 0 } }
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+| 409 | `NAME_TAKEN` | You already have an ingredient with this name. |
+
+### 12. PUT /ingredients/:id
+
+**Access:** Owner. The same fields as `POST /ingredients`, all required. A new price changes the cost of every dish that uses it. Old orders keep their saved cost.
+
+**Success: 200**
+
+```json
+{ "ingredient": { "id": 1, "name": "Chicken", "unit": "kg", "unit_price_paisa": 70000, "dish_count": 3 } }
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+| 404 | `NOT_FOUND` | We could not find this ingredient. |
+| 409 | `NAME_TAKEN` | You already have an ingredient with this name. |
+| 409 | `UNIT_IN_USE` | A recipe uses this unit. Add a new ingredient instead. |
+
+### 13. DELETE /ingredients/:id
+
+**Access:** Owner. No request fields. An ingredient in any recipe is hidden. One that was never used is deleted.
+
+**Success: 200.** `result` is `hidden` or `deleted`.
+
+```json
+{ "result": "hidden" }
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 404 | `NOT_FOUND` | We could not find this ingredient. |
+
+---
+
+## Dishes
+
+### 14. GET /dishes
+
+**Access:** Owner. No request fields. Hidden dishes are left out. The page does the sorting.
+
+**Success: 200.** `dish_limit` is `null` on the Pro plan.
+
+```json
+{
+  "dishes": [
+    {
+      "id": 4, "name": "Chicken biryani", "category": "rice", "description": "Served with raita.",
+      "price_paisa": 40000, "portions_per_batch": 10, "packaging_cost_paisa": 2000, "other_cost_paisa": 1500,
+      "costing": {
+        "batch_cost_paisa": 230000, "ingredient_cost_paisa": 23000, "cost_paisa": 26500,
+        "profit_paisa": 13500, "margin_percent": 33.75, "is_loss": false
+      }
+    }
+  ],
+  "active_count": 1,
+  "dish_limit": 10
+}
+```
+
+`ingredient_cost_paisa`, `cost_paisa` and `profit_paisa` are for one portion.
+
+Errors: common errors only.
+
+### 15. POST /dishes
+
+**Access:** Owner. Adds a dish with its recipe.
+
+| Field | Rule |
+| --- | --- |
+| `name` | Required name, not already used by a visible dish |
+| `category` | One of `rice`, `curry`, `barbecue`, `bread`, `sweets`, `drinks` |
+| `description` | Up to 300 characters, may be empty |
+| `price_paisa` | Required money, above 0 |
+| `portions_per_batch` | Whole number, 1 to 1000 |
+| `packaging_cost_paisa` | Required money |
+| `other_cost_paisa` | Required money |
+| `recipe` | 1 to 50 rows, each ingredient once |
+| `recipe[].ingredient_id` | Required id of the owner's visible ingredient |
+| `recipe[].quantity` | Above 0, up to 100000, at most 3 decimal places |
+
+**Success: 201**
+
+```json
+{
+  "dish": {
+    "id": 4, "name": "Chicken biryani", "category": "rice", "description": "Served with raita.",
+    "price_paisa": 40000, "portions_per_batch": 10, "packaging_cost_paisa": 2000, "other_cost_paisa": 1500,
+    "recipe": [
+      { "ingredient_id": 1, "ingredient_name": "Chicken", "unit": "kg", "unit_price_paisa": 65000, "quantity": 2, "line_cost_paisa": 130000, "is_hidden": false },
+      { "ingredient_id": 2, "ingredient_name": "Rice", "unit": "kg", "unit_price_paisa": 35000, "quantity": 1.5, "line_cost_paisa": 52500, "is_hidden": false },
+      { "ingredient_id": 3, "ingredient_name": "Cooking oil", "unit": "litre", "unit_price_paisa": 55000, "quantity": 0.3, "line_cost_paisa": 16500, "is_hidden": false },
+      { "ingredient_id": 4, "ingredient_name": "Vegetables and yogurt", "unit": "kg", "unit_price_paisa": 20000, "quantity": 1, "line_cost_paisa": 20000, "is_hidden": false },
+      { "ingredient_id": 5, "ingredient_name": "Spice mix", "unit": "pack", "unit_price_paisa": 11000, "quantity": 1, "line_cost_paisa": 11000, "is_hidden": false }
+    ],
+    "costing": {
+      "batch_cost_paisa": 230000, "ingredient_cost_paisa": 23000, "cost_paisa": 26500,
+      "profit_paisa": 13500, "margin_percent": 33.75, "is_loss": false
+    }
+  }
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+| 403 | `DISH_LIMIT_REACHED` | The Free plan allows 10 active dishes. Upgrade to Pro or hide a dish. |
+| 409 | `NAME_TAKEN` | You already have a dish with this name. |
+
+An unknown, hidden or other kitchen's ingredient gives `VALIDATION_FAILED` with `"recipe.0.ingredient_id": "Pick one of your ingredients."` A price below cost is saved, with `is_loss` set to `true`.
+
+### 16. GET /dishes/:id
+
+**Access:** Owner. No request fields. Also returns a hidden dish.
+
+**Success: 200**
+
+```json
+{
+  "dish": {
+    "id": 7, "name": "Raita", "category": "curry", "description": "",
+    "price_paisa": 5000, "portions_per_batch": 5, "packaging_cost_paisa": 500, "other_cost_paisa": 0,
+    "recipe": [
+      { "ingredient_id": 4, "ingredient_name": "Vegetables and yogurt", "unit": "kg", "unit_price_paisa": 20000, "quantity": 1.5, "line_cost_paisa": 30000, "is_hidden": false }
+    ],
+    "costing": {
+      "batch_cost_paisa": 30000, "ingredient_cost_paisa": 6000, "cost_paisa": 6500,
+      "profit_paisa": -1500, "margin_percent": -30, "is_loss": true
+    }
+  }
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 404 | `NOT_FOUND` | We could not find this dish. |
+
+### 17. PUT /dishes/:id
+
+**Access:** Owner. The same fields as `POST /dishes`, all required. The new recipe replaces the old one. A hidden ingredient that is already in this recipe may stay. Old orders and reports do not change.
+
+**Success: 200**
+
+```json
+{
+  "dish": {
+    "id": 7, "name": "Raita", "category": "curry", "description": "",
+    "price_paisa": 10000, "portions_per_batch": 5, "packaging_cost_paisa": 500, "other_cost_paisa": 0,
+    "recipe": [
+      { "ingredient_id": 4, "ingredient_name": "Vegetables and yogurt", "unit": "kg", "unit_price_paisa": 20000, "quantity": 1.5, "line_cost_paisa": 30000, "is_hidden": false }
+    ],
+    "costing": {
+      "batch_cost_paisa": 30000, "ingredient_cost_paisa": 6000, "cost_paisa": 6500,
+      "profit_paisa": 3500, "margin_percent": 35, "is_loss": false
+    }
+  }
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+| 404 | `NOT_FOUND` | We could not find this dish. |
+| 409 | `NAME_TAKEN` | You already have a dish with this name. |
+
+### 18. DELETE /dishes/:id
+
+**Access:** Owner. No request fields. A dish that was ever on a menu is hidden. One that never was is deleted.
+
+**Success: 200.** `result` is `hidden` or `deleted`.
+
+```json
+{ "result": "deleted" }
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 404 | `NOT_FOUND` | We could not find this dish. |
+
+### 19. GET /dishes/:id/suggested-price
+
+**Access:** Owner. Suggests a price for the saved recipe.
+
+| Query | Rule |
+| --- | --- |
+| `margin` | Required whole number, 1 to 90 |
+
+**Success: 200**, for `?margin=40`
+
+```json
+{ "margin_percent": 40, "cost_paisa": 26500, "suggested_price_paisa": 45000 }
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+| 404 | `NOT_FOUND` | We could not find this dish. |
+
+---
+
+## Weekly menu
+
+### 20. GET /menu
+
+**Access:** Owner.
+
+| Query | Rule |
+| --- | --- |
+| `week` | Optional week |
+
+**Success: 200.** `days` always has 7 entries, Monday to Sunday; one is shown here.
+
+```json
+{
+  "week_start": "2026-12-28",
+  "week_end": "2027-01-03",
+  "share_path": "/k/ayeshas-kitchen",
+  "days": [
+    {
+      "date": "2026-12-29", "is_past": false, "closes_at": "2026-12-28T21:00:00+05:00", "is_closed": false,
+      "items": [
+        {
+          "id": 11, "dish_id": 4, "dish_name": "Chicken biryani", "category": "rice", "price_paisa": 40000,
+          "is_hidden": false, "portion_limit": 20, "portions_ordered": 15, "portions_left": 5
+        }
+      ]
+    }
+  ]
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+
+### 21. POST /menu
+
+**Access:** Owner. Puts a dish on a day.
+
+| Field | Rule |
+| --- | --- |
+| `dish_id` | Required id of the owner's visible dish |
+| `menu_date` | Required date, today or later |
+| `portion_limit` | Whole number, 1 to 1000 |
+
+**Success: 201**
+
+```json
+{
+  "menu_item": {
+    "id": 11, "dish_id": 4, "dish_name": "Chicken biryani", "category": "rice", "price_paisa": 40000,
+    "is_hidden": false, "portion_limit": 20, "portions_ordered": 0, "portions_left": 20
+  }
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+| 404 | `NOT_FOUND` | We could not find this dish. |
+| 409 | `DAY_PASSED` | This day has passed, so its menu cannot change. |
+| 409 | `ALREADY_ON_MENU` | This dish is already on this day. Change its limit instead. |
+
+### 22. PUT /menu/:id
+
+**Access:** Owner. Changes a portion limit.
+
+| Field | Rule |
+| --- | --- |
+| `portion_limit` | Whole number, 0 to 1000, not below the portions already ordered |
+
+**Success: 200**
+
+```json
+{
+  "menu_item": {
+    "id": 11, "dish_id": 4, "dish_name": "Chicken biryani", "category": "rice", "price_paisa": 40000,
+    "is_hidden": false, "portion_limit": 25, "portions_ordered": 15, "portions_left": 10
+  }
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+| 404 | `NOT_FOUND` | We could not find this menu dish. |
+| 409 | `DAY_PASSED` | This day has passed, so its menu cannot change. |
+| 409 | `LIMIT_TOO_LOW` | Customers already ordered 15 portions. The limit cannot be lower. |
+
+### 23. DELETE /menu/:id
+
+**Access:** Owner. No request fields. Removes a dish from a day, if nobody ever ordered it.
+
+**Success: 200**
+
+```json
+{ "result": "deleted" }
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 404 | `NOT_FOUND` | We could not find this menu dish. |
+| 409 | `DAY_PASSED` | This day has passed, so its menu cannot change. |
+| 409 | `HAS_ORDERS` | This dish has orders. Lower its limit to stop new ones. |
+
+### 24. POST /menu/copy-last-week
+
+**Access:** Owner. Copies the week before into the chosen week.
+
+| Field | Rule |
+| --- | --- |
+| `week` | Optional week to copy into |
+
+**Success: 200.** `reason` is `hidden`, `already_there` or `day_passed`.
+
+```json
+{
+  "week_start": "2026-12-28",
+  "copied_count": 6,
+  "skipped": [{ "dish_name": "Beef nihari", "date": "2026-12-30", "reason": "hidden" }]
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+| 409 | `NOTHING_TO_COPY` | Last week's menu is empty. |
+
+---
+
+## Orders
+
+### 25. GET /orders
+
+**Access:** Owner.
+
+| Query | Rule |
+| --- | --- |
+| `date` | Optional date. If missing, today and later (D46) |
+| `status` | Optional: `new`, `accepted`, `cooking`, `ready`, `delivered`, `rejected` or `cancelled` |
+
+**Success: 200.** `days` counts accepted and cooking orders (D45), and does not change with the status filter.
+
+```json
+{
+  "days": [
+    { "date": "2026-12-29", "portions_to_cook": 12, "dishes": [{ "dish_name": "Chicken biryani", "portions": 12 }] }
+  ],
+  "orders": [
+    {
+      "id": 31, "customer_name": "Bilal Ahmed", "phone": "+923011234567", "delivery_date": "2026-12-29",
+      "status": "new", "payment_status": "unpaid", "portions": 3, "total_paisa": 130000,
+      "created_at": "2026-12-28T09:15:00.000Z", "next_statuses": ["accepted", "rejected"]
+    }
+  ]
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+
+### 26. GET /orders/:id
+
+**Access:** Owner. No request fields.
+
+**Success: 200**
+
+```json
+{
+  "order": {
+    "id": 31, "tracking_code": "9f2c4e7a1b8d3f60a5c2e714", "customer_name": "Bilal Ahmed", "phone": "+923011234567",
+    "address": "House 12, Street 4, Gulberg, Lahore", "delivery_date": "2026-12-29",
+    "status": "new", "payment_status": "unpaid", "created_at": "2026-12-28T09:15:00.000Z",
+    "items": [
+      { "id": 52, "dish_name": "Chicken biryani", "quantity": 3, "saved_price_paisa": 40000, "saved_cost_paisa": 26500, "line_total_paisa": 120000, "profit_paisa": 40500 }
+    ],
+    "subtotal_paisa": 120000, "delivery_fee_paisa": 10000, "total_paisa": 130000,
+    "next_statuses": ["accepted", "rejected"]
+  }
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 404 | `NOT_FOUND` | We could not find this order. |
+
+Another kitchen's order gives the same 404.
+
+### 27. PATCH /orders/:id/status
+
+**Access:** Owner. Moves an order one step, rejects it or cancels it.
+
+| Field | Rule |
+| --- | --- |
+| `status` | `accepted`, `cooking`, `ready`, `delivered`, `rejected` or `cancelled` |
+
+| From | Allowed next |
+| --- | --- |
+| `new` | `accepted`, `rejected` |
+| `accepted` | `cooking`, `cancelled` |
+| `cooking` | `ready` |
+| `ready` | `delivered` |
+| `delivered`, `rejected`, `cancelled` | None |
+
+**Success: 200.** The full order, as in `GET /orders/:id`.
+
+```json
+{
+  "order": {
+    "id": 31, "tracking_code": "9f2c4e7a1b8d3f60a5c2e714", "customer_name": "Bilal Ahmed", "phone": "+923011234567",
+    "address": "House 12, Street 4, Gulberg, Lahore", "delivery_date": "2026-12-29",
+    "status": "accepted", "payment_status": "unpaid", "created_at": "2026-12-28T09:15:00.000Z",
+    "items": [
+      { "id": 52, "dish_name": "Chicken biryani", "quantity": 3, "saved_price_paisa": 40000, "saved_cost_paisa": 26500, "line_total_paisa": 120000, "profit_paisa": 40500 }
+    ],
+    "subtotal_paisa": 120000, "delivery_fee_paisa": 10000, "total_paisa": 130000,
+    "next_statuses": ["cooking", "cancelled"]
+  }
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+| 404 | `NOT_FOUND` | We could not find this order. |
+| 409 | `STATUS_NOT_ALLOWED` | This order is New. It can only be accepted or rejected. |
+
+The message names the order's real status and its allowed next steps.
+
+### 28. PATCH /orders/:id/payment
+
+**Access:** Owner. Allowed at any status (D44).
+
+| Field | Rule |
+| --- | --- |
+| `payment_status` | `paid` or `unpaid` |
+
+**Success: 200.** The full order, as in `GET /orders/:id`.
+
+```json
+{
+  "order": {
+    "id": 31, "tracking_code": "9f2c4e7a1b8d3f60a5c2e714", "customer_name": "Bilal Ahmed", "phone": "+923011234567",
+    "address": "House 12, Street 4, Gulberg, Lahore", "delivery_date": "2026-12-29",
+    "status": "delivered", "payment_status": "paid", "created_at": "2026-12-28T09:15:00.000Z",
+    "items": [
+      { "id": 52, "dish_name": "Chicken biryani", "quantity": 3, "saved_price_paisa": 40000, "saved_cost_paisa": 26500, "line_total_paisa": 120000, "profit_paisa": 40500 }
+    ],
+    "subtotal_paisa": 120000, "delivery_fee_paisa": 10000, "total_paisa": 130000,
+    "next_statuses": []
+  }
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+| 404 | `NOT_FOUND` | We could not find this order. |
+
+---
+
+## Reports
+
+### 29. GET /reports/dashboard
+
+**Access:** Owner. No request fields.
+
+**Success: 200.** `new_orders` holds every order that waits for an answer, for any day. `best_dish` is `null` until something is delivered this week.
+
+```json
+{
+  "today": "2026-12-28",
+  "today_orders_count": 4,
+  "portions_to_cook": 12,
+  "dishes_to_cook": [{ "dish_name": "Chicken biryani", "portions": 12 }],
+  "new_orders": [
+    { "id": 31, "customer_name": "Bilal Ahmed", "delivery_date": "2026-12-29", "portions": 3, "total_paisa": 130000 }
+  ],
+  "week": {
+    "week_start": "2026-12-28", "week_end": "2027-01-03", "orders_count": 14, "portions": 40,
+    "revenue_paisa": 1600000, "cost_paisa": 1060000, "profit_paisa": 540000, "margin_percent": 33.75
+  },
+  "best_dish": { "dish_id": 4, "dish_name": "Chicken biryani", "profit_paisa": 540000 }
+}
+```
+
+`today_orders_count` leaves out rejected and cancelled orders. `week` counts delivered orders only.
+
+Errors: common errors only.
+
+### 30. GET /reports/weekly
+
+**Access:** Owner. Delivered orders only. The delivery fee is not included.
+
+| Query | Rule |
+| --- | --- |
+| `week` | Optional week |
+
+**Success: 200.** Dishes are sorted by profit, highest first. `margin_percent` is `null` when there is no revenue.
+
+```json
+{
+  "week_start": "2026-12-28",
+  "week_end": "2027-01-03",
+  "totals": {
+    "orders_count": 14, "portions": 40, "revenue_paisa": 1600000, "cost_paisa": 1060000,
+    "profit_paisa": 540000, "margin_percent": 33.75
+  },
+  "dishes": [
+    {
+      "dish_id": 4, "dish_name": "Chicken biryani", "portions": 40, "revenue_paisa": 1600000, "cost_paisa": 1060000,
+      "profit_paisa": 540000, "margin_percent": 33.75, "is_loss": false
+    }
+  ]
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+
+### 31. GET /reports/weekly.csv
+
+**Access:** Owner on the Pro plan. The same numbers as `GET /reports/weekly`, in rupees.
+
+| Query | Rule |
+| --- | --- |
+| `week` | Optional week |
+
+**Success: 200**, type `text/csv; charset=utf-8`, file name `profit-2026-12-28.csv`
+
+```csv
+Dish,Portions,Revenue (Rs),Cost (Rs),Profit (Rs),Margin (%)
+Chicken biryani,40,16000.00,10600.00,5400.00,33.75
+Total,40,16000.00,10600.00,5400.00,33.75
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+| 403 | `PRO_ONLY` | CSV download is part of the Pro plan. |
+
+---
+
+## Kitchen settings
+
+### 32. GET /kitchen
+
+**Access:** Owner. No request fields.
+
+**Success: 200.** Both limits are `null` on the Pro plan.
+
+```json
+{
+  "kitchen": {
+    "id": 1, "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "phone": "+923001234567", "area": "Gulberg, Lahore",
+    "delivery_fee_paisa": 10000, "closing_time": "21:00", "menu_theme": "coriander", "plan": "free", "is_active": true
+  },
+  "usage": { "active_dishes": 6, "dish_limit": 10, "orders_this_month": 23, "order_limit": 50 }
+}
+```
+
+Errors: common errors only.
+
+### 33. PUT /kitchen
+
+**Access:** Owner. All fields are required. The slug, plan and on/off switch cannot be changed here.
+
+| Field | Rule |
+| --- | --- |
+| `name` | Required name |
+| `phone` | Phone, or empty |
+| `area` | Up to 100 characters, may be empty |
+| `delivery_fee_paisa` | Required money |
+| `closing_time` | `HH:MM`, from `00:00` to `23:59` |
+| `menu_theme` | One of `aubergine`, `coriander`, `indigo`, `brick`, `teal`, `charcoal` |
+
+**Success: 200**
+
+```json
+{
+  "kitchen": {
+    "id": 1, "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "phone": "+923001234567", "area": "Gulberg, Lahore",
+    "delivery_fee_paisa": 15000, "closing_time": "20:00", "menu_theme": "teal", "plan": "free", "is_active": true
+  }
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+
+### 34. POST /kitchen/demo-upgrade
+
+**Access:** Owner. Switches the plan. It never asks for money or card details.
+
+| Field | Rule |
+| --- | --- |
+| `plan` | `free` or `pro` |
+
+**Success: 200**
+
+```json
+{
+  "kitchen": {
+    "id": 1, "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "phone": "+923001234567", "area": "Gulberg, Lahore",
+    "delivery_fee_paisa": 10000, "closing_time": "21:00", "menu_theme": "coriander", "plan": "pro", "is_active": true
+  }
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+
+---
+
+## Admin
+
+### 35. GET /admin/overview
+
+**Access:** Admin. No request fields.
+
+**Success: 200**
+
+```json
+{
+  "kitchens": { "total": 2, "active": 2, "switched_off": 0 },
+  "plans": { "free": 1, "pro": 1 },
+  "orders": { "total": 64, "this_month": 41 }
+}
+```
+
+Errors: common errors only.
+
+### 36. GET /admin/messages
+
+**Access:** Admin. No request fields. Newest first.
+
+**Success: 200**
+
+```json
+{
+  "messages": [
+    { "id": 3, "name": "Sana Malik", "email": "sana@example.com", "message": "Can I use this for my bakery?", "created_at": "2026-12-27T14:02:00.000Z" }
+  ]
+}
+```
+
+Errors: common errors only.
+
+### 37. GET /admin/kitchens
+
+**Access:** Admin. Sorted by name.
+
+| Query | Rule |
+| --- | --- |
+| `search` | Optional, up to 80 characters. Matches the kitchen name, area, owner name or email |
+
+**Success: 200**
+
+```json
+{
+  "kitchens": [
+    {
+      "id": 1, "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "area": "Gulberg, Lahore",
+      "owner_name": "Ayesha Khan", "owner_email": "ayesha@example.com", "plan": "free", "is_active": true, "orders_count": 38
+    }
+  ]
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+
+### 38. PATCH /admin/kitchens/:id/active
+
+**Access:** Admin. Switches a kitchen on or off.
+
+| Field | Rule |
+| --- | --- |
+| `is_active` | `true` or `false` |
+
+**Success: 200**
+
+```json
+{
+  "kitchen": {
+    "id": 1, "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "area": "Gulberg, Lahore",
+    "owner_name": "Ayesha Khan", "owner_email": "ayesha@example.com", "plan": "free", "is_active": false, "orders_count": 38
+  }
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+| 404 | `NOT_FOUND` | We could not find this kitchen. |
