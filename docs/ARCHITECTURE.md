@@ -60,7 +60,7 @@ HomeKitchenManager-FYP/
   DESIGN.md       design rules (Stage 2)
 ```
 
-While developing, Vite runs on port 5173 and sends `/api` requests to Express on port 3000. In production, Express serves the built frontend, so there is one address.
+While developing, Vite runs on port 5180 (D69) and sends `/api` requests to Express on port 3000. In production, Express serves the built frontend, so there is one address.
 
 ## 3. Pages
 
@@ -505,6 +505,6 @@ sequenceDiagram
 | Risk | Plan |
 | --- | --- |
 | `node:sqlite` is still marked experimental on Node 24.14.1 | One file uses it, so it can be swapped (D2) |
-| Vite's development address differs from Express's, which could trip the `Origin` check | The allowed address comes from one setting: 5173 while developing, the site's own address in production (D63) |
+| Vite's development address differs from Express's, which could trip the `Origin` check | The check compares the `Origin` header with the address that the request was sent to, so it works on every address without a setting (D63) |
 | Clocks: the laptop may not be set to Pakistan time | One date helper always converts to `Asia/Karachi`. Tests pass in a fixed "now" |
 | The public menu could leak costs | Public APIs never return a cost or profit field. A test checks this |

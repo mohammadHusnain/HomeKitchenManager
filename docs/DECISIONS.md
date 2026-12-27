@@ -102,12 +102,22 @@ These come from blueprint section 4, not from the PRD.
 | No. | Decision | Reason |
 | --- | --- | --- |
 | D62 | The login token holds only the user's id. Role and kitchen are read from the database on every request. | Blueprint. A change by the admin works at once. |
-| D63 | Every request that changes data must carry an `Origin` header from this website. A missing or different one is refused. | Browsers always send it for these requests. It blocks other websites from acting as the owner. |
+| D63 | Every request that changes data must carry an `Origin` header with the same host as the request itself. A missing or different one is refused with 403 `BAD_ORIGIN`. | Browsers always send it for these requests, and another website cannot fake it. It needs no setting, so it works on localhost, on a phone in the same network and on a hosted site. |
 | D64 | Another kitchen's record gives 404, the same as a record that does not exist. | Blueprint. The owner cannot tell that it exists. |
 | D65 | Limits per internet address: 10 failed logins, 20 orders and 20 wrong tracking codes in 15 minutes; 10 sign ups and 5 contact messages in an hour. | PRD: limit repeated attempts. |
 | D66 | Only wrong tracking codes are counted, not every visit. | The tracking page refreshes 60 times in 15 minutes by itself (D11). Counting those would block honest customers. |
 | D67 | Unknown fields in a request, such as `role`, `plan` or `kitchen_id`, are ignored. | Nobody can give themselves more rights. |
 | D68 | Logging out removes the cookie. A copied token would still work until its 7 days end. | Fixing this needs a tenth table. It is an honest limit to mention in the viva. |
+
+## 7b. Decisions made while building
+
+| Number | Decision | Reason |
+| --- | --- | --- |
+| D69 | Vite uses port 5180, not its usual 5173. | 5173 is often taken by another project. A fixed, less common port keeps the proxy and the tests predictable. |
+| D70 | Extra development packages: `@eslint/js`, `eslint-plugin-react-hooks`, `globals` and `concurrently`. | ESLint 10 needs the first three to check React code. `concurrently` starts the frontend and the backend with one command on every system. None of them reaches the user. |
+| D71 | Only three font files are stored: Bricolage Grotesque 700 and Source Sans 3 400 and 600, Latin letters only. Urdu uses the font of the device. | 57 KB in total. An Urdu font would add several hundred KB for a site whose own words are English. |
+| D72 | Loading blocks do not shimmer, and buttons show words such as "Saving..." instead of a spinner. | Blueprint section 6 allows no looping decoration. |
+| D73 | The 21st checker's advice was followed once (a clear focus ring on number inputs). It reported nothing else. | Its finding was a real problem. |
 
 ## 8. Where the PRD and the blueprint disagree
 
