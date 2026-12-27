@@ -476,7 +476,7 @@ An unknown, hidden or other kitchen's ingredient gives `VALIDATION_FAILED` with 
 
 ### 17. PUT /dishes/:id
 
-**Access:** Owner. The same fields as `POST /dishes`, all required. The new recipe replaces the old one. A hidden ingredient that is already in this recipe may stay. Old orders and reports do not change.
+**Access:** Owner. The same fields as `POST /dishes`, all required. The new recipe replaces the old one. A hidden ingredient that is already in this recipe may stay. A hidden dish gives `NOT_FOUND`. Old orders and reports do not change.
 
 **Success: 200**
 

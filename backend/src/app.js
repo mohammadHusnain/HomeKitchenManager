@@ -1,3 +1,4 @@
+import compression from 'compression'
 import cookieParser from 'cookie-parser'
 import express from 'express'
 import helmet from 'helmet'
@@ -41,6 +42,8 @@ export function createApp({ hasLimits = true } = {}) {
   // Behind HTTPS there is one proxy in front of us. It tells us the visitor's real address.
   if (config.isHttps) app.set('trust proxy', 1)
   app.use(securityHeaders)
+  // Text becomes about a third of its size. Photographs, fonts and the film are already small.
+  app.use(compression())
 
   app.get('/api/health', (_request, response) => response.json({ status: 'ok' }))
   // Private answers must not stay in a cache.

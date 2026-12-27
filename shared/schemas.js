@@ -3,12 +3,17 @@
 import { z } from 'zod'
 import { isRealDate } from './dates.js'
 
+// Zod can build faster checks with eval, which our security headers forbid. These checks are small, so it is not needed.
+z.config({ jitless: true })
+
 export const units = ['kg', 'gram', 'litre', 'ml', 'piece', 'dozen', 'pack']
 export const categoryNames = ['rice', 'curry', 'barbecue', 'bread', 'sweets', 'drinks']
 export const themeNames = ['aubergine', 'coriander', 'indigo', 'brick', 'teal', 'charcoal']
 const HIGHEST_AMOUNT = 100_000_000
 
-const text = (longest, missing) => z.string({ error: missing }).trim().min(1, missing).max(longest, `Use ${longest} characters or fewer.`)
+// Some characters cannot be seen, such as a pasted zero-width space. A name needs at least one that can.
+const visible = /[\p{L}\p{N}\p{P}\p{S}]/u
+const text = (longest, missing) => z.string({ error: missing }).trim().regex(visible, missing).max(longest, `Use ${longest} characters or fewer.`)
 const optionalText = (longest) => z.string({ error: 'Enter text.' }).trim().max(longest, `Use ${longest} characters or fewer.`)
 const name = (missing = 'Enter a name.') => text(80, missing)
 const email = z.string({ error: 'Enter your email.' }).trim().toLowerCase().min(1, 'Enter your email.').max(254, 'This email is too long.')
@@ -67,7 +72,7 @@ export const ingredientSchema = z.object({
 const quantityMessage = 'Enter a quantity above 0, such as 1.5.'
 const recipeRow = z.object({
   ingredient_id: id('Choose an ingredient.'),
-  quantity: z.number({ error: quantityMessage }).positive(quantityMessage).max(100_000, 'Enter 100,000 or less.')
+  quantity: z.number({ error: quantityMessage }).min(0.001, quantityMessage).max(100_000, 'Enter 100,000 or less.')
     .refine((value) => Math.abs(value * 1000 - Math.round(value * 1000)) < 1e-6, 'Use at most 3 decimal places.'),
 })
 export const dishSchema = z.object({

@@ -1,10 +1,13 @@
 import { createApp } from './app.js'
 import { config } from './config.js'
 import { closeDatabase } from './db/connection.js'
+import { isBuilt } from './frontend.js'
 import { credentialsFile } from './lib/secrets.js'
 import { ensureAdmin } from './services/accounts.js'
 
 if (ensureAdmin()) console.log(`An admin account was created. Its password is in ${credentialsFile}`)
+
+if (!config.isDev && !isBuilt()) console.log('The pages are not built yet. Stop with Ctrl+C, run "npm run build" and start again.')
 
 const server = createApp().listen(config.port, (error) => {
   if (error?.code === 'EADDRINUSE') {

@@ -45,6 +45,7 @@ A color never carries a meaning alone. A word, an icon or a number always says t
 - Animate only opacity, transform and color.
 - Two glows are allowed: a soft ring when the main button is hovered, and a slow pulse on the current step of a live order.
 - With reduced motion, nothing moves.
+- The complete list of motion is the table in Prompt 6 of `docs/BLUEPRINT.md`. Anything else changes at once.
 - Not used: dark mode, gradients, parallax, scroll hijacking, spinners, shimmer.
 
 ## Words
@@ -69,6 +70,7 @@ A color never carries a meaning alone. A word, an icon or a number always says t
 | Badge, StatusBadge | `<Badge tone="good">Pro plan</Badge>`, `<StatusBadge status="cooking" />` |
 | Money | `<Money paisa={13500} />` shows Rs 135. The only way to show rupees |
 | StatNumber | `<StatNumber label="Profit" tone="good"><Money paisa={540000} /></StatNumber>` |
+| StatRow | `<StatRow>...</StatRow>` around several StatNumbers. One that does not fit moves to the next line |
 | PriceBar | `<PriceBar price={40000} ingredients={23000} packaging={2000} other={1500} />`. A price below cost shows the loss |
 | Toast | `const toast = useToast(); toast.good('Dish saved.')` |
 | Alert | `<Alert tone="attention" title="This dish loses money">You can still sell it.</Alert>` |

@@ -27,13 +27,13 @@ Numbers such as D26 point to [DECISIONS.md](DECISIONS.md). Every API is describe
 
 ### Package versions
 
-Read from the npm registry on 28 December 2026. All accept Node 24.14.1. Check again before installing.
+Read from the npm registry on 28 December 2026. All accept Node 24.14.1. `package-lock.json` holds the exact versions.
 
 | Part | Packages |
 | --- | --- |
 | Frontend | react 19.3.1, react-router 8.5.5, vite 8.4.6, tailwindcss 4.3.5, lucide-react 1.96.0, @tanstack/react-query 5.109.0, recharts 3.11.3 |
 | Shared | zod 4.6.7 |
-| Backend | express 5.3.0, bcryptjs 3.0.3, jsonwebtoken 9.0.3, cookie-parser 1.4.7, helmet 9.0.0, express-rate-limit 8.7.6 |
+| Backend | express 5.3.0, bcryptjs 3.0.3, jsonwebtoken 9.0.3, cookie-parser 1.4.7, helmet 9.0.0, express-rate-limit 8.7.6, compression 1.8.2 (added in Stage 6, D91) |
 | Development | vitest 5.1.2, supertest 7.3.2, @playwright/test 1.66.1, @axe-core/playwright 4.14.1, eslint 10.17.0, concurrently 10.1.0, sharp 0.35.6 |
 
 ## 2. How the parts fit
@@ -51,7 +51,8 @@ A route receives a request, a service applies the business rules, and the databa
 
 ```text
 HomeKitchenManager-FYP/
-  frontend/src/   pages, layouts, components, lib, styles, fonts, photos
+  frontend/src/   pages, layouts, components, lib, styles, fonts, photos, film
+  frontend/scripts/  prerender.js writes the public pages as ready HTML; record-film.js recorded the film
   backend/src/    routes, middleware, services, db, lib
   shared/         costing.js, dates.js, order-status.js, plans.js, schemas.js
   tests/          unit, api and e2e (browser) tests
@@ -61,6 +62,8 @@ HomeKitchenManager-FYP/
 ```
 
 While developing, Vite runs on port 5180 (D69) and sends `/api` requests to Express on port 3000. In production, Express serves the built frontend, so there is one address.
+
+Every page is its own file. `lazy-pages.js` knows which files and data the first page needs, so they start together (D94).
 
 ## 3. Pages
 
@@ -338,7 +341,7 @@ erDiagram
 
 ### Full design
 
-This is the design that Stage 5 will build. Every column is required (`NOT NULL`). Phone and area may be empty text until the owner fills them in.
+`backend/src/db/schema.sql` creates these tables. Every column is required (`NOT NULL`). Phone and area may be empty text until the owner fills them in.
 
 ```sql
 CREATE TABLE users (

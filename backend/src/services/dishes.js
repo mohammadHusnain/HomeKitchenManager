@@ -62,6 +62,8 @@ export const add = (kitchen, values) => transaction(() => {
 /** Old orders keep the price and cost that were saved with them. */
 export const change = (kitchen, id, values) => transaction(() => {
   const dish = find(kitchen, id)
+  // Deleted in another tab. Saving it would look fine, but it would never appear again.
+  if (dish.is_hidden) throw notFound('dish')
   checkDish(kitchen, values, dish)
   updateDish(dish.id, values)
   replaceRecipe(dish.id, values.recipe)
