@@ -1,6 +1,7 @@
 # Installed packages and built files
 node_modules/
 dist/
+dist-prerender/
 
 # Database, login secret and demo passwords, created on first run
 data/

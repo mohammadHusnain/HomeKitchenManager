@@ -117,6 +117,10 @@ These come from blueprint section 4, not from the PRD.
 | D70 | Extra development packages: `@eslint/js`, `eslint-plugin-react-hooks`, `globals` and `concurrently`. | ESLint 10 needs the first three to check React code. `concurrently` starts the frontend and the backend with one command on every system. None of them reaches the user. |
 | D71 | Only three font files are stored: Bricolage Grotesque 700 and Source Sans 3 400 and 600, Latin letters only. Urdu uses the font of the device. | 57 KB in total. An Urdu font would add several hundred KB for a site whose own words are English. |
 | D72 | Loading blocks do not shimmer, and buttons show words such as "Saving..." instead of a spinner. | Blueprint section 6 allows no looping decoration. |
+| D74 | The four public pages are drawn to HTML files during the build (`prerender.jsx`). | Their text shows before any JavaScript has loaded, on a slow phone and in a search engine. React then takes over the same page. |
+| D75 | The optional tiffin drawing was left out. | How it works already shows a real component beside each step. The drawing also needs a script inside its own file, which the security rules of the site would block. |
+| D76 | The photographs come from the WordPress Photo Directory. | Every photo there is CC0. Unsplash and Pexels refuse automatic visits, and Hallmark's library has no South Asian home cooking. |
+| D77 | A visitor's shared link shows the picture `share.jpg`. Set `VITE_SITE_URL` before building a hosted site. | Some apps need the full address of the picture, and the address is not known yet. |
 | D73 | The 21st checker's advice was followed once (a clear focus ring on number inputs). It reported nothing else. | Its finding was a real problem. |
 
 ## 8. Where the PRD and the blueprint disagree
