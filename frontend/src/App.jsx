@@ -2,35 +2,10 @@ import { lazy, Suspense, useEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router'
 import { ToastProvider } from './components/Toast.jsx'
 import { PublicLayout } from './layouts/PublicLayout.jsx'
-
-// Every page is its own small file, downloaded when it is opened.
-const Landing = lazy(() => import('./pages/Landing.jsx'))
-const HowItWorks = lazy(() => import('./pages/HowItWorks.jsx'))
-const Pricing = lazy(() => import('./pages/Pricing.jsx'))
-const Contact = lazy(() => import('./pages/Contact.jsx'))
-const NotFound = lazy(() => import('./pages/NotFound.jsx'))
-
-const DataLayout = lazy(() => import('./layouts/DataLayout.jsx'))
-const Signup = lazy(() => import('./pages/Signup.jsx'))
-const Login = lazy(() => import('./pages/Login.jsx'))
-
-const CustomerLayout = lazy(() => import('./layouts/CustomerLayout.jsx'))
-const KitchenMenu = lazy(() => import('./pages/customer/KitchenMenu.jsx'))
-const TrackOrder = lazy(() => import('./pages/customer/TrackOrder.jsx'))
-
-const OwnerLayout = lazy(() => import('./layouts/OwnerLayout.jsx'))
-const Dashboard = lazy(() => import('./pages/owner/Dashboard.jsx'))
-const Orders = lazy(() => import('./pages/owner/Orders.jsx'))
-const WeeklyMenu = lazy(() => import('./pages/owner/WeeklyMenu.jsx'))
-const Dishes = lazy(() => import('./pages/owner/Dishes.jsx'))
-const DishEditor = lazy(() => import('./pages/owner/DishEditor.jsx'))
-const Ingredients = lazy(() => import('./pages/owner/Ingredients.jsx'))
-const Reports = lazy(() => import('./pages/owner/Reports.jsx'))
-const Settings = lazy(() => import('./pages/owner/Settings.jsx'))
-
-const AdminLayout = lazy(() => import('./layouts/AdminLayout.jsx'))
-const Overview = lazy(() => import('./pages/admin/Overview.jsx'))
-const Kitchens = lazy(() => import('./pages/admin/Kitchens.jsx'))
+import {
+  AdminLayout, Contact, CustomerLayout, Dashboard, DataLayout, DishEditor, Dishes, HowItWorks, Ingredients, Kitchens, KitchenMenu, Landing,
+  Login, NotFound, Orders, Overview, OwnerLayout, Pricing, Reports, Settings, Signup, TrackOrder, WeeklyMenu,
+} from './lazy-pages.js'
 
 // The gallery exists only while developing. The production build drops this line and the page.
 const Gallery = import.meta.env.DEV ? lazy(() => import('./pages/dev/Gallery.jsx')) : null

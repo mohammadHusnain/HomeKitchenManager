@@ -1,23 +1,21 @@
 // Every request for data, with its name in the cache. Pages use these hooks and never call api.get themselves.
 import { QueryClient, keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { matchPath } from 'react-router'
 import { useToast } from '../components/Toast.jsx'
 import { api, onLoggedOut } from './api.js'
 
 const REFRESH_EVERY = 15_000
 
-export function createQueryClient() {
-  const client = new QueryClient({
-    defaultOptions: {
-      queries: {
-        staleTime: 10_000,
-        // Try once more after a lost connection or a server problem. A clear "no" is final.
-        retry: (count, error) => count < 1 && (error.status === 0 || error.status >= 500),
-      },
+export const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 10_000,
+      // Try once more after a lost connection or a server problem. A clear "no" is final.
+      retry: (count, error) => count < 1 && (error.status === 0 || error.status >= 500),
     },
-  })
-  onLoggedOut(() => client.setQueryData(['me'], null))
-  return client
-}
+  },
+})
+onLoggedOut(() => queryClient.setQueryData(['me'], null))
 
 /** Remembers who logged in, and forgets everything that another account loaded in this tab. */
 export function useStartSession() {
@@ -34,12 +32,22 @@ const query = (values) => {
   return filled.length ? `?${new URLSearchParams(filled)}` : ''
 }
 
-/** Who is logged in. The answer is null for a visitor. */
-export const useMe = () => useQuery({
+const me = {
   queryKey: ['me'],
   queryFn: () => api.get('/auth/me').catch((error) => { if (error.status === 401) return null; throw error }),
   staleTime: 60_000,
-})
+}
+const publicMenu = (slug) => ({ queryKey: ['public-menu', slug], queryFn: () => api.get(`/public/kitchens/${encodeURIComponent(slug)}/menu`) })
+
+/** Asks for the first data while the page's code is still on its way. The page then finds the answer in the cache. */
+export function startFirstRequest(path) {
+  if (/^\/(app|admin)(\/|$)/.test(path)) queryClient.prefetchQuery(me)
+  const kitchen = matchPath('/k/:slug', path)
+  if (kitchen) queryClient.prefetchQuery(publicMenu(kitchen.params.slug))
+}
+
+/** Who is logged in. The answer is null for a visitor. */
+export const useMe = () => useQuery(me)
 
 export const useKitchen = () => useQuery({ queryKey: ['kitchen'], queryFn: () => api.get('/kitchen') })
 export const useIngredients = () => useQuery({ queryKey: ['ingredients'], queryFn: async () => (await api.get('/ingredients')).ingredients })
@@ -54,7 +62,7 @@ export const useOrders = (filters) => useQuery({ queryKey: ['orders', filters], 
 export const useTracking = (code) => useQuery({ queryKey: ['tracking', code], queryFn: async () => (await api.get(`/public/orders/${encodeURIComponent(code)}`)).order, refetchInterval: (state) => (state.state.data ? REFRESH_EVERY : false) })
 export const useOrder = (id) => useQuery({ queryKey: ['order', id], queryFn: async () => (await api.get(`/orders/${id}`)).order, enabled: Boolean(id), refetchInterval: REFRESH_EVERY })
 
-export const usePublicMenu = (slug) => useQuery({ queryKey: ['public-menu', slug], queryFn: () => api.get(`/public/kitchens/${encodeURIComponent(slug)}/menu`) })
+export const usePublicMenu = (slug) => useQuery(publicMenu(slug))
 
 export const useAdminOverview = () => useQuery({ queryKey: ['admin', 'overview'], queryFn: () => api.get('/admin/overview') })
 export const useAdminMessages = () => useQuery({ queryKey: ['admin', 'messages'], queryFn: async () => (await api.get('/admin/messages')).messages })

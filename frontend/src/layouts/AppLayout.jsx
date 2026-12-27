@@ -7,8 +7,9 @@ import { SkipLink } from './SkipLink.jsx'
 /** The frame around every owner and admin page. OwnerLayout and AdminLayout fill in the links. */
 export function AppLayout({ links, extra, bottom, more, account, notice }) {
   return (
-    <div className="has-bottom-bar flex min-h-dvh">
+    <div className="has-phone-bar flex min-h-dvh">
       <SkipLink />
+      <meta name="robots" content="noindex" />
       <Sidebar links={links} extra={extra} account={account} />
       <div className="min-w-0 flex-1">
         <main id="main" tabIndex={-1} className="app-main mx-auto max-w-page px-4 pt-6 outline-none md:px-8 md:pt-8">

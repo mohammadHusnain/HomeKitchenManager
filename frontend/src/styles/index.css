@@ -27,6 +27,8 @@
     @apply bg-page font-body text-base text-ink;
     overflow-wrap: break-word;
   }
+  /* Names and notes that people typed. A very long word may break anywhere, so it never makes the page wider. */
+  [dir='auto'] { overflow-wrap: anywhere; }
   h1, h2, h3 { @apply font-heading font-bold; text-wrap: balance; letter-spacing: -0.015em; }
   p { text-wrap: pretty; }
   button, select, label[for], summary { cursor: pointer; }
@@ -113,7 +115,7 @@
     .drawer-size > div { height: 100%; max-height: none; }
   }
   .toast-area { bottom: calc(16px + env(safe-area-inset-bottom)); }
-  .has-bottom-bar .toast-area { bottom: calc(80px + env(safe-area-inset-bottom)); }
+  .has-phone-bar .toast-area { bottom: calc(80px + env(safe-area-inset-bottom)); }
   .toast { transition: opacity 200ms var(--ease-standard), transform 200ms var(--ease-standard); }
   @starting-style { .toast { opacity: 0; transform: translateY(8px); } }
 }
@@ -122,11 +124,12 @@
   .skip-link { position: fixed; top: 8px; left: 8px; z-index: 60; transform: translateY(-200%); }
   .skip-link:focus { transform: none; }
   .order-bar { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
-  .bottom-bar { padding-bottom: env(safe-area-inset-bottom); }
+  /* Not "bottom-bar": Tailwind would read that as a distance from the bottom. */
+  .phone-bar { padding-bottom: env(safe-area-inset-bottom); }
   .app-main { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
   @media (width >= 64rem) {
     .app-main { padding-bottom: 48px; }
-    .has-bottom-bar .toast-area { bottom: 16px; }
+    .has-phone-bar .toast-area { bottom: 16px; }
   }
 }
 
@@ -154,10 +157,10 @@
 @layer components {
   details > summary { list-style: none; }
   details > summary::-webkit-details-marker { display: none; }
-  details .turns { transition: transform 200ms var(--ease-standard); }
   details[open] .turns { transform: rotate(180deg); }
 }
 
 /* The text of the profit chart, drawn by Recharts. */
 .chart text { font-size: var(--text-sm); font-weight: var(--font-weight-semibold); }
-.chart .name { fill: var(--color-ink); font-size: var(--text-base); font-weight: var(--font-weight-normal); }
+/* The edge in the card's color keeps the zero line from touching a name on a phone. */
+.chart .name { fill: var(--color-ink); stroke: var(--color-surface); stroke-width: 6px; paint-order: stroke; font-size: var(--text-base); font-weight: var(--font-weight-normal); }

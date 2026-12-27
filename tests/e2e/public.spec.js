@@ -1,5 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { expectTextFits } from './helpers.js'
 
 const pages = ['/', '/how-it-works', '/pricing', '/contact', '/no-such-page']
 
@@ -45,6 +46,30 @@ test('the cost demo shows the biryani example, a change and a loss', async ({ pa
   await expect(demo.getByText('Enter a number, such as 250.')).toBeVisible()
 })
 
+test('long amounts in the cost demo do not run into each other', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('textbox', { name: 'Selling price' }).fill('99999.99')
+  await page.getByRole('textbox', { name: 'Ingredients for one portion' }).fill('12345.67')
+  await expect(page.getByText('Rs 3,504,772.80')).toBeVisible()
+  await expectTextFits(page)
+})
+
+test('the product film loads only when someone plays it', async ({ page }) => {
+  const films = []
+  page.on('request', (request) => { if (/\.(mp4|webm)/.test(request.url())) films.push(request.url()) })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Play the film' }).scrollIntoViewIfNeeded()
+  await expect(page.getByRole('heading', { name: 'From a new dish to its first order' })).toBeVisible()
+  await page.waitForLoadState('networkidle')
+  expect(films).toEqual([])
+  await page.getByRole('button', { name: 'Play the film' }).click()
+  const film = page.getByLabel('Product film without sound')
+  await expect(film).toBeFocused()
+  await expect.poll(() => film.evaluate((video) => video.currentTime)).toBeGreaterThan(0.2)
+  expect(films.length).toBeGreaterThan(0)
+  expect(await film.evaluate((video) => [video.controls, video.muted, Math.round(video.duration) >= 20, Math.round(video.duration) <= 30])).toEqual([true, true, true, true])
+})
+
 test('the sample menu works and does not pretend to order', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'More portion of Chicken biryani' }).click()
@@ -53,8 +78,8 @@ test('the sample menu works and does not pretend to order', async ({ page }) => 
   await expect(page.getByText('This is a sample')).toBeVisible()
 })
 
-test('the cursor trail uses six pictures and respects reduced motion', async ({ page }, info) => {
-  test.skip(info.project.name === 'phone', 'The trail is off on phones')
+test('the cursor trail uses six pictures and respects reduced motion', async ({ page, viewport }) => {
+  test.skip(viewport.width < 1024, 'The trail is off on small screens')
   const running = async () => {
     const row = page.getByRole('heading', { name: 'Whatever you cook, it has a cost' })
     await row.scrollIntoViewIfNeeded()

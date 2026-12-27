@@ -60,6 +60,8 @@ export function NumberInput({ value, onChange, before, after, steps = false, ste
         value={value}
         disabled={disabled}
         onChange={(event) => onChange(event.target.value)}
+        // The old number is selected, so typing 20 over a 0 gives 20 and not 020.
+        onFocus={(event) => event.target.select()}
         className={cx('w-full min-w-0 bg-surface px-3 tabular-nums disabled:bg-page', steps && 'min-w-8 px-1 text-center font-semibold')}
         {...rest}
       />
@@ -95,7 +97,7 @@ export function Switch({ label, checked, onChange, disabled }) {
       className="inline-flex min-h-control items-center gap-2 rounded-control px-1 font-semibold disabled:text-muted"
     >
       <span className={cx('flex h-6 w-control items-center rounded-full border px-1 transition-colors', checked ? 'border-coriander bg-coriander' : 'border-control bg-surface')}>
-        <span className={cx('size-4 rounded-full transition-transform', checked ? 'translate-x-4 bg-surface' : 'bg-control')} />
+        <span className={cx('size-4 rounded-full', checked ? 'translate-x-4 bg-surface' : 'bg-control')} />
       </span>
       <span className="w-6 text-left">{checked ? 'On' : 'Off'}</span>
     </button>

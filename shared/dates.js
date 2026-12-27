@@ -9,7 +9,10 @@ export function isRealDate(text) {
   return /^\d{4}-\d{2}-\d{2}$/.test(text) && !Number.isNaN(day.getTime()) && day.toISOString().startsWith(text)
 }
 
-export const todayInPakistan = (now = new Date()) => new Date(now.getTime() + 5 * 60 * 60 * 1000).toISOString().slice(0, 10)
+/** What calendar and clock show in Pakistan at this moment: "2026-12-28T21:05:00.000Z" */
+export const pakistanTime = (moment) => new Date(moment.getTime() + 5 * 60 * 60 * 1000).toISOString()
+
+export const todayInPakistan = (now = new Date()) => pakistanTime(now).slice(0, 10)
 
 export function addDays(date, count) {
   const day = asDate(date)

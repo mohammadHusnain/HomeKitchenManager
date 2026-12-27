@@ -2,6 +2,11 @@ import { cx } from '../lib/cx.js'
 
 const tones = { plain: 'text-ink', good: 'text-coriander', bad: 'text-danger' }
 
+/** Numbers next to each other. One that does not fit moves to the next line, so long amounts never touch. */
+export function StatRow({ children }) {
+  return <div className="flex flex-wrap gap-x-12 gap-y-4">{children}</div>
+}
+
 /** One important number with its name. */
 export function StatNumber({ label, note, tone = 'plain', large = false, children }) {
   return (

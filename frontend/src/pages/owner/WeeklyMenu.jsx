@@ -58,7 +58,7 @@ export default function WeeklyMenu() {
 function Day({ day, onAdd, onEdit }) {
   return (
     <div className="flex flex-col gap-3">
-      {day.items.length === 0 && <p className="text-muted">{day.is_past ? 'No dishes' : 'Closed. No dishes yet.'}</p>}
+      {day.items.length === 0 && <p className="text-muted">{day.is_past ? 'No dishes' : 'No dishes yet'}</p>}
       <ul className="flex flex-col gap-3">
         {day.items.map((item) => (
           <li key={item.id}>{day.is_past ? <MenuItem item={item} /> : (

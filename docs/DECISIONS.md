@@ -115,7 +115,7 @@ These come from blueprint section 4, not from the PRD.
 | --- | --- | --- |
 | D69 | Vite uses port 5180, not its usual 5173. | 5173 is often taken by another project. A fixed, less common port keeps the proxy and the tests predictable. |
 | D70 | Extra development packages: `@eslint/js`, `eslint-plugin-react-hooks`, `globals` and `concurrently`. | ESLint 10 needs the first three to check React code. `concurrently` starts the frontend and the backend with one command on every system. None of them reaches the user. |
-| D71 | Only three font files are stored: Bricolage Grotesque 700 and Source Sans 3 400 and 600, Latin letters only. Urdu uses the font of the device. | 57 KB in total. An Urdu font would add several hundred KB for a site whose own words are English. |
+| D71 | Only three font files are stored: Bricolage Grotesque 700 and Source Sans 3 400 and 600, Latin letters only. Urdu uses the font of the device. | 51 KB in total (D97). An Urdu font would add several hundred KB for a site whose own words are English. |
 | D72 | Loading blocks do not shimmer, and buttons show words such as "Saving..." instead of a spinner. | Blueprint section 6 allows no looping decoration. |
 | D73 | The 21st checker's advice was followed once (a clear focus ring on number inputs). It reported nothing else. | Its finding was a real problem. |
 | D74 | The four public pages are drawn to HTML files during the build (`prerender.jsx`). | Their text shows before any JavaScript has loaded, on a slow phone and in a search engine. React then takes over the same page. |
@@ -128,6 +128,24 @@ These come from blueprint section 4, not from the PRD.
 | D81 | Logging out loads the page again. | Everything private leaves the browser's memory. |
 | D82 | The profit chart uses green to the right and red to the left of a zero line, with the amount written at every bar. | The two colors are hard to tell apart for some color-blind people, so side, sign and number carry the meaning too. |
 | D83 | On the kitchen menu, one order is for one day. Dishes chosen on another day stay chosen, and the form says they are not in this order. | PRD rule: an order has one delivery date. Nothing disappears without a word. |
+| D84 | The contract gained two common errors: 413 `TOO_LARGE`, and 404 `NOT_FOUND` for an address that does not exist. | Both can happen, and the first version did not name them. |
+| D85 | `npm run demo-data` refuses to run when any kitchen owner exists. The automatic admin account alone does not stop it. | The admin is created on the first start, so a strict "no users at all" would block the normal order: start, then add demo data. |
+| D86 | The demo data uses the real services and moves the clock from day to day. | Every business rule also applies to it, and there is no second way to write an order. |
+| D87 | A wrong date or status in a page address is ignored. A broken page shows "This page stopped working" with a button to load again. | An old or mistyped link must never lead to an empty page. |
+| D88 | A visitor on the login page causes one 401 answer in the browser's console. | The page asks who is logged in, and "nobody" is the correct answer in the contract. |
+| D89 | In a spreadsheet, a dish name that starts with `=`, `+`, `-` or `@` gets a leading `'`. | Excel would otherwise run it as a formula. |
+| D90 | Browser tests use one server and one database for each screen size. | Two sizes can run at the same time without disturbing each other. |
+| D91 | New package: `compression` in the backend. | Text answers become about a third of their size. The blueprint asks for compressed pages, and this is the usual Express package for it. |
+| D92 | The build also writes a `.br` copy of every script and style, and the backend sends that copy. | It is compressed once with the strongest setting, which would be too slow for every request. It saves another 14%. |
+| D93 | `vite.config.js` puts shared code into four files: `react`, `parts`, `data` and `forms`. Every page is still its own file. | The browser asked for up to 39 small files and fetches six at a time. |
+| D94 | The files of the first page, and its first request for data, start together (`lazy-pages.js`). | Before, the page waited for its layout, then for its content, and then for its data. |
+| D95 | A page that has already been downloaded is drawn without `Suspense`. | React holds content back for 300 ms after it has shown an empty place. This happened twice on every private page. |
+| D96 | Dates and amounts are written by our own short functions. A test compares them with the browser's formatter. | The browser's formatter needs 50 ms to start on a slow phone, and browsers disagree on "Sept" and "PM". |
+| D97 | The heading font contains only Western European letters. | It carried a Vietnamese set that nobody here needs: 24 KB became 19 KB. |
+| D98 | Private pages and tracking pages tell search engines not to list them (`noindex`). | They are private. Lighthouse lowers its search score for this, which is expected. |
+| D99 | No `memo`, `useMemo` or `useCallback` was added. | The React Profiler shows one redraw for each key and none when a refresh brings no news. |
+| D100 | The arrow of a question and the knob of a switch no longer slide. | They were not in the blueprint's table of allowed motion. |
+| D101 | The film is recorded by `frontend/scripts/record-film.js`. The encoder, ffmpeg, is not a project dependency. | It is needed once. The finished film is in `frontend/src/film/`. |
 
 ## 8. Where the PRD and the blueprint disagree
 
@@ -145,10 +163,3 @@ The PRD lists these. They do not block the build.
 2. What are Riphah's rules on using AI tools, and how must their use be declared?
 3. Does the department need a particular technology or a live hosted link?
 4. Which report format and diagrams does the department expect?
-| D84 | The contract gained two common errors: 413 `TOO_LARGE`, and 404 `NOT_FOUND` for an address that does not exist. | Both can happen, and the first version did not name them. |
-| D85 | `npm run demo-data` refuses to run when any kitchen owner exists. The automatic admin account alone does not stop it. | The admin is created on the first start, so a strict "no users at all" would block the normal order: start, then add demo data. |
-| D86 | The demo data uses the real services and moves the clock from day to day. | Every business rule also applies to it, and there is no second way to write an order. |
-| D87 | A wrong date or status in a page address is ignored. A broken page shows "This page stopped working" with a button to load again. | An old or mistyped link must never lead to an empty page. |
-| D88 | A visitor on the login page causes one 401 answer in the browser's console. | The page asks who is logged in, and "nobody" is the correct answer in the contract. |
-| D89 | In a spreadsheet, a dish name that starts with `=`, `+`, `-` or `@` gets a leading `'`. | Excel would otherwise run it as a formula. |
-| D90 | Browser tests use one server and one database for each screen size. | Two sizes can run at the same time without disturbing each other. |

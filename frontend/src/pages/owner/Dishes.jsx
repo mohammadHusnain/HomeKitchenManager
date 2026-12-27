@@ -82,19 +82,19 @@ export default function Dishes() {
 function DishRow({ dish, onRemove }) {
   const { costing } = dish
   return (
-    <li className="grid gap-x-6 gap-y-3 border-b border-line py-6 lg:grid-cols-12 lg:items-center">
-      <div className="flex items-center gap-4 lg:col-span-3">
+    <li className="grid gap-x-6 gap-y-3 border-b border-line py-6 xl:grid-cols-12 xl:items-center">
+      <div className="flex items-center gap-4 xl:col-span-3">
         <CategoryPicture category={dish.category} className="size-12 shrink-0" />
         <div className="min-w-0">
           <h2 dir="auto" className="text-lg">{dish.name}</h2>
           <p className="text-muted">Sells at <Money paisa={dish.price_paisa} /></p>
         </div>
       </div>
-      <div className="lg:col-span-5">
+      <div className="xl:col-span-4">
         <PriceBar price={dish.price_paisa} ingredients={costing.ingredient_cost_paisa} packaging={dish.packaging_cost_paisa} other={dish.other_cost_paisa} />
       </div>
-      <div className="flex items-center justify-between gap-4 lg:col-span-4 lg:justify-end">
-        <div className="lg:text-right">
+      <div className="flex items-center justify-between gap-4 xl:col-span-5 xl:justify-end">
+        <div className="xl:text-right">
           <p className={costing.is_loss ? 'font-heading text-2xl font-bold text-danger' : 'font-heading text-2xl font-bold text-coriander'}><Money paisa={costing.profit_paisa} /></p>
           <p className="text-muted">{costing.is_loss ? <Badge tone="bad" icon={TriangleAlert}>Loss on each portion</Badge> : `${formatPercent(costing.margin_percent)} margin`}</p>
         </div>

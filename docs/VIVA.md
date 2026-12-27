@@ -1,0 +1,212 @@
+# Viva guide
+
+Read this with the code open next to it. Every answer names the file, so you can show it.
+
+## The project in one minute
+
+Many people cook at home and sell their food. They take orders in chats, and they guess their prices. Often they do not know if a dish earns money.
+
+Home Kitchen Manager does three things:
+
+1. It calculates what one portion really costs, and what it earns.
+2. It gives the cook one link with the weekly menu. Customers order there without an account.
+3. It counts the profit of every week, from delivered orders only.
+
+## The example to know by heart
+
+Chicken biryani, 10 portions from one pot:
+
+| Step | Sum | Result |
+| --- | --- | --- |
+| Ingredients for the pot | 1,300 + 525 + 165 + 200 + 110 | Rs 2,300 |
+| Ingredients for one portion | 2,300 ÷ 10 | Rs 230 |
+| Add packaging and gas | 230 + 20 + 15 | Rs 265 cost |
+| Sold for Rs 400 | 400 − 265 | Rs 135 profit |
+| Margin | 135 ÷ 400 | 33.75% |
+| Price for a 40% margin | 265 ÷ (1 − 0.40) = 441.67, rounded up to the next Rs 10 | Rs 450 |
+
+The code is in `shared/costing.js`. The test is in `tests/unit/costing.test.js`.
+
+## Each part, in simple words
+
+| Part | What it does | Where |
+| --- | --- | --- |
+| Pages | What people see. Made with React | `frontend/src/pages/` |
+| Components | Parts that many pages use, such as Button and PriceBar | `frontend/src/components/` |
+| Colors and sizes | One file with every color, size and space | `frontend/src/styles/theme.css` |
+| Talking to the backend | All requests go through one function | `frontend/src/lib/api.js`, `queries.js` |
+| Routes | Receive a request and check the form values | `backend/src/routes/` |
+| Services | The business rules, such as closing time and portions | `backend/src/services/` |
+| Database files | The only place with SQL | `backend/src/db/` |
+| Middleware | Runs before the routes: login check, limits, errors | `backend/src/middleware/` |
+| Shared rules | Costing, dates, form checks, order steps, plans | `shared/` |
+| Tests | Programs that check the other programs | `tests/` |
+
+**The path of one click.** The page calls the backend. The route checks the values. The service applies the rules. The database file saves. The answer goes back, and the page shows it.
+
+## The five-minute demo
+
+**Before you start.** Stop the website. Delete the folder `data`. Then run `npm run demo-data` and `npm start`. Log in as Ayesha in one window. Open a private window for the customer. The passwords are in `data/demo-credentials.txt`. Do not show this file on the projector.
+
+| Time | Do | Say |
+| --- | --- | --- |
+| 0:00 | Open the front page. Change the selling price in the calculator to 200 | "Home cooks guess their prices. Here the cook sees at once that Rs 200 loses money." |
+| 0:40 | Log in as Ayesha. Open **Dishes** | "Every dish shows where the money goes. Raita sells for Rs 50 but costs Rs 65. The cook did not know." |
+| 1:20 | Open **Chicken biryani**. Type 40 as the margin and press **Suggest a price** | "The cost is Rs 265. For a 40% margin the website suggests Rs 450. It is only advice, so I leave the page without saving." |
+| 2:00 | Open **Weekly menu**. Go two weeks forward and press **Copy last week** | "Planning a week takes one click. I limit the portions, so I cannot sell more than I can cook." |
+| 2:30 | Private window: open the menu link. Choose a day that is still open, 2 biryani, and order | "The customer needs no account. They get a private link to follow the order." |
+| 3:20 | Back to **Orders**. The order appears by itself. Press **Accept**, then **Start cooking** | "The page asks for news by itself. The customer's page changes too." |
+| 4:00 | Open **Profit report** and go to last week | "Only delivered orders count. Raita is red, because it lost money." |
+| 4:40 | Return to the front page | "This is a student project on one computer. A public launch would also need hosting, backups and real payments." |
+
+**If something fails:** play the film on the front page. It shows the same journey.
+
+## 40 questions and answers
+
+### The idea
+
+**1. What problem does it solve?**
+Home cooks do not know their real cost. They also lose orders in chats. The website calculates the cost, collects the orders and counts the profit.
+
+**2. Who uses it?**
+Three kinds of people. The owner runs a kitchen. The customer orders with a link and has no account. The admin can switch a kitchen off.
+
+**3. Why not a food delivery app?**
+Those apps bring customers and take a share. This one is for a cook who already has customers, and needs planning and costing.
+
+**4. What did you leave out, and why?**
+Real payments, delivery drivers, photo uploads and a password reset by email. They need outside services, and they are not needed to show the main idea.
+
+**5. What is the Pro plan?**
+A demonstration. Free allows 10 active dishes and 50 orders a month. Pro has no limits, and has a spreadsheet download. Nobody pays.
+
+### Costing
+
+**6. How do you calculate the cost of a portion?**
+Add up the ingredients of the pot. Divide by the portions. Add packaging and other costs. See `dishCosting` in `shared/costing.js`.
+
+**7. What is the difference between margin and markup?**
+Margin is profit divided by the price. Markup is profit divided by the cost. Biryani has a margin of 33.75%. Its markup would be about 51%.
+
+**8. Why is money saved as whole paisa?**
+Computers cannot store some decimals exactly. For example, 0.1 + 0.2 gives 0.30000000000000004. Whole numbers have no such problem. Only the page turns paisa into rupees.
+
+**9. Why is the suggested price rounded up?**
+Rounding down would give a smaller margin than the cook asked for.
+
+**10. Can the cook sell at a loss?**
+Yes. The website warns, but the cook decides. A cheap side dish may bring customers.
+
+**11. What happens to old orders when chicken becomes more expensive?**
+Nothing. Each order keeps its own price and cost. Only new orders use the new cost. The columns are `saved_price_paisa` and `saved_cost_paisa`.
+
+### Ordering
+
+**12. What happens when a customer orders?**
+The backend checks five things. Is the kitchen on? Is the plan limit free? Is the day still open? Is the dish on that day's menu? Are there enough portions? Then it saves the order. See `placeOrder` in `backend/src/services/ordering.js`.
+
+**13. Two customers want the last portion at the same moment. What happens?**
+One gets it. The other sees "This dish is sold out". Checking and saving are one transaction, which starts with `BEGIN IMMEDIATE`. That means only one can write at a time.
+
+**14. How do you know that it works?**
+There is a test with two server programs that share one database. They order the last portion at the same time. Exactly one succeeds. It is in `tests/api/server.test.js`.
+
+**15. What is a transaction?**
+Several steps that happen completely or not at all. If saving the second dish fails, the first one is removed too.
+
+**16. Can a customer change the price?**
+No. The browser sends only the dish and the number of portions. The backend reads the price from the database.
+
+**17. When do orders close?**
+At the kitchen's closing time on the evening before. An order for Monday must arrive on Sunday. Exactly at the closing time is too late.
+
+**18. How does a customer follow an order without an account?**
+They get a link with a random code of 24 characters. Nobody can guess it. After 20 wrong codes in 15 minutes, the website refuses more.
+
+**19. When can an order be cancelled?**
+The customer can cancel while it is new. The owner can reject a new order, or cancel an accepted one. Once cooking starts, nobody can.
+
+**20. Why can the owner not move an order from New to Delivered?**
+`shared/order-status.js` lists the allowed next steps. The backend refuses all others. So the customer always sees a true story.
+
+### Database
+
+**21. Why SQLite?**
+It is one file. Nothing has to be installed, and it is fast enough for many small kitchens. A big website with several servers would need PostgreSQL.
+
+**22. Which tables are there?**
+Nine: users, kitchens, ingredients, dishes, recipe_items, menu_items, orders, order_items and contact_messages.
+
+**23. What is a foreign key?**
+A column that points to a row in another table. The database refuses an order for a kitchen that does not exist.
+
+**24. Why is the number of sold portions not saved?**
+It is counted from the orders each time. A saved number could become wrong. When an order is cancelled, its portions are free again without extra code.
+
+**25. What happens when a dish with old orders is deleted?**
+It is hidden, not deleted, because old reports need it. A dish that was never on a menu is really deleted.
+
+### Security
+
+**26. How are passwords saved?**
+Only as a bcrypt hash. It cannot be turned back into the password. It is slow on purpose, so guessing takes long.
+
+**27. How does the login work?**
+After a correct password, the browser gets a cookie with a signed token. The token holds only the user's id. JavaScript cannot read the cookie. See `backend/src/middleware/session.js`.
+
+**28. How do you stop one owner from seeing another kitchen?**
+Every query contains the kitchen of the logged-in user. Another kitchen's order gives "not found". A test tries this for every address.
+
+**29. Why "not found" and not "not allowed"?**
+"Not allowed" would tell a stranger that the order exists.
+
+**30. What is SQL injection, and how do you prevent it?**
+Someone types SQL into a form, hoping that the database runs it. All values go in through `?`, so the database treats them as text.
+
+**31. What is XSS?**
+Someone types a script into a form, hoping that it runs for another person. React shows it as plain text. A security header also allows only our own scripts.
+
+**32. What is CSRF?**
+Another website sends a request with your cookie. Every change must come from our own address, or the backend refuses. See `same-origin.js`.
+
+**33. How do you stop password guessing?**
+After 10 wrong attempts in 15 minutes, that internet address must wait. The message never says whether the email exists.
+
+**34. What is a weakness you know about?**
+Logging out removes the cookie. A copied token would still work until its seven days end. Fixing this needs a list of ended logins in the database.
+
+### Frontend
+
+**35. Why React?**
+The page is built from small parts that are used again. When a number changes, only that part is drawn again.
+
+**36. Why is the form checked twice?**
+In the browser for a quick answer, and in the backend for safety. Anyone can skip the browser. Both use the same rules from `shared/schemas.js`.
+
+**37. How does a new order appear without loading the page?**
+The page asks the backend again after a short time. TanStack Query does this. It is simpler than an open connection, and good enough here.
+
+**38. How did you make it fast?**
+I measured first. Then: fewer and smaller files, photographs in the right size, and pages that load only their own code. The numbers are in [PERFORMANCE.md](PERFORMANCE.md).
+
+**39. What did you do for people with a disability?**
+Everything works with the keyboard. Every field has a label. A color never carries a meaning alone. Movement stops when the system asks for it.
+
+### Working method
+
+**40. Did you use AI?**
+Yes. See [AI_USE.md](AI_USE.md). Say honestly what it did and what you did. Then show a part that you changed yourself, and explain it.
+
+## Small changes to practice
+
+Do at least one per stage and explain it. Run `npm test` after each one.
+
+| Stage | Change | Where |
+| --- | --- | --- |
+| 1 | Explain one decision in your own words, and say when you would decide differently | `docs/DECISIONS.md` |
+| 2 | Change the corner size of all cards | `frontend/src/styles/theme.css` |
+| 3 | Add a question to the FAQ | `frontend/src/pages/Contact.jsx` |
+| 4 | Change the text of an empty page | any page in `frontend/src/pages/owner/` |
+| 5 | Change the Free plan to 12 dishes. See which tests fail, and why | `shared/plans.js` |
+| 6 | Change how long a menu takes to fade in | `frontend/src/styles/theme.css` |
+| 7 | Write one new test for `suggestedPrice` | `tests/unit/costing.test.js` |

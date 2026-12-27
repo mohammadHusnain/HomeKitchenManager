@@ -82,6 +82,7 @@
 
   /* Widths */
   --container-*: initial;
+  --container-film: 20rem;
   --container-form: 28rem;
   --container-text: 40rem;
   --container-page: 72rem;

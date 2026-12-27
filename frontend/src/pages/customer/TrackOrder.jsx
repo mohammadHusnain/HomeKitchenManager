@@ -12,6 +12,7 @@ import { ShareLink } from '../../components/ShareLink.jsx'
 import { TextLink } from '../../components/TextLink.jsx'
 import { TotalRows } from '../../components/TotalRows.jsx'
 import { api } from '../../lib/api.js'
+import { cx } from '../../lib/cx.js'
 import { longDate } from '../../lib/dates.js'
 import { useAction, useTracking } from '../../lib/queries.js'
 
@@ -19,8 +20,11 @@ export default function TrackOrder() {
   const { code } = useParams()
   const tracking = useTracking(code)
   return (
-    <div className="mx-auto max-w-text px-4 pt-6 md:pt-12">
+    // As tall as the screen while it loads, so the footer does not jump.
+    <div className={cx('mx-auto max-w-text px-4 pt-6 md:pt-12', tracking.isPending && 'min-h-dvh')}>
       <title>Track your order | Home Kitchen Manager</title>
+      {/* The address holds a private code, so search engines must not keep it. */}
+      <meta name="robots" content="noindex" />
       <QueryView query={tracking} rows={6} errorHeading="h1">{(order) => <Order order={order} code={code} />}</QueryView>
     </div>
   )

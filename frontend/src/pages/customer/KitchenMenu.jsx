@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { Alert } from '../../components/Alert.jsx'
@@ -7,18 +7,23 @@ import { Drawer } from '../../components/Dialog.jsx'
 import { MenuDish } from '../../components/MenuDish.jsx'
 import { Money } from '../../components/Money.jsx'
 import { QueryView } from '../../components/QueryView.jsx'
-import { EmptyState } from '../../components/States.jsx'
+import { EmptyState, Skeleton } from '../../components/States.jsx'
 import { TextLink } from '../../components/TextLink.jsx'
 import { Tabs } from '../../components/Tabs.jsx'
+import { cx } from '../../lib/cx.js'
 import { dayName, dayNameShort, longDate, momentText, shortDate } from '../../lib/dates.js'
 import { usePublicMenu } from '../../lib/queries.js'
-import { OrderForm } from './OrderForm.jsx'
+
+// Most visitors first read the menu. The form is downloaded when the first portion is chosen.
+const downloadForm = () => import('./OrderForm.jsx')
+const OrderForm = lazy(downloadForm)
 
 export default function KitchenMenu() {
   const { slug } = useParams()
   const menu = usePublicMenu(slug)
   return (
-    <div className="mx-auto max-w-text px-4 pt-6 md:pt-12">
+    // As tall as the screen while it loads, so the footer does not jump.
+    <div className={cx('mx-auto max-w-text px-4 pt-6 md:pt-12', menu.isPending && 'min-h-dvh')}>
       {!menu.data && <title>Menu | Home Kitchen Manager</title>}
       <QueryView query={menu} rows={6} errorHeading="h1">{(data) => <Menu data={data} slug={slug} />}</QueryView>
     </div>
@@ -40,18 +45,24 @@ function Menu({ data, slug }) {
   const chosen = day.items.filter((item) => portions[item.menu_item_id] > 0).map((item) => ({ ...item, quantity: portions[item.menu_item_id] }))
   const count = chosen.reduce((sum, item) => sum + item.quantity, 0)
   const subtotal = chosen.reduce((sum, item) => sum + item.quantity * item.price_paisa, 0)
-  const setQuantity = (id, quantity) => setPortions((now) => ({ ...now, [id]: quantity }))
+  const setQuantity = (id, quantity) => {
+    downloadForm().catch(() => {})
+    setPortions((now) => ({ ...now, [id]: quantity }))
+  }
   const isOff = day.is_closed || !ordering.is_open
 
   const afterOrder = (order) => {
     client.setQueryData(['tracking', order.tracking_code], order)
     client.invalidateQueries({ queryKey: ['public-menu', slug] })
+    setPortions({})
+    setIsOrdering(false)
     navigate(`/track/${order.tracking_code}`)
   }
 
   return (
     <div data-theme={kitchen.menu_theme} className="menu-page">
       <title>{`${kitchen.name}: this week's menu`}</title>
+      <meta name="description" content={`Home cooked food${kitchen.area ? ` from ${kitchen.area}` : ''}. See the menu of the next seven days and order online.`} />
       <header className="border-b-4 border-primary pb-4">
         <h1 dir="auto" className="text-3xl text-primary md:text-4xl">{kitchen.name}</h1>
         <p className="mt-1 text-muted">{kitchen.area ? `Home cooked in ${kitchen.area}.` : 'Home cooked.'} Order at least one evening before.</p>
@@ -96,7 +107,9 @@ function Menu({ data, slug }) {
         </div>
       )}
       <Drawer open={isOrdering} onClose={() => setIsOrdering(false)} title={`Order for ${longDate(day.date)}`}>
-        <OrderForm slug={slug} kitchen={kitchen} date={day.date} items={chosen} subtotal={subtotal} onQuantity={setQuantity} onDone={afterOrder} hasOtherDays={Object.entries(portions).some(([id, quantity]) => quantity > 0 && !day.items.some((item) => String(item.menu_item_id) === id))} />
+        <Suspense fallback={<Skeleton rows={5} />}>
+          <OrderForm slug={slug} kitchen={kitchen} date={day.date} items={chosen} subtotal={subtotal} onQuantity={setQuantity} onDone={afterOrder} hasOtherDays={Object.entries(portions).some(([id, quantity]) => quantity > 0 && !day.items.some((item) => String(item.menu_item_id) === id))} />
+        </Suspense>
       </Drawer>
     </div>
   )

@@ -4,7 +4,7 @@ import { Field } from '../../components/Field.jsx'
 import { NumberInput } from '../../components/Inputs.jsx'
 import { Money } from '../../components/Money.jsx'
 import { PriceBar } from '../../components/PriceBar.jsx'
-import { StatNumber } from '../../components/StatNumber.jsx'
+import { StatNumber, StatRow } from '../../components/StatNumber.jsx'
 import { rupeesToPaisa } from '../../lib/money.js'
 
 const example = { price: '400', ingredients: '230', packaging: '20' }
@@ -56,10 +56,12 @@ function Result({ values }) {
   )
   return (
     <>
-      <div aria-live="polite" className="mb-6 grid gap-6 sm:grid-cols-3">
-        <StatNumber large label={result.is_loss ? 'Loss on one portion' : 'Profit on one portion'} tone={result.is_loss ? 'bad' : 'good'}><Money paisa={result.profit_paisa} /></StatNumber>
-        <StatNumber large label="Margin">{result.margin_percent === null ? 'None' : `${result.margin_percent}%`}</StatNumber>
-        <StatNumber large label="On 40 portions" tone={result.is_loss ? 'bad' : 'plain'}><Money paisa={result.profit_paisa * 40} /></StatNumber>
+      <div aria-live="polite" className="mb-6">
+        <StatRow>
+          <StatNumber large label={result.is_loss ? 'Loss on one portion' : 'Profit on one portion'} tone={result.is_loss ? 'bad' : 'good'}><Money paisa={result.profit_paisa} /></StatNumber>
+          <StatNumber large label="Margin">{result.margin_percent === null ? 'None' : `${result.margin_percent}%`}</StatNumber>
+          <StatNumber large label="On 40 portions" tone={result.is_loss ? 'bad' : 'plain'}><Money paisa={result.profit_paisa * 40} /></StatNumber>
+        </StatRow>
       </div>
       <PriceBar large price={price} ingredients={result.ingredient_cost_paisa} packaging={packaging} other={OTHER_COST} />
       <p className="mt-4 text-muted">

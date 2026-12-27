@@ -1,4 +1,4 @@
-import { Suspense, lazy, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { Download, Printer } from 'lucide-react'
 import { plans } from '@shared/plans.js'
@@ -10,7 +10,7 @@ import { PageTitle } from '../../components/PageTitle.jsx'
 import { PriceBar } from '../../components/PriceBar.jsx'
 import { QueryView } from '../../components/QueryView.jsx'
 import { EmptyState, Skeleton } from '../../components/States.jsx'
-import { StatNumber } from '../../components/StatNumber.jsx'
+import { StatNumber, StatRow } from '../../components/StatNumber.jsx'
 import { Table } from '../../components/Table.jsx'
 import { TextLink } from '../../components/TextLink.jsx'
 import { useToast } from '../../components/Toast.jsx'
@@ -68,18 +68,25 @@ function CsvButton({ week, allowed }) {
 function Report({ data }) {
   const { totals, dishes } = data
   const isLoss = totals.profit_paisa < 0
+  // The numbers come first. The chart starts to load when they are on the screen.
+  const [canLoadChart, setCanLoadChart] = useState(false)
+  useEffect(() => {
+    const afterPaint = setTimeout(() => setCanLoadChart(true), 100)
+    return () => clearTimeout(afterPaint)
+  }, [])
+  const placeholder = <Skeleton rows={dishes.length} />
   return (
     <div className="flex flex-col gap-6">
       <section aria-label="Totals of the week" className="flex flex-col gap-6 border-y border-control py-6">
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <div className="col-span-2 lg:col-span-1"><StatNumber label={isLoss ? 'Loss' : 'Profit'} tone={isLoss ? 'bad' : 'good'} large><Money paisa={Math.abs(totals.profit_paisa)} /></StatNumber></div>
+        <StatRow>
+          <StatNumber label={isLoss ? 'Loss' : 'Profit'} tone={isLoss ? 'bad' : 'good'} large><Money paisa={Math.abs(totals.profit_paisa)} /></StatNumber>
           <StatNumber label="Sales" note={`${totals.portions} portions in ${totals.orders_count} ${totals.orders_count === 1 ? 'order' : 'orders'}`}><Money paisa={totals.revenue_paisa} /></StatNumber>
           <StatNumber label="Cost"><Money paisa={totals.cost_paisa} /></StatNumber>
           <StatNumber label="Margin">{formatPercent(totals.margin_percent)}</StatNumber>
-        </div>
+        </StatRow>
         <PriceBar large price={totals.revenue_paisa} cost={totals.cost_paisa} priceLabel="sales" />
       </section>
-      <Card title="Profit by dish"><Suspense fallback={<Skeleton rows={dishes.length} />}><ProfitChart dishes={dishes} /></Suspense></Card>
+      <Card title="Profit by dish">{canLoadChart ? <Suspense fallback={placeholder}><ProfitChart dishes={dishes} /></Suspense> : placeholder}</Card>
       <Table
         caption="Profit by dish"
         rows={dishes}

@@ -1,5 +1,5 @@
 // How dates look on the page. The date rules themselves are in shared/dates.js.
-import { isRealDate } from '@shared/dates.js'
+import { isRealDate, pakistanTime } from '@shared/dates.js'
 
 export { addDays, mondayOf, todayInPakistan } from '@shared/dates.js'
 
@@ -9,22 +9,22 @@ export const dateParam = (params, name) => (isRealDate(params.get(name) ?? '') ?
 // A date such as "2026-12-28" is a day in Pakistan. It is read as UTC here so that
 // the computer's own time zone can never move it to the day before.
 const asDate = (date) => new Date(`${date}T00:00:00Z`)
-const format = (options) => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', ...options })
 
-const weekday = format({ weekday: 'long' })
-const weekdayShort = format({ weekday: 'short' })
-const dayMonth = format({ day: 'numeric', month: 'short' })
-const fullDay = format({ weekday: 'long', day: 'numeric', month: 'long' })
-const withYear = format({ day: 'numeric', month: 'short', year: 'numeric' })
-const clock = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Karachi', hour: 'numeric', minute: '2-digit' })
-const moment = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Karachi', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true })
+// Written by hand: the browser's own formatter needs 50 ms to start on a slow phone, and browsers disagree on "Sept" and "pm".
+const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+const monthName = (date) => months[asDate(date).getUTCMonth()]
 
-export const dayName = (date) => weekday.format(asDate(date))
-export const dayNameShort = (date) => weekdayShort.format(asDate(date))
-export const shortDate = (date) => dayMonth.format(asDate(date))
-export const longDate = (date) => fullDay.format(asDate(date))
-export const weekRange = (start, end) => `${dayMonth.format(asDate(start))} to ${withYear.format(asDate(end))}`
+/** "Monday", "Mon", "28 Dec" and "Monday 28 December". \u00A0 is a space that keeps the day and the month on one line. */
+export const dayName = (date) => days[asDate(date).getUTCDay()]
+export const dayNameShort = (date) => dayName(date).slice(0, 3)
+export const shortDate = (date) => `${asDate(date).getUTCDate()}\u00A0${monthName(date).slice(0, 3)}`
+export const longDate = (date) => `${dayName(date)} ${asDate(date).getUTCDate()}\u00A0${monthName(date)}`
+export const weekRange = (start, end) => `${shortDate(start)} to ${shortDate(end)} ${end.slice(0, 4)}`
 
-/** Times such as created_at, shown in Pakistan time. */
-export const timeText = (iso) => clock.format(new Date(iso))
-export const momentText = (iso) => moment.format(new Date(iso))
+/** A moment such as created_at, as people in Pakistan would write it: "28 Dec, 9:05 pm" */
+export function momentText(iso) {
+  const [date, time] = pakistanTime(new Date(iso)).split('T')
+  const [hour, minute] = time.split(':')
+  return `${shortDate(date)}, ${hour % 12 || 12}:${minute} ${hour < 12 ? 'am' : 'pm'}`
+}

@@ -10,7 +10,7 @@ import { api } from '../../lib/api.js'
 import { useForm } from '../../lib/useForm.js'
 
 /** Name, phone and address. Only the choices are sent: the backend looks up every price itself. */
-export function OrderForm({ slug, kitchen, date, items, subtotal, hasOtherDays, onQuantity, onDone }) {
+export default function OrderForm({ slug, kitchen, date, items, subtotal, hasOtherDays, onQuantity, onDone }) {
   const client = useQueryClient()
   const form = useForm({
     schema: orderSchema,

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useTransition } from 'react'
 import { fieldErrors } from '@shared/schemas.js'
 
 /** Waits until the errors are on the page, then moves to the first one. */
@@ -12,7 +12,11 @@ export function useForm({ initial, schema, toRequest = (values) => values, send,
   const [values, setValues] = useState(initial)
   const [errors, setErrors] = useState({})
   const [failure, setFailure] = useState('')
-  const [isSending, setIsSending] = useState(false)
+  const [isRequesting, setIsRequesting] = useState(false)
+  // Stays true until everything after the answer is on the screen, also a page that is still downloading.
+  // Without it, an impatient person could send the same order twice.
+  const [isFinishing, startFinishing] = useTransition()
+  const isSending = isRequesting || isFinishing
 
   const set = (name, value) => {
     setValues((now) => ({ ...now, [name]: value }))
@@ -32,15 +36,16 @@ export function useForm({ initial, schema, toRequest = (values) => values, send,
       return
     }
     setErrors({})
-    setIsSending(true)
+    setIsRequesting(true)
     try {
-      await onDone?.(await send(checked.data))
+      const answer = await send(checked.data)
+      startFinishing(() => onDone?.(answer))
     } catch (error) {
       setErrors(error.fields ?? {})
       setFailure(error.message)
       focusFirstError(form)
     } finally {
-      setIsSending(false)
+      setIsRequesting(false)
     }
   }
 

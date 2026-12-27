@@ -42,7 +42,7 @@ export function BottomBar({ links, more }) {
     active ? 'border-primary text-primary' : 'border-surface text-muted',
   )
   return (
-    <nav aria-label="App" className="bottom-bar fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-surface lg:hidden print:hidden">
+    <nav aria-label="App" className="phone-bar fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-surface lg:hidden print:hidden">
       {links.map(({ to, end, label, icon: Icon }) => (
         <NavLink key={to} to={to} end={end} className={({ isActive }) => look(isActive)}>
           <Icon aria-hidden="true" className="size-icon" />{label}

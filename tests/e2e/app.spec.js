@@ -1,9 +1,12 @@
 // Every page behind a login, the customer pages, and the rules of the forms.
 import { expect, test } from '@playwright/test'
+import { addDays, mondayOf, todayInPakistan } from '../../shared/dates.js'
 import { expectGoodPage, logIn, watchErrors } from './helpers.js'
 
+const lastWeek = addDays(mondayOf(todayInPakistan()), -7)
+
 const pages = {
-  owner: ['/app', '/app/orders', '/app/menu', '/app/dishes', '/app/dishes/new', '/app/ingredients', '/app/reports', '/app/settings'],
+  owner: ['/app', '/app/orders', '/app/menu', '/app/dishes', '/app/dishes/new', '/app/ingredients', '/app/reports', `/app/reports?week=${lastWeek}`, '/app/settings'],
   admin: ['/admin', '/admin/kitchens'],
 }
 
@@ -44,6 +47,21 @@ test('an owner cannot open admin pages, and the admin cannot open owner pages', 
   await logIn(page, 'owner')
   await page.goto('/admin/kitchens')
   await expect(page).toHaveURL(/\/app$/)
+})
+
+test('on a phone the bar with the links touches the bottom of the screen', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Computers have the links on the left')
+  await logIn(page, 'owner')
+  const bar = await page.getByRole('navigation', { name: 'App' }).filter({ visible: true }).boundingBox()
+  expect(Math.round(bar.y + bar.height)).toBe(page.viewportSize().height)
+})
+
+test('typing over a number replaces it', async ({ page }) => {
+  await logIn(page, 'owner')
+  await page.goto('/app/dishes/new')
+  await page.getByLabel('Packaging').click()
+  await page.keyboard.type('20')
+  await expect(page.getByLabel('Packaging')).toHaveValue('20')
 })
 
 test('unsaved work on a dish is protected', async ({ page }) => {

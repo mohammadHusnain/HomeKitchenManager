@@ -5,7 +5,7 @@ import { Money } from '../../components/Money.jsx'
 import { PageTitle } from '../../components/PageTitle.jsx'
 import { PriceBar } from '../../components/PriceBar.jsx'
 import { QueryView } from '../../components/QueryView.jsx'
-import { StatNumber } from '../../components/StatNumber.jsx'
+import { StatNumber, StatRow } from '../../components/StatNumber.jsx'
 import { TextLink } from '../../components/TextLink.jsx'
 import { longDate, shortDate, weekRange } from '../../lib/dates.js'
 import { useDashboard, useIngredients, useKitchen, useMenu } from '../../lib/queries.js'
@@ -102,11 +102,11 @@ function Week({ week, best }) {
     <Card title={`This week, ${weekRange(week.week_start, week.week_end)}`} action={<TextLink to="/app/reports">Profit report</TextLink>}>
       {week.orders_count === 0 ? <p className="text-muted">Nothing is delivered yet this week. Profit is counted when you mark an order as delivered.</p> : (
         <div className="flex flex-col gap-6">
-          <div className="grid gap-4 sm:grid-cols-3">
+          <StatRow>
             <StatNumber label={isLoss ? 'Loss' : 'Profit'} tone={isLoss ? 'bad' : 'good'} large><Money paisa={Math.abs(week.profit_paisa)} /></StatNumber>
             <StatNumber label="Delivered" note={week.orders_count === 1 ? 'In 1 order' : `In ${week.orders_count} orders`}>{week.portions === 1 ? '1 portion' : `${week.portions} portions`}</StatNumber>
             {best && <StatNumber label="Best dish" note={<><Money paisa={best.profit_paisa} /> profit</>}><span dir="auto">{best.dish_name}</span></StatNumber>}
-          </div>
+          </StatRow>
           <PriceBar large price={week.revenue_paisa} cost={week.cost_paisa} priceLabel="sales" />
         </div>
       )}

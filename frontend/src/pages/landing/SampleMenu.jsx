@@ -6,6 +6,7 @@ import { MenuDish } from '../../components/MenuDish.jsx'
 import { Money } from '../../components/Money.jsx'
 import { Reveal } from '../../components/Reveal.jsx'
 import { Tabs } from '../../components/Tabs.jsx'
+import { ProductFilm } from './ProductFilm.jsx'
 
 const biryani = { menu_item_id: 1, dish_name: 'Chicken biryani', category: 'rice', description: 'Served with raita.', price_paisa: 40000, portions_left: 5 }
 const daal = { menu_item_id: 2, dish_name: 'Daal chawal', category: 'curry', description: 'Yellow lentils and rice.', price_paisa: 22000, portions_left: 12 }
@@ -62,6 +63,7 @@ export function SampleMenu() {
           <div role="status" className="mt-3">{wasSent && <Alert title="This is a sample">Nothing was ordered. Your real menu works the same way.</Alert>}</div>
         </div>
       </Reveal>
+      <div className="mt-16 border-t border-line pt-16 lg:mt-24 lg:pt-24"><ProductFilm /></div>
     </section>
   )
 }
