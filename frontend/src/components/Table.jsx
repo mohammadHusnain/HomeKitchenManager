@@ -2,7 +2,7 @@ import { cx } from '../lib/cx.js'
 
 /**
  * A table on computers and a list of labelled cards on phones.
- * columns: [{ key, label, render(row), number, lead }]
+ * columns: [{ key, label, render(row), number, lead, hideLabel }]. phoneLabel replaces a label that is not plain text.
  * The roles are written out because phone styles would otherwise hide them from screen readers.
  */
 export function Table({ caption, columns, rows, rowKey = (row) => row.id, footer }) {
@@ -21,7 +21,7 @@ export function Table({ caption, columns, rows, rowKey = (row) => row.id, footer
         {rows.map((row) => (
           <tr key={rowKey(row)} role="row" className="border-b border-line last:border-0">
             {columns.map((column) => (
-              <td key={column.key} role="cell" data-label={column.hideLabel ? '' : column.label} className={cell(column)}>
+              <td key={column.key} role="cell" data-label={column.hideLabel ? '' : column.phoneLabel ?? column.label} className={cell(column)}>
                 {column.render ? column.render(row) : row[column.key]}
               </td>
             ))}

@@ -24,9 +24,9 @@ export function Select({ className, children, ...rest }) {
 /**
  * A number typed as text, so scrolling the page never changes it.
  * `before` and `after` show a unit, such as Rs or per kg.
- * With `steps`, minus and plus buttons are added for small whole numbers.
+ * With `steps`, minus and plus buttons change the number by `stepSize`.
  */
-export function NumberInput({ value, onChange, before, after, steps = false, min = 0, max = 1000, name = 'number', disabled, className, ...rest }) {
+export function NumberInput({ value, onChange, before, after, steps = false, stepSize = 1, min = 0, max = 1000, name = 'number', disabled, className, ...rest }) {
   const field = useFieldProps()
   const count = Number(value) || 0
   const step = (change) => onChange(String(Math.min(max, Math.max(min, count + change))))
@@ -35,7 +35,7 @@ export function NumberInput({ value, onChange, before, after, steps = false, min
     <span className={cx(box, 'focus-frame flex min-h-control items-stretch overflow-clip', field['aria-invalid'] && 'border-danger', className)}>
       {before && <span aria-hidden="true" className="flex items-center pl-3 text-muted">{before}</span>}
       {steps && (
-        <button type="button" className={stepButton} aria-label={`One less ${name}`} disabled={disabled || count <= min} onClick={() => step(-1)}>
+        <button type="button" className={stepButton} aria-label={`Less ${name}`} disabled={disabled || count <= min} onClick={() => step(-stepSize)}>
           <Minus aria-hidden="true" className="size-4" />
         </button>
       )}
@@ -50,7 +50,7 @@ export function NumberInput({ value, onChange, before, after, steps = false, min
         {...rest}
       />
       {steps && (
-        <button type="button" className={stepButton} aria-label={`One more ${name}`} disabled={disabled || count >= max} onClick={() => step(1)}>
+        <button type="button" className={stepButton} aria-label={`More ${name}`} disabled={disabled || count >= max} onClick={() => step(stepSize)}>
           <Plus aria-hidden="true" className="size-4" />
         </button>
       )}

@@ -1,0 +1,52 @@
+import { useState } from 'react'
+import { fieldErrors } from '@shared/schemas.js'
+
+/** Waits until the errors are on the page, then moves to the first one. */
+const focusFirstError = (form) => requestAnimationFrame(() => form?.querySelector('[aria-invalid="true"]')?.focus())
+
+/**
+ * The same behavior for every form: check, send, show errors beside the fields, focus the first one.
+ * toRequest turns what was typed into what the backend expects, for example rupees into paisa.
+ */
+export function useForm({ initial, schema, toRequest = (values) => values, send, onDone }) {
+  const [values, setValues] = useState(initial)
+  const [errors, setErrors] = useState({})
+  const [failure, setFailure] = useState('')
+  const [isSending, setIsSending] = useState(false)
+
+  const set = (name, value) => {
+    setValues((now) => ({ ...now, [name]: value }))
+    if (errors[name]) setErrors(({ [name]: _solved, ...others }) => others)
+  }
+
+  const submit = async (event) => {
+    event.preventDefault()
+    if (isSending) return
+    const form = event.currentTarget
+    setFailure('')
+    const checked = schema.safeParse(toRequest(values))
+    if (!checked.success) {
+      setErrors(fieldErrors(checked.error))
+      focusFirstError(form)
+      return
+    }
+    setErrors({})
+    setIsSending(true)
+    try {
+      await onDone?.(await send(checked.data))
+    } catch (error) {
+      setErrors(error.fields ?? {})
+      setFailure(error.message)
+      focusFirstError(form)
+    } finally {
+      setIsSending(false)
+    }
+  }
+
+  return {
+    values, errors, failure, isSending, set, submit,
+    field: (name) => ({ name, value: values[name], onChange: (event) => set(name, event.target.value) }),
+    number: (name) => ({ name, value: values[name], onChange: (text) => set(name, text) }),
+    reset: (next = initial) => { setValues(next); setErrors({}); setFailure('') },
+  }
+}

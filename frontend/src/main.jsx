@@ -1,5 +1,5 @@
 import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import { createBrowserRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { App } from './App.jsx'
@@ -7,5 +7,9 @@ import './styles/index.css'
 
 // One browser route holds the whole app. The real pages are listed in App.jsx.
 const router = createBrowserRouter([{ path: '*', element: <App /> }])
+const app = <StrictMode><RouterProvider router={router} /></StrictMode>
+const root = document.getElementById('root')
 
-createRoot(document.getElementById('root')).render(<StrictMode><RouterProvider router={router} /></StrictMode>)
+// The four public pages arrive with their content already in the HTML (see prerender.jsx).
+if (root.hasChildNodes()) hydrateRoot(root, app)
+else createRoot(root).render(app)

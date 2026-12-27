@@ -3,11 +3,11 @@ import { cx } from '../lib/cx.js'
 const tones = { plain: 'text-ink', good: 'text-coriander', bad: 'text-danger' }
 
 /** One important number with its name. */
-export function StatNumber({ label, note, tone = 'plain', children }) {
+export function StatNumber({ label, note, tone = 'plain', large = false, children }) {
   return (
     <div className="flex flex-col gap-1">
       <span className="text-muted">{label}</span>
-      <span className={cx('font-heading text-2xl font-bold tabular-nums', tones[tone])}>{children}</span>
+      <span className={cx('font-heading font-bold tabular-nums', large ? 'text-4xl' : 'text-2xl', tones[tone])}>{children}</span>
       {note && <span className="text-sm text-muted">{note}</span>}
     </div>
   )

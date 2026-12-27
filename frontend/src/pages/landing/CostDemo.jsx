@@ -1,0 +1,72 @@
+import { useState } from 'react'
+import { dishCosting } from '@shared/costing.js'
+import { Field } from '../../components/Field.jsx'
+import { NumberInput } from '../../components/Inputs.jsx'
+import { Money } from '../../components/Money.jsx'
+import { PriceBar } from '../../components/PriceBar.jsx'
+import { StatNumber } from '../../components/StatNumber.jsx'
+import { rupeesToPaisa } from '../../lib/money.js'
+
+const example = { price: '400', ingredients: '230', packaging: '20' }
+const OTHER_COST = 1500
+const HIGHEST = 100000
+
+const problemWith = (text) => {
+  const paisa = rupeesToPaisa(text)
+  if (Number.isNaN(paisa) || paisa < 0) return 'Enter a number, such as 250.'
+  return paisa > HIGHEST * 100 ? 'Enter Rs 100,000 or less.' : undefined
+}
+
+export function CostDemo() {
+  const [values, setValues] = useState(example)
+  const errors = Object.fromEntries(Object.entries(values).map(([name, text]) => [name, problemWith(text)]))
+  const isReady = Object.values(errors).every((error) => !error)
+
+  const input = (name, label) => (
+    <Field label={label} error={errors[name]}>
+      <NumberInput before="Rs" steps stepSize={10} max={HIGHEST} name={label.toLowerCase()} value={values[name]} onChange={(text) => setValues({ ...values, [name]: text })} />
+    </Field>
+  )
+
+  return (
+    <section aria-labelledby="demo-title" className="border-y border-line bg-surface">
+      <div className="mx-auto grid max-w-page gap-8 px-4 py-16 md:px-6 lg:grid-cols-12 lg:gap-12 lg:py-24">
+        <div className="lg:col-span-4">
+          <h2 id="demo-title" className="text-3xl">Change a price and watch the profit</h2>
+          <div className="mt-6 flex flex-col gap-4">
+            {input('price', 'Selling price')}
+            {input('ingredients', 'Ingredients for one portion')}
+            {input('packaging', 'Packaging')}
+          </div>
+        </div>
+        <div className="flex flex-col justify-center lg:col-span-8">
+          {isReady ? <Result values={values} /> : <p className="text-lg text-muted">Correct the marked number to see the profit.</p>}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function Result({ values }) {
+  const price = rupeesToPaisa(values.price)
+  const packaging = rupeesToPaisa(values.packaging)
+  const result = dishCosting(
+    { price_paisa: price, portions_per_batch: 1, packaging_cost_paisa: packaging, other_cost_paisa: OTHER_COST },
+    [{ quantity: 1, unit_price_paisa: rupeesToPaisa(values.ingredients) }],
+  )
+  return (
+    <>
+      <div aria-live="polite" className="mb-6 grid gap-6 sm:grid-cols-3">
+        <StatNumber large label={result.is_loss ? 'Loss on one portion' : 'Profit on one portion'} tone={result.is_loss ? 'bad' : 'good'}><Money paisa={result.profit_paisa} /></StatNumber>
+        <StatNumber large label="Margin">{result.margin_percent === null ? 'None' : `${result.margin_percent}%`}</StatNumber>
+        <StatNumber large label="On 40 portions" tone={result.is_loss ? 'bad' : 'plain'}><Money paisa={result.profit_paisa * 40} /></StatNumber>
+      </div>
+      <PriceBar large price={price} ingredients={result.ingredient_cost_paisa} packaging={packaging} other={OTHER_COST} />
+      <p className="mt-4 text-muted">
+        {result.is_loss
+          ? 'This price does not cover the cost. The website warns you before you sell it.'
+          : 'Other cost is an estimate of gas and electricity: Rs 15 for a portion here.'}
+      </p>
+    </>
+  )
+}

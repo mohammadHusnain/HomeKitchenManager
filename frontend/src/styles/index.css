@@ -132,3 +132,26 @@
   body { background: white; }
   .app-main { padding: 0; }
 }
+
+/* One reveal per section. Reveal.jsx sets data-reveal; without JavaScript nothing is hidden. */
+@layer components {
+  [data-reveal='waiting']:not(.reveal-days), .reveal-days[data-reveal='waiting'] li { opacity: 0; transform: translateY(16px); }
+  [data-reveal='shown']:not(.reveal-days), .reveal-days[data-reveal='shown'] li {
+    transition: opacity 400ms var(--ease-standard), transform 400ms var(--ease-standard);
+  }
+  /* The week builds itself, one day after the other. */
+  .reveal-days[data-reveal='shown'] li:nth-child(2) { transition-delay: 80ms; }
+  .reveal-days[data-reveal='shown'] li:nth-child(3) { transition-delay: 160ms; }
+  .reveal-days[data-reveal='shown'] li:nth-child(4) { transition-delay: 240ms; }
+  .reveal-days[data-reveal='shown'] li:nth-child(5) { transition-delay: 320ms; }
+  .reveal-days[data-reveal='shown'] li:nth-child(6) { transition-delay: 400ms; }
+  .reveal-days[data-reveal='shown'] li:nth-child(7) { transition-delay: 480ms; }
+}
+
+/* Questions that open and close */
+@layer components {
+  details > summary { list-style: none; }
+  details > summary::-webkit-details-marker { display: none; }
+  details .turns { transition: transform 200ms var(--ease-standard); }
+  details[open] .turns { transform: rotate(180deg); }
+}
