@@ -84,7 +84,7 @@ function Menu({ data, slug }) {
           {kitchen.phone && <Button look="light" icon={Phone} href={`tel:${kitchen.phone}`}>Call {kitchen.phone}</Button>}
         </div>
       </header>
-      {kitchen.is_demo && <p className="mt-4 rounded-card bg-turmeric-tint px-4 py-3">This is a demo kitchen. Its dishes and prices are examples, and no food is delivered.</p>}
+      {kitchen.is_demo && <p className="mt-4 rounded-card bg-latte-tint px-4 py-3">This is a demo kitchen. Its dishes and prices are examples, and no food is delivered.</p>}
       {!ordering.is_open && (
         <div className="mt-4"><Alert tone="attention" title="No more orders this month">This kitchen has taken all the orders it can for this month. You can still look at the menu.</Alert></div>
       )}

@@ -7,6 +7,7 @@ import { Field } from '../../components/Field.jsx'
 import { GoogleButton } from '../../components/GoogleButton.jsx'
 import { Input, PasswordInput } from '../../components/Inputs.jsx'
 import { homeOf } from '../../components/RequireRole.jsx'
+import { RoleChoice } from '../../components/RoleChoice.jsx'
 import { TextLink } from '../../components/TextLink.jsx'
 import { api } from '../../lib/api.js'
 import { useMe } from '../../lib/queries.js'
@@ -14,7 +15,7 @@ import { useForm } from '../../lib/useForm.js'
 import { AccountPage } from '../AccountPage.jsx'
 import { CheckEmail } from './CheckEmail.jsx'
 
-const look = { side: 'Dinner from the kitchen next door', sideLook: 'bg-turmeric', plate: 'dal' }
+const look = { side: 'Dinner from the kitchen next door', sideLook: 'bg-latte', plate: 'dal' }
 
 export default function Join() {
   const me = useMe()
@@ -27,11 +28,12 @@ export default function Join() {
     onDone: (answer) => setResult(answer.result),
   })
   if (me.data) return <Navigate to={state?.from ?? homeOf(me.data)} replace />
-  const after = <>Already have an account? <TextLink to="/login" state={state}>Log in</TextLink></>
+  const after = <>Already have an account? <TextLink to="/login?as=customer" state={state}>Log in</TextLink></>
 
   if (result) return <AccountPage {...look} title="One more step" text="We need to know that this email is yours." after={after}><CheckEmail email={form.values.email.trim()} hasFailed={result === 'email_failed'} /></AccountPage>
   return (
-    <AccountPage {...look} title="Order home cooked food" text="Make a free account. You see every order live and can write to the cook." after={<>{after}<br />Do you cook yourself? <TextLink to="/signup">Start your kitchen</TextLink></>}>
+    <AccountPage {...look} title="Order home cooked food" text="Make a free account. You see every order live and can write to the cook." after={after}>
+      <RoleChoice legend="Register as" value="customer" links={{ customer: '/join', kitchen: '/signup' }} />
       <GoogleButton to={state?.from} />
       <form onSubmit={form.submit} noValidate className="flex flex-col gap-4">
         {form.failure && <Alert tone="bad">{form.failure}</Alert>}

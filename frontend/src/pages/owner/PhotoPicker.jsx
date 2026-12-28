@@ -38,7 +38,7 @@ export function PhotoPicker({ value, error, onChange }) {
         <input type="file" accept="image/*" disabled={state === 'sending'} onChange={choose} className="sr-only" />
       </label>
       {(problem || error) && <p role="alert" className="mb-3 text-danger">{problem || error}</p>}
-      <p role="status" className={cx(state === 'ready' && 'mb-3 text-coriander')}>{state === 'ready' && 'Your photo is ready. Save the dish to use it.'}</p>
+      <p role="status" className={cx(state === 'ready' && 'mb-3 text-leaf')}>{state === 'ready' && 'Your photo is ready. Save the dish to use it.'}</p>
       <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
         {choices.map(({ name, label }) => {
           const selected = value === name

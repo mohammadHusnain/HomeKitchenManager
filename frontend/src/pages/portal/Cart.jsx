@@ -48,7 +48,7 @@ function Content({ cart }) {
         ))}
         <Button look="quiet" icon={Trash2} className="self-start" onClick={() => setIsEmptying(true)}>Empty the cart</Button>
       </div>
-      <section aria-labelledby="summary" className="rounded-card bg-turmeric p-6 lg:sticky lg:top-24">
+      <section aria-labelledby="summary" className="rounded-card bg-latte p-6 lg:sticky lg:top-24">
         <h2 id="summary" className="text-2xl">To pay</h2>
         <p aria-live="polite" className="mt-2"><Money paisa={cart.total_paisa} className="text-4xl font-medium" /></p>
         <p className="mt-2">{cart.portions} {cart.portions === 1 ? 'portion' : 'portions'}, with delivery.{orders > 1 && ` This becomes ${orders} orders: one for each kitchen and day.`}</p>

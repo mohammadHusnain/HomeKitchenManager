@@ -25,7 +25,7 @@ export function PublicHeader() {
           <Link to="/#dishes" className={look}>Dishes</Link>
           {pages.map((page) => <NavLink key={page.to} to={page.to} className={look}>{page.label}</NavLink>)}
           <NavLink to="/login" className={look}>Log in</NavLink>
-          <Button to="/signup" className="ml-2">Start free</Button>
+          <Button to="/join" className="ml-2">Register</Button>
         </nav>
         <div className="lg:hidden">
           <IconButton label="Open menu" icon={Menu} onClick={() => setMenuOpen(true)} />
@@ -35,7 +35,7 @@ export function PublicHeader() {
         <nav aria-label="Phone" className="flex flex-col">
           <Link to="/#dishes" className={phoneLook} onClick={close}>Dishes</Link>
           {pages.map((page) => <NavLink key={page.to} to={page.to} className={phoneLook} onClick={close}>{page.label}</NavLink>)}
-          <Button to="/signup" size="large" className="mt-6" onClick={close}>Start free</Button>
+          <Button to="/join" size="large" className="mt-6" onClick={close}>Register</Button>
           <Button to="/login" size="large" look="quiet" className="mt-3" onClick={close}>Log in</Button>
         </nav>
       </Drawer>

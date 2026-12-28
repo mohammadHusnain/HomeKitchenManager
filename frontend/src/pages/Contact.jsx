@@ -31,7 +31,7 @@ export default function Contact() {
       <h1 className="max-w-menu text-6xl">Questions, answered honestly<Dot /></h1>
       <div className="mt-12 grid items-start gap-12 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-7"><Questions names={['cost', 'payment', 'whatsapp', 'photos', 'privacy', 'changes']} /></div>
-        <section aria-labelledby="ask" className="rounded-dialog bg-coriander-tint p-6 md:p-8 lg:sticky lg:top-24 lg:col-span-5">
+        <section aria-labelledby="ask" className="rounded-dialog bg-latte-tint p-6 md:p-8 lg:sticky lg:top-24 lg:col-span-5">
           <h2 id="ask" className="text-3xl">Ask your own</h2>
           <div className="mt-4">
             {isSent ? (

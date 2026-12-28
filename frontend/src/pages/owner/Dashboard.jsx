@@ -46,7 +46,7 @@ function FirstSteps({ done }) {
       <ol className="flex flex-col">
         {steps.map((step, index) => (
           <li key={step.to} className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line py-3 last:border-0 last:pb-0">
-            <span aria-hidden="true" className={step.done ? 'flex size-8 items-center justify-center rounded-full bg-coriander text-surface' : 'flex size-8 items-center justify-center rounded-full border border-control font-semibold'}>{step.done ? <Check className="size-4" /> : index + 1}</span>
+            <span aria-hidden="true" className={step.done ? 'flex size-8 items-center justify-center rounded-full bg-leaf text-surface' : 'flex size-8 items-center justify-center rounded-full border border-control font-semibold'}>{step.done ? <Check className="size-4" /> : index + 1}</span>
             <span className="min-w-0 flex-1">
               <span className="block font-semibold">{step.label}{step.done && <span className="sr-only">, done</span>}</span>
               <span className="text-muted">{step.text}</span>
@@ -61,10 +61,10 @@ function FirstSteps({ done }) {
 
 function NewOrders({ orders }) {
   return (
-    <section aria-labelledby="new-orders" className="on-dark h-full rounded-dialog bg-aubergine p-4 text-surface md:p-8">
+    <section aria-labelledby="new-orders" className="on-dark h-full rounded-dialog bg-coffee p-4 text-surface md:p-8">
       <div className="mb-6 flex flex-wrap items-baseline justify-between gap-4">
         <h2 id="new-orders" className="text-3xl">{orders.length === 0 ? 'Orders to answer' : `Orders to answer: ${orders.length}`}</h2>
-        <Link to="/app/orders" className="rounded-control text-surface underline decoration-turmeric decoration-2 underline-offset-8">All orders</Link>
+        <Link to="/app/orders" className="rounded-control text-surface underline decoration-latte decoration-2 underline-offset-8">All orders</Link>
       </div>
       {orders.length === 0 ? <p className="text-lg">No order is waiting for you. New ones appear here by themselves.</p> : (
         <ul className="flex flex-col gap-3">
@@ -85,7 +85,7 @@ function NewOrders({ orders }) {
 
 function CookToday({ data }) {
   return (
-    <section aria-labelledby="cook-today" className="h-full rounded-dialog bg-turmeric p-6 md:p-8">
+    <section aria-labelledby="cook-today" className="h-full rounded-dialog bg-latte p-6 md:p-8">
       <h2 id="cook-today" className="text-3xl">To cook today</h2>
       <p className="mt-4"><span className="text-6xl font-medium tabular-nums">{data.portions_to_cook}</span> <span className="text-lg">{data.portions_to_cook === 1 ? 'portion' : 'portions'}</span></p>
       {data.dishes_to_cook.length > 0 && (

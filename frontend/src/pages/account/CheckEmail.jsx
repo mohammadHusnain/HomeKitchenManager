@@ -19,7 +19,7 @@ export function CheckEmail({ email, hasFailed = false }) {
       )}
       <p className="text-muted">Nothing there? Look in the spam folder, or ask for a new link. You can do that once a minute.</p>
       <Button look="quiet" loading={again.isPending} loadingText="Sending…" onClick={() => again.mutate()}>Send a new link</Button>
-      {isSent && <p role="status" className="font-semibold text-coriander">If your email still needs a link, a new one is on its way.</p>}
+      {isSent && <p role="status" className="font-semibold text-leaf">If your email still needs a link, a new one is on its way.</p>}
     </div>
   )
 }

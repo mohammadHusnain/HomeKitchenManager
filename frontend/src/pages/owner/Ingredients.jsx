@@ -26,7 +26,7 @@ export default function Ingredients() {
   return (
     <>
       <PageTitle title="Ingredients">Change a price here, and every dish that uses it gets its new cost.</PageTitle>
-      <section aria-labelledby="add-ingredient" className="mb-6 rounded-dialog bg-coriander-tint p-6 md:p-8">
+      <section aria-labelledby="add-ingredient" className="mb-6 rounded-dialog bg-latte-tint p-6 md:p-8">
         <h2 id="add-ingredient" className="mb-4 text-2xl">Add an ingredient</h2>
         <IngredientForm inRow />
       </section>

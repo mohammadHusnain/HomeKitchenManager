@@ -81,7 +81,7 @@ const steps = [
 ]
 
 // Every third step or so stands on a brand color, so the long page has a rhythm.
-const looks = ['bg-page', 'bg-turmeric', 'bg-page', 'bg-aubergine text-surface', 'bg-page', 'bg-coriander text-surface', 'bg-page']
+const looks = ['bg-page', 'bg-latte', 'bg-page', 'bg-coffee text-surface', 'bg-page', 'bg-leaf text-surface', 'bg-page']
 
 export default function HowItWorks() {
   return (

@@ -3,8 +3,8 @@ import { cx } from '../lib/cx.js'
 
 const looks = {
   info: ['border-control bg-surface', 'text-primary', Info],
-  good: ['border-coriander bg-coriander-tint', 'text-coriander', CircleCheck],
-  attention: ['border-turmeric bg-turmeric-tint', 'text-ink', TriangleAlert],
+  good: ['border-leaf bg-leaf-tint', 'text-leaf', CircleCheck],
+  attention: ['border-latte bg-latte-tint', 'text-ink', TriangleAlert],
   bad: ['border-danger bg-danger-tint', 'text-danger', CircleAlert],
 }
 

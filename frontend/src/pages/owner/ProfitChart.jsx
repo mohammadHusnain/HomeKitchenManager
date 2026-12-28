@@ -23,7 +23,7 @@ export default function ProfitChart({ dishes }) {
           <Tooltip content={<Hint />} cursor={{ fill: 'var(--color-primary-tint)' }} isAnimationActive={false} />
           <ReferenceLine x={0} stroke="var(--color-control)" />
           <Bar dataKey="profit_paisa" radius={[0, 4, 4, 0]} isAnimationActive={false}>
-            {dishes.map((dish) => <Cell key={dish.dish_id} fill={dish.is_loss ? 'var(--color-danger)' : 'var(--color-coriander)'} />)}
+            {dishes.map((dish) => <Cell key={dish.dish_id} fill={dish.is_loss ? 'var(--color-danger)' : 'var(--color-leaf)'} />)}
             <LabelList dataKey="profit_paisa" position="right" formatter={formatRupees} fill="var(--color-ink)" />
           </Bar>
         </BarChart>

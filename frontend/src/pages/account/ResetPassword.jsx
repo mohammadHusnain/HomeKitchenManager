@@ -30,7 +30,7 @@ export default function ResetPassword() {
     },
   })
   return (
-    <AccountPage side="A fresh start" sideLook="bg-coriander text-surface" plate="karahi" title="Choose a new password" text="You are then logged out on every device." after={<TextLink to="/forgot-password">Ask for a new link</TextLink>}>
+    <AccountPage side="A fresh start" sideLook="bg-coffee text-surface" plate="karahi" title="Choose a new password" text="You are then logged out on every device." after={<TextLink to="/forgot-password">Ask for a new link</TextLink>}>
       <form onSubmit={form.submit} noValidate className="flex flex-col gap-4">
         {(form.failure || form.errors.token || !token) && <Alert tone="bad">{form.failure || 'This link is not complete. Please open the whole link from the email.'}</Alert>}
         <Field label="New password" help="At least 8 characters. A short sentence is easy to remember." error={form.errors.password}><PasswordInput autoComplete="new-password" {...form.field('password')} /></Field>

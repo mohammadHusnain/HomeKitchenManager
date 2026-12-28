@@ -9,7 +9,7 @@ const pro = ['No limit on dishes or orders', 'Reports as a spreadsheet']
 
 export function Plans() {
   return (
-    <section aria-labelledby="plans-title" className="bg-turmeric">
+    <section aria-labelledby="plans-title" className="bg-latte">
       <div className="mx-auto grid max-w-page gap-12 px-4 py-24 md:px-6 lg:grid-cols-12 lg:py-32">
         <div className="lg:col-span-7">
           <Headline id="plans-title" dot={false} className="text-6xl">Free is enough to start</Headline>

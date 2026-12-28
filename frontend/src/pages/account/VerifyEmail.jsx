@@ -15,7 +15,7 @@ export default function VerifyEmail() {
   const [problem, setProblem] = useState(token ? '' : 'This link is not complete. Please open the whole link from the email.')
   const verify = useAction(() => api.post('/auth/verify-email', { token }), { onFail: (error) => setProblem(error.message) })
   return (
-    <AccountPage side="Almost at the table" sideLook="bg-turmeric" plate="dal" title={verify.isSuccess ? 'Your email is confirmed' : 'Confirm your email'} text={verify.isSuccess ? 'You can log in and order now.' : 'One click, and your account is ready.'} after={<>Need a new link? <TextLink to="/login">Log in</TextLink> and we offer you one.</>}>
+    <AccountPage side="Almost at the table" sideLook="bg-latte" plate="dal" title={verify.isSuccess ? 'Your email is confirmed' : 'Confirm your email'} text={verify.isSuccess ? 'You can log in and order now.' : 'One click, and your account is ready.'} after={<>Need a new link? <TextLink to="/login">Log in</TextLink> and we offer you one.</>}>
       <div className="flex flex-col gap-4">
         {problem && <Alert tone="bad">{problem}</Alert>}
         {verify.isSuccess

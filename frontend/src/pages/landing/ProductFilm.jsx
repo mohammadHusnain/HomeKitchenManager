@@ -36,7 +36,7 @@ export function ProductFilm() {
           {mode === 'poster' ? (
             <button type="button" onClick={() => setMode('asked')} className="group absolute inset-0 size-full">
               <img src={poster} alt="" width="1280" height="720" loading="lazy" decoding="async" className="size-full object-cover" />
-              <span className="absolute bottom-4 left-4 inline-flex min-h-control items-center gap-2 rounded-full bg-surface px-6 font-semibold text-ink transition-colors group-hover:bg-turmeric md:bottom-8 md:left-8">
+              <span className="absolute bottom-4 left-4 inline-flex min-h-control items-center gap-2 rounded-full bg-surface px-6 font-semibold text-ink transition-colors group-hover:bg-latte md:bottom-8 md:left-8">
                 <Play aria-hidden="true" className="size-icon fill-current" />Play the film
               </span>
             </button>

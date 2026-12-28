@@ -130,15 +130,13 @@
 @layer components {
   .closing-plate { position: absolute; right: -24vw; bottom: -40vw; width: 80vw; }
   @media (width >= 64rem) { .closing-plate { right: -8vw; bottom: auto; top: 12%; width: 44vw; max-width: 44rem; } }
-  .footer-name { font-size: clamp(2rem, 10.6vw, 10rem); line-height: 0.8; letter-spacing: -0.06em; margin-bottom: -0.06em; }
-  .footer-mark { width: 0.95em; height: 0.95em; margin-bottom: 0.02em; }
 }
 
 /* A line that grows under a link of the menu. */
 @utility nav-line {
   position: relative;
   &::after {
-    content: ''; position: absolute; inset-inline: 12px; bottom: 6px; height: 2px; border-radius: 2px; background: var(--color-turmeric);
+    content: ''; position: absolute; inset-inline: 12px; bottom: 6px; height: 2px; border-radius: 2px; background: var(--color-matcha);
     transform: scaleX(0); transform-origin: 0 50%; transition: transform 200ms var(--ease-standard);
   }
   &:hover::after, &[aria-current='page']::after { transform: scaleX(1); }

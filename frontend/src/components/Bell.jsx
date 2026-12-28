@@ -44,7 +44,7 @@ export function Bell() {
                 <ul className="flex flex-col gap-2">
                   {rows.map((row) => (
                     <li key={row.id}>
-                      <Link to={linkOf(row, role)} onClick={close} className={cx('block rounded-card px-4 py-3 text-ink no-underline transition-colors hover:bg-primary-tint', !row.is_read && 'bg-turmeric-tint')}>
+                      <Link to={linkOf(row, role)} onClick={close} className={cx('block rounded-card px-4 py-3 text-ink no-underline transition-colors hover:bg-primary-tint', !row.is_read && 'bg-latte-tint')}>
                         <span dir="auto" className={cx('block', !row.is_read && 'font-semibold')}>{row.text}</span>
                         <span className="text-sm text-muted">{momentText(row.created_at)}{!row.is_read && <span className="sr-only">, new</span>}</span>
                       </Link>

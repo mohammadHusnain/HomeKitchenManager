@@ -59,7 +59,7 @@ function Details({ order, change, onMove, onStop }) {
       )}
       <div className="flex flex-col items-start gap-2 border-t border-line pt-4">
         <p dir="auto">{order.address}</p>
-        {order.instructions && <p dir="auto" className="rounded-control bg-turmeric-tint px-3 py-2">{order.instructions}</p>}
+        {order.instructions && <p dir="auto" className="rounded-control bg-latte-tint px-3 py-2">{order.instructions}</p>}
         <div className="flex flex-wrap gap-2">
           <Button look="quiet" icon={Phone} href={`tel:${order.phone}`}>{order.phone}</Button>
           {order.has_account && <OrderMessageButton base="/app/messages" reference={order.reference}>Write to the customer</OrderMessageButton>}

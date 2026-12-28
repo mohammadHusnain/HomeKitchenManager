@@ -23,7 +23,7 @@ const dish = (name, photo, category, description, price, portions, packaging, ot
 const kitchens = [
   {
     owner: { owner_name: 'Ayesha Khan', kitchen_name: "Ayesha's Kitchen", email: 'ayesha@example.com' },
-    settings: { name: "Ayesha's Kitchen", phone: '+923001234567', area: 'Gulberg, Lahore', delivery_fee_paisa: 10000, closing_time: '21:00', menu_theme: 'coriander' },
+    settings: { name: "Ayesha's Kitchen", phone: '+923001234567', area: 'Gulberg, Lahore', delivery_fee_paisa: 10000, closing_time: '21:00', menu_theme: 'aubergine' },
     plan: 'free',
     ingredients: {
       Chicken: ['kg', 650], Rice: ['kg', 350], 'Cooking oil': ['litre', 550], 'Vegetables and yogurt': ['kg', 200], 'Spice mix': ['pack', 110], Beef: ['kg', 1200], Lentils: ['kg', 380],

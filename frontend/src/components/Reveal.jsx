@@ -27,7 +27,7 @@ export function Reveal({ as: Tag = 'div', stagger = false, className, children, 
   return <Tag ref={box} className={cx(stagger && 'stagger', className)} {...rest}>{children}</Tag>
 }
 
-/** A headline that arrives word by word and ends with the turmeric dot of the logo. */
+/** A headline that arrives word by word and ends with the green dot of the logo. */
 export function Headline({ as = 'h2', dot = true, className, children, ...rest }) {
   const words = children.split(' ')
   return (
@@ -43,4 +43,4 @@ export function Headline({ as = 'h2', dot = true, className, children, ...rest }
 }
 
 /** Decoration at the end of a large headline. */
-export const Dot = () => <span aria-hidden="true" className="ml-1 inline-block size-2 rounded-full bg-turmeric md:size-3" />
+export const Dot = () => <span aria-hidden="true" className="ml-1 inline-block size-2 rounded-full bg-matcha md:size-3" />

@@ -146,7 +146,7 @@ function History({ query, conversation, messages, waiting, onRetry }) {
           <Bubble key={message.client_id} isMine={isMine} body={message.body} note={(
             <>
               {momentText(message.created_at)}
-              {isMine && (isRead ? <CheckCheck aria-hidden="true" className="size-4 text-coriander" /> : <Check aria-hidden="true" className="size-4" />)}
+              {isMine && (isRead ? <CheckCheck aria-hidden="true" className="size-4 text-leaf" /> : <Check aria-hidden="true" className="size-4" />)}
               {isMine && <span className={message.id === lastMine ? undefined : 'sr-only'}>{isRead ? 'Read' : 'Sent'}</span>}
             </>
           )} />

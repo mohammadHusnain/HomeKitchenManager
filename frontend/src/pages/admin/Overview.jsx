@@ -16,9 +16,9 @@ export default function Overview() {
       <QueryView query={overview} rows={2}>
         {({ kitchens, plans, orders }) => (
           <div className="mb-6 grid gap-4 sm:grid-cols-3 md:gap-6">
-            <div className="rounded-dialog bg-aubergine p-6 text-surface"><StatNumber tone="inherit" label="Kitchens" note={`${kitchens.active} on, ${kitchens.switched_off} switched off`} large>{kitchens.total}</StatNumber></div>
-            <div className="rounded-dialog bg-turmeric p-6"><StatNumber tone="inherit" label="On the Pro plan" note={`${plans.free} on Free`} large>{plans.pro}</StatNumber></div>
-            <div className="rounded-dialog bg-coriander p-6 text-surface"><StatNumber tone="inherit" label="Orders this month" note={`${orders.total} in total`} large>{orders.this_month}</StatNumber></div>
+            <div className="rounded-dialog bg-coffee p-6 text-surface"><StatNumber tone="inherit" label="Kitchens" note={`${kitchens.active} on, ${kitchens.switched_off} switched off`} large>{kitchens.total}</StatNumber></div>
+            <div className="rounded-dialog bg-latte p-6"><StatNumber tone="inherit" label="On the Pro plan" note={`${plans.free} on Free`} large>{plans.pro}</StatNumber></div>
+            <div className="rounded-dialog bg-leaf p-6 text-surface"><StatNumber tone="inherit" label="Orders this month" note={`${orders.total} in total`} large>{orders.this_month}</StatNumber></div>
           </div>
         )}
       </QueryView>

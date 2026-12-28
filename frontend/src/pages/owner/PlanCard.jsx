@@ -34,7 +34,7 @@ export function PlanCard({ kitchen, usage }) {
           </p>
           <div className="flex flex-wrap items-center gap-6">
             <Button look={isPro ? 'light' : 'accent'} loading={change.isPending} loadingText="Switching…" onClick={() => change.mutate()}>{isPro ? 'Go back to Free' : 'Try Pro (demo)'}</Button>
-            <Link to="/pricing" className="rounded-control text-surface underline decoration-turmeric decoration-2 underline-offset-8">Compare plans</Link>
+            <Link to="/pricing" className="rounded-control text-surface underline decoration-latte decoration-2 underline-offset-8">Compare plans</Link>
           </div>
         </div>
       </div>
@@ -49,7 +49,7 @@ function Used({ label, count, limit }) {
       <StatNumber label={label} tone="inherit" large>{limit === null ? count : `${count} of ${limit}`}</StatNumber>
       {limit !== null && (
         <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-surface/20">
-          <div className="h-full rounded-full bg-turmeric" style={{ width: `${Math.min(100, (count / limit) * 100)}%` }} />
+          <div className="h-full rounded-full bg-latte" style={{ width: `${Math.min(100, (count / limit) * 100)}%` }} />
         </div>
       )}
     </div>
