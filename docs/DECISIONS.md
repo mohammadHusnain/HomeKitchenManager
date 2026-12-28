@@ -196,10 +196,12 @@ These come from blueprint section 4, not from the PRD.
 | D149 | An email is checked in two steps, for customers and for kitchen managers. First: no typing mistake, no throwaway address, a name that Gmail allows, and a domain with a mail server. A customer must then also open the link in the email before the first login. | Made-up letters are refused at once. Whether a person really owns the address, only the link can prove. |
 | D150 | If the internet is away while the domain is looked up, the address passes the first step. | The link still decides, and nobody is locked out by a slow network. |
 | D156 | If the computer's own DNS server does not answer, a public one is asked (1.1.1.1, then 8.8.8.8). It only sees the domain, never the address. | On Windows, Node.js sometimes finds the wrong DNS server. Then the check would let everything pass without a word. |
+| D157 | The map shows real streets and villages from OpenStreetMap, drawn by the package Leaflet. It is loaded only when a visitor scrolls near it. | The owner of the project asked for a real map. OpenStreetMap is free and needs no key. Its server sees the visitor's network address and which part of the map is shown, never the page or an account. |
+| D158 | The film has 12 seconds in place of 30, and its box is never higher than 56% of the screen. The four steps of the week share one picture on about one screen. | The owner of the project found these parts too long. |
 | D151 | Places are a fixed list in `shared/places.js`: Shahkot with its 33 villages and 5 towns nearby, 21 areas of Faisalabad and 15 of Lahore. | Free text cannot be filtered or measured. One list serves the pages and the backend. |
 | D152 | A kitchen says how far it delivers: 3 to 30 km in a straight line. The backend refuses an order from farther away. | One number is easy for a cook. The road is longer than the line, so the cook chooses with that in mind. |
 | D153 | A city in the filter shows the kitchens that cook there. An area or village shows the kitchens that deliver to it. | A customer in a village wants to know who comes to them, not who lives there. |
-| D154 | The map is drawn by the page itself, without a map service. | No key, no costs, and nobody outside learns where a visitor lives. |
+| D154 | Replaced by D157. The first map was drawn by the page itself. | |
 | D155 | A kitchen from before this change has no place. It still takes every order, but a filter leaves it out until the owner chooses a place in the settings. | An update must not stop a kitchen that works. |
 
 ## 8. Where the PRD and the blueprint disagree

@@ -13,7 +13,7 @@ function playsByItself() {
   return window.matchMedia('(prefers-reduced-motion: no-preference)').matches && !navigator.connection?.saveData
 }
 
-/** Thirty seconds without sound. Nothing but the poster is downloaded before the film is close to the screen. */
+/** Twelve seconds without sound. Nothing but the poster is downloaded before the film is close to the screen. */
 export function ProductFilm() {
   const box = useRef(null)
   const [mode, setMode] = useState('poster')
@@ -29,10 +29,10 @@ export function ProductFilm() {
   }, [])
 
   return (
-    <section aria-labelledby="film-title" className="overflow-clip px-4 pt-24 pb-16 md:px-6 lg:pt-32 lg:pb-24">
+    <section aria-labelledby="film-title" className="overflow-clip px-4 py-16 md:px-6">
       <div className="mx-auto max-w-page">
-        <Headline id="film-title" className="mx-auto max-w-menu text-center text-5xl">From the pan to the profit, in 30 seconds</Headline>
-        <div ref={box} className="grow relative mt-12 aspect-video overflow-hidden rounded-dialog bg-night lg:mt-16">
+        <Headline id="film-title" className="mx-auto text-center text-4xl">From the pan to the profit, in 12 seconds</Headline>
+        <div ref={box} className="film-box grow relative mx-auto mt-8 aspect-video overflow-hidden rounded-dialog bg-night">
           {mode === 'poster' ? (
             <button type="button" onClick={() => setMode('asked')} className="group absolute inset-0 size-full">
               <img src={poster} alt="" width="1280" height="720" loading="lazy" decoding="async" className="size-full object-cover" />
@@ -49,7 +49,7 @@ export function ProductFilm() {
           )}
         </div>
         <p id="film-text" className="mx-auto mt-6 max-w-text text-center text-muted">
-          A cook prepares food at home. One portion sells for Rs 400, costs Rs 265 and earns Rs 135. The week fills with dishes, one link brings the orders, and the report shows the profit. The numbers are an example.
+          A cook prepares food at home. One portion sells for Rs 400, costs Rs 265 and earns Rs 135. One link brings the orders, and the report shows the profit. The numbers are an example.
         </p>
       </div>
     </section>

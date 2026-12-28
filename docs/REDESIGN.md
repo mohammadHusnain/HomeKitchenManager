@@ -12,7 +12,7 @@ The owner of the project asked for a complete new look on 28 December 2026: the 
 | One bright dot ends a headline and sits in the logo | A turmeric dot, which is the knob on our pot lid | The mint color and the "b" |
 | White space, thin lines, black text | The same calm frame around the food | The triangle grid |
 | A 3D object that crosses the headline | Real plates of food that float in front of and behind the headline | The wire beam |
-| A film as large as a poster, right under the hero | Our own 30-second film | Its scenes |
+| A film as large as a poster, right under the hero | Our own 12-second film | Its scenes |
 | A story that stays in place while you scroll, with steps 01 to 04 | One week: plan, share, cook, count | The circle diagram |
 | A colored price panel, plain questions, a black ending, a drawn footer | The rhythm of calm and loud sections | The green landscape |
 
@@ -40,7 +40,7 @@ The product sells dishes through each kitchen's weekly menu. There is no shoppin
 | --- | --- | --- | --- |
 | 1 | Hero | "Sell what you cook." One sentence, two actions | Huge type. Plates in three depths turn with the mouse and drift apart on scroll |
 | 2 | Cooking this week | Names of dishes from the backend | One slow line that stops on hover |
-| 3 | Film | 30 seconds, no sound | A 16:9 poster that grows as it enters. It downloads only when it is near |
+| 3 | Film | 12 seconds, no sound | A 16:9 poster that grows as it enters. It downloads only when it is near |
 | 4 | Order this week | All dishes from the backend, with category filters | Photo cards that tilt. Loading, empty and error states |
 | 5 | Most ordered | The top three by portions ordered | Three wide photos in different sizes on aubergine |
 | 6 | Profit | The working calculator | The price bar as a 3D stack |

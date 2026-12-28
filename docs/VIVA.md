@@ -64,7 +64,7 @@ The code is in `shared/costing.js`. The test is in `tests/unit/costing.test.js`.
 
 **With more time, show the customer portal.** Log in as Hina in the private window and open one of her orders. Press **Write to the kitchen** and write something. In Ayesha's window, open **Messages**. The message is already there. Answer it, and watch "Sent" change to "Read".
 
-**If something fails:** play the film on the front page. It tells the same story in 30 seconds.
+**If something fails:** play the film on the front page. It tells the same story in 12 seconds.
 
 ## 56 questions and answers
 

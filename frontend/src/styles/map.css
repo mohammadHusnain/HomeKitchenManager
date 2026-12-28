@@ -1,0 +1,23 @@
+@import 'leaflet/dist/leaflet.css' layer(base);
+
+/* The map of kitchens: the dots drop in one after the other, and the chosen place gets a pin. Leaflet moves the outer element, so only the inner one is animated.
+   This file loads together with the map. The styles of Leaflet go into a layer below ours. */
+@layer components {
+  .street-map { font: inherit; }
+  /* The streets keep their detail and become a little warmer, to fit the page. */
+  .street-map .leaflet-tile-pane { filter: sepia(0.12) saturate(0.95); }
+  .map-dot { display: grid; place-items: center; }
+  .map-spot { display: block; width: 12px; height: 12px; border-radius: 50%; background: var(--color-coffee); border: 2px solid var(--color-surface); transition: scale 200ms var(--ease-standard); animation: dot-in 500ms var(--ease-standard) both; animation-delay: calc(var(--turn) * 20ms); }
+  .map-spot.has-kitchen { width: 22px; height: 22px; background: var(--color-leaf); border-width: 3px; }
+  .map-dot:hover .map-spot { scale: 1.4; }
+  .map-spot.is-chosen { width: 28px; height: 28px; margin-top: -40px; border-radius: 50% 50% 50% 0; background: var(--color-night); border-width: 3px; rotate: -45deg; animation-name: pin; animation-delay: 0ms; }
+  .map-spot.is-chosen.has-kitchen { background: var(--color-leaf); }
+  @keyframes dot-in { from { opacity: 0; transform: translateY(-24px) scale(0.3); } }
+  @keyframes pin { from { transform: translate(40px, -40px); } }
+  .map-reach { fill: var(--color-leaf); fill-opacity: 0.06; stroke: var(--color-leaf); stroke-opacity: 0.7; stroke-width: 2; }
+  .map-reach.is-far { fill-opacity: 0.03; stroke-opacity: 0.25; }
+  .street-map .map-label { background: var(--color-surface); color: var(--color-ink); border: 0; border-radius: 8px; padding: 6px 10px; font-size: 0.875rem; box-shadow: 0 2px 10px rgb(0 0 0 / 0.2); }
+  .street-map .leaflet-bar a { color: var(--color-ink); background: var(--color-surface); }
+  .street-map .leaflet-control-attribution { background: var(--color-surface); color: var(--color-ink); font-size: 0.75rem; padding: 2px 20px 4px 8px; }
+  .street-map .leaflet-control-attribution a { color: var(--color-coffee); text-decoration: underline; }
+}

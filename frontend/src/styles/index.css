@@ -167,3 +167,9 @@
   /* The box grows with the text, up to about six lines. */
   .grows { field-sizing: content; max-height: 10rem; resize: none; }
 }
+
+/* The film is never higher than 56% of the screen. The box of the map has its size before the map is there, so nothing jumps. */
+@layer components {
+  .film-box { width: min(100%, calc(56svh * 16 / 9)); }
+  .street-map { height: clamp(22rem, 70vh, 36rem); isolation: isolate; }
+}

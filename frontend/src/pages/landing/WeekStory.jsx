@@ -68,7 +68,7 @@ const steps = [
   },
 ]
 
-/** The words scroll. On computers, the picture beside them stays and changes with the step in the middle of the screen. */
+/** Four short steps and one picture, on about one screen. The picture follows the step in the middle of the screen, or the one that is pressed. */
 export function WeekStory() {
   const [current, setCurrent] = useState(0)
   const list = useRef(null)
@@ -83,29 +83,23 @@ export function WeekStory() {
   }, [])
 
   return (
-    <section aria-labelledby="week-title" className="bg-coffee text-surface">
-      <div className="mx-auto max-w-page px-4 py-24 md:px-6 lg:pt-32 lg:pb-0">
-        <Headline id="week-title" className="max-w-menu text-5xl">A calmer week in your kitchen</Headline>
-        <div className="mt-12 grid gap-12 lg:mt-0 lg:grid-cols-2 lg:gap-24">
-          <div className="relative min-w-0">
-            <div aria-hidden="true" className="absolute inset-y-0 left-0 hidden w-1 rounded-full bg-surface/20 lg:block"><div className="fill size-full rounded-full bg-latte" /></div>
-            <ol ref={list} className="flex flex-col gap-16 lg:gap-0">
-              {steps.map((step) => (
-                <li key={step.title} className="week-step flex min-w-0 flex-col justify-center gap-6 lg:pl-12">
-                  <div>
-                    <h3 className="text-3xl md:text-4xl">{step.title}</h3>
-                    <p className="mt-4 max-w-form text-lg">{step.text}</p>
-                  </div>
-                  <Scene className="lg:hidden">{step.scene}</Scene>
-                </li>
-              ))}
-            </ol>
+    <section aria-labelledby="week-title" className="overflow-clip bg-coffee text-surface">
+      <div className="mx-auto max-w-page px-4 py-16 md:px-6 lg:py-24">
+        <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-x-24">
+          <Headline id="week-title" className="text-4xl md:text-5xl">A calmer week in your kitchen</Headline>
+          <div className="week-frame grid min-w-0 items-center lg:col-start-2 lg:row-span-2 lg:row-start-1">
+            {steps.map((step, index) => <div key={step.title} data-current={index === current || undefined} className="scene week-scene"><Scene>{step.scene}</Scene></div>)}
           </div>
-          <div className="hidden lg:block">
-            <div className="week-frame sticky top-0 grid items-center">
-              {steps.map((step, index) => <div key={step.title} data-current={index === current || undefined} className="scene week-scene"><Scene>{step.scene}</Scene></div>)}
-            </div>
-          </div>
+          <ol ref={list} className="min-w-0">
+            {steps.map((step, index) => (
+              <li key={step.title} className="border-t border-surface/20 last:border-b">
+                <button type="button" aria-pressed={index === current} onClick={() => setCurrent(index)} className="week-step group relative block w-full py-4 text-left lg:py-5 lg:pl-6">
+                  <span className="block text-2xl font-medium">{step.title}</span>
+                  <span className="mt-1 block max-w-form">{step.text}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
     </section>
@@ -113,9 +107,9 @@ export function WeekStory() {
 }
 
 /** An example of what the website shows. The step's words already say it, so screen readers skip it. */
-function Scene({ className, children }) {
+function Scene({ children }) {
   return (
-    <div aria-hidden="true" className={className}>
+    <div aria-hidden="true">
       <div className="rounded-dialog bg-surface p-6 text-ink shadow-float md:p-8">{children}</div>
       <p className="mt-3 text-sm">Example data</p>
     </div>

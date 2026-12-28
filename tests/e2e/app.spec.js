@@ -1,7 +1,7 @@
 // Every page behind a login, the customer pages, and the rules of the forms.
-import { expect, test } from '@playwright/test'
+import { expect } from '@playwright/test'
 import { addDays, mondayOf, todayInPakistan } from '../../shared/dates.js'
-import { expectGoodPage, logIn, watchErrors } from './helpers.js'
+import { expectGoodPage, logIn, test, watchErrors } from './helpers.js'
 
 const lastWeek = addDays(mondayOf(todayInPakistan()), -7)
 

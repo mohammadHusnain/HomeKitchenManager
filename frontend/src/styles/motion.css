@@ -90,8 +90,6 @@
       .grow { animation: grow linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; transform-origin: 50% 0; }
       @keyframes slide { from { transform: scale(1.18) translateY(-6%); } to { transform: scale(1.18) translateY(6%); } }
       .slide { animation: slide linear both; animation-timeline: view(); }
-      @keyframes fill { from { transform: scaleY(0); } }
-      .fill { animation: fill linear both; animation-timeline: view(); animation-range: contain 0% contain 100%; transform-origin: 50% 0; }
     }
   }
 }
@@ -117,13 +115,12 @@
   .pile { height: 17rem; padding-bottom: 2rem; zoom: 0.8; }
 }
 
-/* The week: every step is almost as high as the screen, and its picture stays in the middle. */
+/* The week: all pictures lie on one another, so the section keeps its height. A line shows the step of the picture. */
 @layer components {
-  @media (width >= 64rem) {
-    .week-step { min-height: 80svh; }
-    .week-frame { height: 100svh; perspective: 1200px; }
-    .week-scene { grid-area: 1 / 1; }
-  }
+  .week-frame { perspective: 1200px; }
+  .week-scene { grid-area: 1 / 1; min-width: 0; }
+  .week-step::before { content: ''; position: absolute; left: 0; top: -1px; height: 2px; width: 100%; background: var(--color-latte); transform: scaleX(0); transform-origin: 0 50%; transition: transform 700ms var(--ease-standard); }
+  .week-step[aria-pressed='true']::before { transform: scaleX(1); }
 }
 
 /* The end of the public pages */
@@ -140,19 +137,6 @@
     transform: scaleX(0); transform-origin: 0 50%; transition: transform 200ms var(--ease-standard);
   }
   &:hover::after, &[aria-current='page']::after { transform: scaleX(1); }
-}
-
-/* The map of kitchens: the dots drop in one after the other, the delivery circles open, and a pin lands on the chosen place. */
-@layer components {
-  .map-dot { cursor: pointer; }
-  .map-dot > * { transform-box: fill-box; transform-origin: center; transition: transform 200ms var(--ease-standard); }
-  .map-dot:hover > :last-child { transform: scale(1.8); }
-  .map-dot { animation: dot-in 500ms var(--ease-standard) both; animation-delay: calc(var(--turn) * 25ms); transform-box: fill-box; transform-origin: center; }
-  @keyframes dot-in { from { opacity: 0; transform: translateY(-24px) scale(0.3); } }
-  .map-reach { fill: var(--color-surface); fill-opacity: 0.45; stroke: var(--color-leaf); stroke-opacity: 0.5; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: reach 1200ms 500ms var(--ease-standard) both; transition: opacity 400ms var(--ease-standard); }
-  @keyframes reach { from { transform: scale(0); } }
-  .map-pin { pointer-events: none; animation: pin 500ms var(--ease-standard) both; }
-  @keyframes pin { from { transform: translateY(-60px); } }
 }
 
 /* The first screen of the landing page, and the login and register pages. Text only moves and never fades, so it can be read at every moment. */

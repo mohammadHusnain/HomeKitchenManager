@@ -1,6 +1,6 @@
 // The four user journeys of docs/ARCHITECTURE.md, section 4.
-import { expect, test } from '@playwright/test'
-import { logIn, logOut, pickPlace } from './helpers.js'
+import { expect } from '@playwright/test'
+import { logIn, logOut, pickPlace, test } from './helpers.js'
 
 const toast = (page, text) => expect(page.getByRole('status').getByText(text)).toBeVisible()
 

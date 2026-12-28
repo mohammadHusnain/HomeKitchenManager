@@ -1,7 +1,7 @@
 // Stage 7: impatient people, slow connections, long names and two open tabs.
-import { expect, test } from '@playwright/test'
+import { expect } from '@playwright/test'
 import { addDays, todayInPakistan } from '../../shared/dates.js'
-import { expectGoodPage, logIn, newKitchen, pickPlace } from './helpers.js'
+import { expectGoodPage, logIn, newKitchen, pickPlace, test } from './helpers.js'
 
 const day = addDays(todayInPakistan(), 3)
 
