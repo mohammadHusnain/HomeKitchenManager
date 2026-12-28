@@ -1,6 +1,6 @@
 # API contract
 
-30 addresses, 38 operations. The frontend (Stage 4) and the backend (Stage 5) both follow this file. If it turns out to be wrong, fix it here first and note why in [DECISIONS.md](DECISIONS.md).
+71 operations and one WebSocket. The frontend and the backend both follow this file, and `tests/api/contract.test.js` compares every example with a real answer. If it turns out to be wrong, fix it here first and note why in [DECISIONS.md](DECISIONS.md).
 
 All names, phone numbers and prices in the examples are fictional.
 
@@ -32,8 +32,8 @@ Each API below lists its own errors. These groups also apply, and are not repeat
 | Every POST, PUT and PATCH with a body | 400 | `BAD_JSON` | The request could not be read. |
 | Every POST, PUT and PATCH with a body | 413 | `TOO_LARGE` | This request is too large. |
 | Any other address | 404 | `NOT_FOUND` | This address does not exist. |
-| Logged in, Owner and Admin APIs | 401 | `NOT_LOGGED_IN` | Please log in to continue. |
-| Owner and Admin APIs | 403 | `NOT_ALLOWED` | Your account cannot open this page. |
+| Logged in, Owner, Customer and Admin APIs | 401 | `NOT_LOGGED_IN` | Please log in to continue. |
+| Owner, Customer and Admin APIs | 403 | `NOT_ALLOWED` | Your account cannot open this page. |
 
 `VALIDATION_FAILED` always has status 400 and the message "Please check the marked fields."
 
@@ -67,7 +67,7 @@ Each API below lists its own errors. These groups also apply, and are not repeat
 
 ```json
 {
-  "user": { "id": 2, "name": "Ayesha Khan", "email": "ayesha@example.com", "role": "owner" },
+  "user": { "id": 2, "name": "Ayesha Khan", "email": "ayesha@example.com", "role": "owner", "picture_url": "" },
   "kitchen": {
     "id": 1, "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "phone": "", "area": "",
     "delivery_fee_paisa": 0, "closing_time": "21:00", "menu_theme": "aubergine", "plan": "free", "is_active": true
@@ -83,18 +83,18 @@ Each API below lists its own errors. These groups also apply, and are not repeat
 
 ### 2. POST /auth/login
 
-**Access:** Public. For owners and the admin.
+**Access:** Public. For customers, owners and the admin.
 
 | Field | Rule |
 | --- | --- |
 | `email` | Required |
 | `password` | Required |
 
-**Success: 200**, and sets the login cookie for 7 days. `kitchen` is `null` for the admin.
+**Success: 200**, and sets the login cookie for 7 days. `kitchen` is `null` for a customer and for the admin.
 
 ```json
 {
-  "user": { "id": 1, "name": "Admin", "email": "admin@homekitchen.test", "role": "admin" },
+  "user": { "id": 1, "name": "Admin", "email": "admin@homekitchen.test", "role": "admin", "picture_url": "" },
   "kitchen": null
 }
 ```
@@ -103,15 +103,16 @@ Each API below lists its own errors. These groups also apply, and are not repeat
 | --- | --- | --- |
 | 400 | `VALIDATION_FAILED` | Please check the marked fields. |
 | 401 | `WRONG_LOGIN` | The email or password is wrong. |
+| 403 | `EMAIL_NOT_VERIFIED` | Please confirm your email first. Open the link that we sent you. |
 | 429 | `TOO_MANY_ATTEMPTS` | Too many attempts. Please wait and try again. |
 
-`WRONG_LOGIN` is the same for an unknown email and a wrong password.
+`WRONG_LOGIN` is the same for an unknown email and a wrong password. `EMAIL_NOT_VERIFIED` comes only after the right password.
 
 ### 3. POST /auth/logout
 
 **Access:** Logged in. No request fields.
 
-**Success: 200**, and removes the login cookie.
+**Success: 200**, removes the login cookie and ends the session on the server, so a copied cookie stops working too.
 
 ```json
 { "result": "logged_out" }
@@ -127,7 +128,7 @@ Errors: common errors only.
 
 ```json
 {
-  "user": { "id": 2, "name": "Ayesha Khan", "email": "ayesha@example.com", "role": "owner" },
+  "user": { "id": 2, "name": "Ayesha Khan", "email": "ayesha@example.com", "role": "owner", "picture_url": "" },
   "kitchen": {
     "id": 1, "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "phone": "+923001234567", "area": "Gulberg, Lahore",
     "delivery_fee_paisa": 10000, "closing_time": "21:00", "menu_theme": "coriander", "plan": "free", "is_active": true
@@ -204,7 +205,7 @@ Prices or totals sent by the browser are ignored.
 ```json
 {
   "order": {
-    "tracking_code": "9f2c4e7a1b8d3f60a5c2e714", "status": "new", "payment_status": "unpaid",
+    "tracking_code": "9f2c4e7a1b8d3f60a5c2e714", "reference": "HK-7K2M9QXA", "status": "new", "payment_status": "unpaid",
     "delivery_date": "2026-12-29", "created_at": "2026-12-28T09:15:00.000Z",
     "items": [{ "dish_name": "Chicken biryani", "quantity": 3, "price_paisa": 40000, "line_total_paisa": 120000 }],
     "subtotal_paisa": 120000, "delivery_fee_paisa": 10000, "total_paisa": 130000, "can_cancel": true,
@@ -238,7 +239,7 @@ Prices or totals sent by the browser are ignored.
 ```json
 {
   "order": {
-    "tracking_code": "9f2c4e7a1b8d3f60a5c2e714", "status": "accepted", "payment_status": "unpaid",
+    "tracking_code": "9f2c4e7a1b8d3f60a5c2e714", "reference": "HK-7K2M9QXA", "status": "accepted", "payment_status": "unpaid",
     "delivery_date": "2026-12-29", "created_at": "2026-12-28T09:15:00.000Z",
     "items": [{ "dish_name": "Chicken biryani", "quantity": 3, "price_paisa": 40000, "line_total_paisa": 120000 }],
     "subtotal_paisa": 120000, "delivery_fee_paisa": 10000, "total_paisa": 130000, "can_cancel": false,
@@ -261,7 +262,7 @@ Prices or totals sent by the browser are ignored.
 ```json
 {
   "order": {
-    "tracking_code": "9f2c4e7a1b8d3f60a5c2e714", "status": "cancelled", "payment_status": "unpaid",
+    "tracking_code": "9f2c4e7a1b8d3f60a5c2e714", "reference": "HK-7K2M9QXA", "status": "cancelled", "payment_status": "unpaid",
     "delivery_date": "2026-12-29", "created_at": "2026-12-28T09:15:00.000Z",
     "items": [{ "dish_name": "Chicken biryani", "quantity": 3, "price_paisa": 40000, "line_total_paisa": 120000 }],
     "subtotal_paisa": 120000, "delivery_fee_paisa": 10000, "total_paisa": 130000, "can_cancel": false,
@@ -676,7 +677,7 @@ An unknown, hidden or other kitchen's ingredient gives `VALIDATION_FAILED` with 
 | Query | Rule |
 | --- | --- |
 | `date` | Optional date. If missing, today and later (D46) |
-| `status` | Optional: `new`, `accepted`, `cooking`, `ready`, `delivered`, `rejected` or `cancelled` |
+| `status` | Optional: `new`, `accepted`, `cooking`, `ready`, `on_the_way`, `delivered`, `rejected` or `cancelled` |
 
 **Success: 200.** `days` counts accepted and cooking orders (D45), and does not change with the status filter. New orders come first, then the earliest delivery day, then the oldest order.
 
@@ -687,7 +688,7 @@ An unknown, hidden or other kitchen's ingredient gives `VALIDATION_FAILED` with 
   ],
   "orders": [
     {
-      "id": 31, "customer_name": "Bilal Ahmed", "phone": "+923011234567", "delivery_date": "2026-12-29",
+      "id": 31, "reference": "HK-7K2M9QXA", "customer_name": "Bilal Ahmed", "phone": "+923011234567", "delivery_date": "2026-12-29",
       "status": "new", "payment_status": "unpaid", "portions": 3, "total_paisa": 130000,
       "created_at": "2026-12-28T09:15:00.000Z", "next_statuses": ["accepted", "rejected"]
     }
@@ -708,14 +709,15 @@ An unknown, hidden or other kitchen's ingredient gives `VALIDATION_FAILED` with 
 ```json
 {
   "order": {
-    "id": 31, "tracking_code": "9f2c4e7a1b8d3f60a5c2e714", "customer_name": "Bilal Ahmed", "phone": "+923011234567",
+    "id": 31, "reference": "HK-7K2M9QXA", "tracking_code": "9f2c4e7a1b8d3f60a5c2e714", "has_account": true, "instructions": "Please ring twice.", "customer_name": "Bilal Ahmed", "phone": "+923011234567",
     "address": "House 12, Street 4, Gulberg, Lahore", "delivery_date": "2026-12-29",
     "status": "new", "payment_status": "unpaid", "created_at": "2026-12-28T09:15:00.000Z",
     "items": [
       { "id": 52, "dish_name": "Chicken biryani", "quantity": 3, "saved_price_paisa": 40000, "saved_cost_paisa": 26500, "line_total_paisa": 120000, "profit_paisa": 40500 }
     ],
     "subtotal_paisa": 120000, "delivery_fee_paisa": 10000, "total_paisa": 130000,
-    "next_statuses": ["accepted", "rejected"]
+    "next_statuses": ["accepted", "rejected"],
+    "history": [{ "status": "new", "created_at": "2026-12-28T09:15:00.000Z" }]
   }
 }
 ```
@@ -732,14 +734,15 @@ Another kitchen's order gives the same 404.
 
 | Field | Rule |
 | --- | --- |
-| `status` | `accepted`, `cooking`, `ready`, `delivered`, `rejected` or `cancelled` |
+| `status` | `accepted`, `cooking`, `ready`, `on_the_way`, `delivered`, `rejected` or `cancelled` |
 
 | From | Allowed next |
 | --- | --- |
 | `new` | `accepted`, `rejected` |
 | `accepted` | `cooking`, `cancelled` |
 | `cooking` | `ready` |
-| `ready` | `delivered` |
+| `ready` | `on_the_way`, `delivered` |
+| `on_the_way` | `delivered` |
 | `delivered`, `rejected`, `cancelled` | None |
 
 **Success: 200.** The full order, as in `GET /orders/:id`.
@@ -747,14 +750,15 @@ Another kitchen's order gives the same 404.
 ```json
 {
   "order": {
-    "id": 31, "tracking_code": "9f2c4e7a1b8d3f60a5c2e714", "customer_name": "Bilal Ahmed", "phone": "+923011234567",
+    "id": 31, "reference": "HK-7K2M9QXA", "tracking_code": "9f2c4e7a1b8d3f60a5c2e714", "has_account": true, "instructions": "Please ring twice.", "customer_name": "Bilal Ahmed", "phone": "+923011234567",
     "address": "House 12, Street 4, Gulberg, Lahore", "delivery_date": "2026-12-29",
     "status": "accepted", "payment_status": "unpaid", "created_at": "2026-12-28T09:15:00.000Z",
     "items": [
       { "id": 52, "dish_name": "Chicken biryani", "quantity": 3, "saved_price_paisa": 40000, "saved_cost_paisa": 26500, "line_total_paisa": 120000, "profit_paisa": 40500 }
     ],
     "subtotal_paisa": 120000, "delivery_fee_paisa": 10000, "total_paisa": 130000,
-    "next_statuses": ["cooking", "cancelled"]
+    "next_statuses": ["cooking", "cancelled"],
+    "history": [{ "status": "new", "created_at": "2026-12-28T09:15:00.000Z" }, { "status": "accepted", "created_at": "2026-12-28T10:05:00.000Z" }]
   }
 }
 ```
@@ -780,14 +784,15 @@ The message names the order's real status and its allowed next steps.
 ```json
 {
   "order": {
-    "id": 31, "tracking_code": "9f2c4e7a1b8d3f60a5c2e714", "customer_name": "Bilal Ahmed", "phone": "+923011234567",
+    "id": 31, "reference": "HK-7K2M9QXA", "tracking_code": "9f2c4e7a1b8d3f60a5c2e714", "has_account": true, "instructions": "Please ring twice.", "customer_name": "Bilal Ahmed", "phone": "+923011234567",
     "address": "House 12, Street 4, Gulberg, Lahore", "delivery_date": "2026-12-29",
     "status": "delivered", "payment_status": "paid", "created_at": "2026-12-28T09:15:00.000Z",
     "items": [
       { "id": 52, "dish_name": "Chicken biryani", "quantity": 3, "saved_price_paisa": 40000, "saved_cost_paisa": 26500, "line_total_paisa": 120000, "profit_paisa": 40500 }
     ],
     "subtotal_paisa": 120000, "delivery_fee_paisa": 10000, "total_paisa": 130000,
-    "next_statuses": []
+    "next_statuses": [],
+    "history": [{ "status": "new", "created_at": "2026-12-28T09:15:00.000Z" }, { "status": "delivered", "created_at": "2026-12-28T10:05:00.000Z" }]
   }
 }
 ```
@@ -1063,3 +1068,1002 @@ Errors: common errors only.
   ]
 }
 ```
+
+---
+
+## Customer accounts
+
+One table holds all accounts, and one login page serves everybody. An account that was made here starts as a customer, and nothing in the request can change that. The links in emails are 43 random characters. The database keeps only their fingerprint (SHA-256).
+
+### 40. POST /auth/register
+
+**Access:** Public. Makes a customer account and sends the link that confirms the email. It does not log in.
+
+| Field | Rule |
+| --- | --- |
+| `name` | Required name |
+| `email` | Required email |
+| `password` | Required password |
+| `password_again` | The same password once more |
+
+The answer is `email_failed` when the account was made but the email could not be sent. The page then offers to send it again.
+
+**Success: 201**
+
+```json
+{ "result": "check_email" }
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+| 409 | `EMAIL_TAKEN` | An account with this email already exists. Try logging in. |
+| 429 | `TOO_MANY_ATTEMPTS` | Too many attempts. Please wait and try again. |
+| 503 | `EMAIL_OFF` | New accounts cannot be made right now. This website cannot send emails yet. |
+
+### 41. POST /auth/resend-verification
+
+**Access:** Public. Sends a new link. The older link stops working.
+
+| Field | Rule |
+| --- | --- |
+| `email` | Required email |
+
+The answer is always the same, so nobody can find out who has an account. One address gets at most one email a minute.
+
+**Success: 200**
+
+```json
+{ "result": "check_email" }
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+| 429 | `TOO_MANY_ATTEMPTS` | Too many attempts. Please wait and try again. |
+
+### 42. POST /auth/verify-email
+
+**Access:** Public, for whoever has the link. It works once, for 24 hours.
+
+| Field | Rule |
+| --- | --- |
+| `token` | The code from the link |
+
+**Success: 200**
+
+```json
+{ "result": "verified" }
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+| 400 | `LINK_NOT_VALID` | This link is too old or was already used. Please ask for a new one. |
+| 429 | `TOO_MANY_ATTEMPTS` | Too many attempts. Please wait and try again. |
+
+### 43. POST /auth/forgot-password
+
+**Access:** Public. Sends a link to choose a new password.
+
+| Field | Rule |
+| --- | --- |
+| `email` | Required email |
+
+The answer is always the same, as in `resend-verification`.
+
+**Success: 200**
+
+```json
+{ "result": "check_email" }
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+| 429 | `TOO_MANY_ATTEMPTS` | Too many attempts. Please wait and try again. |
+
+### 44. POST /auth/reset-password
+
+**Access:** Public, for whoever has the link. It works once, for one hour.
+
+| Field | Rule |
+| --- | --- |
+| `token` | The code from the link |
+| `password` | Required password |
+| `password_again` | The same password once more |
+
+**Success: 200**, and every browser that was logged in to this account is logged out.
+
+```json
+{ "result": "changed" }
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+| 400 | `LINK_NOT_VALID` | This link is too old or was already used. Please ask for a new one. |
+| 429 | `TOO_MANY_ATTEMPTS` | Too many attempts. Please wait and try again. |
+
+### 45. GET /auth/options
+
+**Access:** Public. No request fields. Tells the login pages whether Google is set up, and whether emails are really sent (`sent`) or saved as files on this computer (`saved_as_files`).
+
+**Success: 200**
+
+```json
+{ "google": false, "emails": "saved_as_files" }
+```
+
+Errors: common errors only.
+
+### 46. GET /auth/google
+
+**Access:** Public. The browser opens this address, not the JavaScript code. It leads to the login page of Google.
+
+| Query | Rule |
+| --- | --- |
+| `to` | Optional page of the portal or of a menu, opened after the login. Anything else is ignored |
+
+**Success: 302**, and sets a short cookie that belongs to this one attempt.
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 404 | `GOOGLE_OFF` | The login with Google is not set up on this website. |
+
+### 47. GET /auth/google/callback
+
+**Access:** Public. Google sends the browser back here.
+
+| Query | Rule |
+| --- | --- |
+| `code` | From Google |
+| `state` | Must match the cookie of this attempt |
+
+The backend changes the code into a signed note at Google and checks its signature, sender, receiver, time, nonce and that Google has verified the email. The customer is then logged in and sent on. If anything is wrong, the browser goes to `/login?google=failed` or `/login?google=taken`. These two codes are used inside the backend only:
+
+**Success: 302**
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `GOOGLE_FAILED` | The login with Google did not work. Please try again. |
+| 409 | `EMAIL_TAKEN` | This email already belongs to another account. Log in with its password. |
+| 429 | `TOO_MANY_ATTEMPTS` | Too many attempts. Please wait and try again. |
+
+---
+
+## Customer portal
+
+The backend always takes the customer from the login. No address accepts a customer id. Something that belongs to another customer gives the same 404 as something that does not exist.
+
+### 48. GET /customer/home
+
+**Access:** Customer. No request fields. Open orders, last orders, and dishes for the first page of the portal.
+
+**Success: 200**
+
+```json
+{
+  "open_orders": [
+    {
+      "id": 6,
+      "reference": "HK-7K2M9QXA",
+      "status": "new",
+      "payment_status": "unpaid",
+      "delivery_date": "2027-01-02",
+      "created_at": "2026-12-31T04:00:00.000Z",
+      "total_paisa": 40000,
+      "items": [ { "dish_name": "Chicken biryani", "quantity": 1 } ],
+      "kitchen": { "name": "Ayesha's Kitchen" }
+    }
+  ],
+  "last_orders": [
+    {
+      "id": 5,
+      "reference": "HK-7K2M9QXA",
+      "status": "cancelled",
+      "payment_status": "unpaid",
+      "delivery_date": "2027-01-02",
+      "created_at": "2026-12-31T04:00:00.000Z",
+      "total_paisa": 120000,
+      "items": [ { "dish_name": "Chicken biryani", "quantity": 3 } ],
+      "kitchen": { "name": "Ayesha's Kitchen" }
+    }
+  ],
+  "next": [
+    {
+      "dish_id": 1,
+      "dish_name": "Chicken biryani",
+      "category": "rice",
+      "description": "Served with raita.",
+      "photo": "",
+      "price_paisa": 40000,
+      "popularity": 1,
+      "kitchen": {
+        "name": "Ayesha's Kitchen",
+        "slug": "ayeshas-kitchen",
+        "area": "",
+        "delivery_fee_paisa": 0,
+        "is_demo": false
+      },
+      "days": [
+        {
+          "menu_item_id": 3,
+          "date": "2027-01-02",
+          "closes_at": "2027-01-01T20:00:00+05:00",
+          "portions_left": 19
+        },
+        {
+          "menu_item_id": 4,
+          "date": "2027-01-03",
+          "closes_at": "2027-01-02T20:00:00+05:00",
+          "portions_left": 20
+        }
+      ],
+      "menu_item_id": 3,
+      "date": "2027-01-02",
+      "closes_at": "2027-01-01T20:00:00+05:00",
+      "portions_left": 19
+    }
+  ],
+  "popular": [
+    {
+      "dish_id": 1,
+      "dish_name": "Chicken biryani",
+      "category": "rice",
+      "description": "Served with raita.",
+      "photo": "",
+      "price_paisa": 40000,
+      "popularity": 1,
+      "kitchen": {
+        "name": "Ayesha's Kitchen",
+        "slug": "ayeshas-kitchen",
+        "area": "",
+        "delivery_fee_paisa": 0,
+        "is_demo": false
+      },
+      "days": [
+        {
+          "menu_item_id": 3,
+          "date": "2027-01-02",
+          "closes_at": "2027-01-01T20:00:00+05:00",
+          "portions_left": 19
+        },
+        {
+          "menu_item_id": 4,
+          "date": "2027-01-03",
+          "closes_at": "2027-01-02T20:00:00+05:00",
+          "portions_left": 20
+        }
+      ],
+      "menu_item_id": 3,
+      "date": "2027-01-02",
+      "closes_at": "2027-01-01T20:00:00+05:00",
+      "portions_left": 19
+    }
+  ],
+  "newest": [
+    {
+      "dish_id": 1,
+      "dish_name": "Chicken biryani",
+      "category": "rice",
+      "description": "Served with raita.",
+      "photo": "",
+      "price_paisa": 40000,
+      "popularity": 1,
+      "kitchen": {
+        "name": "Ayesha's Kitchen",
+        "slug": "ayeshas-kitchen",
+        "area": "",
+        "delivery_fee_paisa": 0,
+        "is_demo": false
+      },
+      "days": [
+        {
+          "menu_item_id": 3,
+          "date": "2027-01-02",
+          "closes_at": "2027-01-01T20:00:00+05:00",
+          "portions_left": 19
+        },
+        {
+          "menu_item_id": 4,
+          "date": "2027-01-03",
+          "closes_at": "2027-01-02T20:00:00+05:00",
+          "portions_left": 20
+        }
+      ],
+      "menu_item_id": 3,
+      "date": "2027-01-02",
+      "closes_at": "2027-01-01T20:00:00+05:00",
+      "portions_left": 19
+    }
+  ],
+  "categories": [ { "name": "rice", "dishes": 1 } ]
+}
+```
+
+Errors: common errors only.
+
+### 49. GET /customer/dishes
+
+**Access:** Customer. Dishes that can be ordered in the next seven days, 12 on a page.
+
+| Query | Rule |
+| --- | --- |
+| `search` | Optional, up to 80 characters. Looks in dish and kitchen names |
+| `category` | Optional category |
+| `date` | Optional date |
+| `sort` | `soonest` (normal), `popular`, `newest`, `cheapest` or `dearest` |
+| `page` | Whole number from 1 |
+
+**Success: 200**
+
+```json
+{
+  "dishes": [
+    {
+      "dish_id": 1,
+      "dish_name": "Chicken biryani",
+      "category": "rice",
+      "description": "Served with raita.",
+      "photo": "",
+      "price_paisa": 40000,
+      "popularity": 1,
+      "kitchen": {
+        "name": "Ayesha's Kitchen",
+        "slug": "ayeshas-kitchen",
+        "area": "",
+        "delivery_fee_paisa": 0,
+        "is_demo": false
+      },
+      "days": [
+        {
+          "menu_item_id": 3,
+          "date": "2027-01-02",
+          "closes_at": "2027-01-01T20:00:00+05:00",
+          "portions_left": 19
+        },
+        {
+          "menu_item_id": 4,
+          "date": "2027-01-03",
+          "closes_at": "2027-01-02T20:00:00+05:00",
+          "portions_left": 20
+        }
+      ],
+      "menu_item_id": 3,
+      "date": "2027-01-02",
+      "closes_at": "2027-01-01T20:00:00+05:00",
+      "portions_left": 19
+    }
+  ],
+  "total": 1,
+  "page": 1,
+  "pages": 1
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+
+### 50. GET /customer/cart
+
+**Access:** Customer. No request fields. Prices, portions and closing times are read fresh every time. `problem` is a sentence when a dish cannot be ordered any more. One group becomes one order.
+
+**Success: 200**
+
+```json
+{
+  "cart": {
+    "groups": [
+      {
+        "kitchen": { "id": 1, "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "area": "" },
+        "date": "2027-01-02",
+        "closes_at": "2027-01-01T20:00:00+05:00",
+        "items": [
+          {
+            "menu_item_id": 3,
+            "dish_name": "Chicken biryani",
+            "category": "rice",
+            "photo": "",
+            "price_paisa": 40000,
+            "quantity": 3,
+            "line_total_paisa": 120000,
+            "portions_left": 20,
+            "problem": null
+          }
+        ],
+        "subtotal_paisa": 120000,
+        "delivery_fee_paisa": 0,
+        "total_paisa": 120000
+      }
+    ],
+    "portions": 3,
+    "total_paisa": 120000,
+    "can_order": true
+  }
+}
+```
+
+Errors: common errors only.
+
+### 51. POST /customer/cart
+
+**Access:** Customer. Adds portions to what is already in the cart.
+
+| Field | Rule |
+| --- | --- |
+| `menu_item_id` | Required id of a dish on a menu |
+| `quantity` | Whole number, 1 to 100 |
+
+**Success: 200**
+
+The same answer as `GET /customer/cart`.
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+| 404 | `NOT_FOUND` | We could not find this dish. |
+| 409 | `CANNOT_ADD` | Only 5 portions left. |
+| 409 | `CART_FULL` | A cart holds 30 dishes. Please order these first. |
+
+### 52. PUT /customer/cart/:id
+
+**Access:** Customer. The id is the `menu_item_id`.
+
+| Field | Rule |
+| --- | --- |
+| `quantity` | Whole number, 1 to 100 |
+
+**Success: 200**
+
+The same answer as `GET /customer/cart`.
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+| 404 | `NOT_FOUND` | We could not find this dish. |
+| 409 | `CANNOT_ADD` | Only 5 portions left. |
+
+### 53. DELETE /customer/cart/:id
+
+**Access:** Customer. No request fields. Removes one dish. Removing it again is no mistake.
+
+**Success: 200**
+
+The same answer as `GET /customer/cart`.
+
+Errors: common errors only.
+
+### 54. DELETE /customer/cart
+
+**Access:** Customer. No request fields. Empties the cart.
+
+**Success: 200**
+
+```json
+{ "cart": { "groups": [], "portions": 0, "total_paisa": 0, "can_order": false } }
+```
+
+Errors: common errors only.
+
+### 55. POST /customer/orders
+
+**Access:** Customer. Orders everything in the cart: one order for each kitchen and day, all or none.
+
+| Field | Rule |
+| --- | --- |
+| `customer_name` | Required name |
+| `phone` | Required phone |
+| `address` | Required, 5 to 300 characters |
+| `instructions` | Optional, up to 300 characters |
+| `save_address` | Optional `true` or `false` |
+| `seen_total_paisa` | The total that the customer saw. It is only compared, never used as a price |
+
+The dishes and prices come from the database, not from the browser. Payment is in cash or as agreed with the kitchen, as before.
+
+**Success: 201**
+
+```json
+{
+  "orders": [
+    {
+      "id": 5,
+      "reference": "HK-7K2M9QXA",
+      "status": "new",
+      "payment_status": "unpaid",
+      "delivery_date": "2027-01-02",
+      "created_at": "2026-12-31T04:00:00.000Z",
+      "total_paisa": 120000,
+      "items": [ { "dish_name": "Chicken biryani", "quantity": 3 } ],
+      "kitchen": { "name": "Ayesha's Kitchen" }
+    }
+  ]
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+| 409 | `CART_EMPTY` | Your cart is empty. |
+| 409 | `CART_CHANGED` | A price in your cart has changed. Please check the new total. |
+| 409 | `SOLD_OUT` | Only 5 portions left. |
+| 409 | `MONTH_LIMIT_REACHED` | This kitchen is not taking more orders this month. |
+| 429 | `TOO_MANY_ATTEMPTS` | Too many attempts. Please wait and try again. |
+
+### 56. GET /customer/orders
+
+**Access:** Customer. The newest first, 10 on a page.
+
+| Query | Rule |
+| --- | --- |
+| `state` | Optional: `open` or `finished` |
+| `before` | Optional number. Asks for the rows after a page: send `next_before` of the last answer |
+
+**Success: 200**
+
+```json
+{
+  "orders": [
+    {
+      "id": 5,
+      "reference": "HK-7K2M9QXA",
+      "status": "new",
+      "payment_status": "unpaid",
+      "delivery_date": "2027-01-02",
+      "created_at": "2026-12-31T04:00:00.000Z",
+      "total_paisa": 120000,
+      "items": [ { "dish_name": "Chicken biryani", "quantity": 3 } ],
+      "kitchen": { "name": "Ayesha's Kitchen" }
+    }
+  ],
+  "next_before": null
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+
+### 57. GET /customer/orders/:reference
+
+**Access:** Customer. No request fields. One own order with the time of every step.
+
+**Success: 200**
+
+```json
+{
+  "order": {
+    "tracking_code": "9f2c4e7a1b8d3f60a5c2e714",
+    "reference": "HK-7K2M9QXA",
+    "status": "new",
+    "payment_status": "unpaid",
+    "delivery_date": "2027-01-02",
+    "created_at": "2026-12-31T04:00:00.000Z",
+    "items": [ { "dish_name": "Chicken biryani", "quantity": 3, "price_paisa": 40000, "line_total_paisa": 120000 } ],
+    "subtotal_paisa": 120000,
+    "delivery_fee_paisa": 0,
+    "total_paisa": 120000,
+    "can_cancel": true,
+    "kitchen": { "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "phone": "", "menu_theme": "teal" },
+    "customer_name": "Hina Tariq",
+    "phone": "+923015550000",
+    "address": "House 12, Street 4, Gulberg, Lahore",
+    "instructions": "Please ring twice.",
+    "history": [ { "status": "new", "created_at": "2026-12-31T04:00:00.000Z" } ]
+  }
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 404 | `NOT_FOUND` | We could not find this order. |
+
+### 58. POST /customer/orders/:reference/cancel
+
+**Access:** Customer. No request fields. Works only while the order is New.
+
+**Success: 200**
+
+```json
+{
+  "order": {
+    "tracking_code": "9f2c4e7a1b8d3f60a5c2e714",
+    "reference": "HK-7K2M9QXA",
+    "status": "cancelled",
+    "payment_status": "unpaid",
+    "delivery_date": "2027-01-02",
+    "created_at": "2026-12-31T04:00:00.000Z",
+    "items": [ { "dish_name": "Chicken biryani", "quantity": 3, "price_paisa": 40000, "line_total_paisa": 120000 } ],
+    "subtotal_paisa": 120000,
+    "delivery_fee_paisa": 0,
+    "total_paisa": 120000,
+    "can_cancel": false,
+    "kitchen": { "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "phone": "", "menu_theme": "teal" },
+    "customer_name": "Hina Tariq",
+    "phone": "+923015550000",
+    "address": "House 12, Street 4, Gulberg, Lahore",
+    "instructions": "Please ring twice.",
+    "history": [
+      { "status": "new", "created_at": "2026-12-31T04:00:00.000Z" },
+      { "status": "cancelled", "created_at": "2026-12-31T04:00:00.000Z" }
+    ]
+  }
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 404 | `NOT_FOUND` | We could not find this order. |
+| 409 | `CANNOT_CANCEL` | The kitchen has already answered this order. Please call them to change it. |
+
+### 59. GET /customer/profile
+
+**Access:** Customer. No request fields.
+
+**Success: 200**
+
+```json
+{
+  "profile": {
+    "name": "Hina Tariq",
+    "email": "hina@example.com",
+    "phone": "+923015550000",
+    "picture_url": "",
+    "created_at": "2026-12-31T04:00:00.000Z",
+    "has_password": true,
+    "has_google": false
+  },
+  "addresses": [ { "id": 1, "label": "Home", "address": "House 12, Street 4, Gulberg, Lahore", "is_default": true } ]
+}
+```
+
+Errors: common errors only.
+
+### 60. PUT /customer/profile
+
+**Access:** Customer. The email cannot be changed, because it proves who the customer is.
+
+| Field | Rule |
+| --- | --- |
+| `name` | Required name |
+| `phone` | Phone, or empty |
+
+**Success: 200**
+
+The same answer as `GET /customer/profile`.
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+
+### 61. POST /customer/addresses
+
+**Access:** Customer. At most 10 addresses. The first one is used by default.
+
+| Field | Rule |
+| --- | --- |
+| `label` | Required, 1 to 40 characters |
+| `address` | Required, 5 to 300 characters |
+| `is_default` | Optional `true` or `false` |
+
+**Success: 201**
+
+The same answer as `GET /customer/profile`.
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+| 409 | `TOO_MANY_ADDRESSES` | You can save 10 addresses. Please remove one first. |
+
+### 62. PUT /customer/addresses/:id
+
+**Access:** Customer.
+
+| Field | Rule |
+| --- | --- |
+| `label` | Required, 1 to 40 characters |
+| `address` | Required, 5 to 300 characters |
+| `is_default` | Optional `true` or `false` |
+
+**Success: 200**
+
+The same answer as `GET /customer/profile`.
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+| 404 | `NOT_FOUND` | We could not find this address. |
+
+### 63. DELETE /customer/addresses/:id
+
+**Access:** Customer. No request fields. Old orders keep their address.
+
+**Success: 200**
+
+The same answer as `GET /customer/profile`.
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 404 | `NOT_FOUND` | We could not find this address. |
+
+### 64. PUT /customer/password
+
+**Access:** Customer.
+
+| Field | Rule |
+| --- | --- |
+| `old_password` | Required |
+| `password` | Required password |
+| `password_again` | The same password once more |
+
+**Success: 200**, and every other browser is logged out.
+
+```json
+{ "result": "changed" }
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+| 409 | `NO_PASSWORD` | This account has no password yet. Ask for a link by email to choose one. |
+| 429 | `TOO_MANY_ATTEMPTS` | Too many attempts. Please wait and try again. |
+
+### 65. GET /customer/notifications
+
+**Access:** Customer. The newest first, 20 on a page.
+
+| Query | Rule |
+| --- | --- |
+| `before` | Optional number. Asks for the rows after a page: send `next_before` of the last answer |
+
+**Success: 200**
+
+```json
+{
+  "notifications": [
+    {
+      "id": 2,
+      "text": "Ayesha's Kitchen wrote to you about order HK-7K2M9QXA.",
+      "order_reference": null,
+      "conversation_id": 1,
+      "created_at": "2026-12-31T04:00:00.000Z",
+      "is_read": false
+    },
+    {
+      "id": 1,
+      "text": "Your order HK-7K2M9QXA was sent to Ayesha's Kitchen.",
+      "order_reference": "HK-7K2M9QXA",
+      "conversation_id": null,
+      "created_at": "2026-12-31T04:00:00.000Z",
+      "is_read": false
+    }
+  ],
+  "unread_count": 2,
+  "next_before": null
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+
+### 66. POST /customer/notifications/read
+
+**Access:** Customer. No request fields. Marks all as read.
+
+**Success: 200**
+
+```json
+{ "result": "read" }
+```
+
+Errors: common errors only.
+
+---
+
+## Messages
+
+A **support** conversation is between one customer and the admin. An **order** conversation is between the customer and the kitchen of that order. The backend decides which side somebody is on. Everybody else gets 404.
+
+### 67. GET /conversations
+
+**Access:** Customer, owner and admin. The last active first, 30 on a page.
+
+| Query | Rule |
+| --- | --- |
+| `before` | Optional number. Asks for the rows after a page: send `next_before` of the last answer |
+
+`my_side` is `customer` or `staff`. `unread` counts the messages of the other side that were not seen yet. `other_read_id` is the last message that the other side has read.
+
+**Success: 200**
+
+```json
+{
+  "conversations": [
+    {
+      "id": 1,
+      "kind": "order",
+      "my_side": "customer",
+      "contact": { "name": "Ayesha's Kitchen", "picture_url": "" },
+      "order": { "id": 5, "reference": "HK-7K2M9QXA", "status": "new", "delivery_date": "2027-01-02" },
+      "last_message": { "id": 2, "body": "Of course.", "side": "staff", "created_at": "2026-12-31T04:00:00.000Z" },
+      "other_read_id": 2,
+      "unread": 1
+    }
+  ],
+  "unread_count": 1,
+  "next_before": null
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+
+### 68. POST /conversations
+
+**Access:** Customer, and an owner for her orders. Opens the conversation, or finds the one that is already there.
+
+| Field | Rule |
+| --- | --- |
+| `kind` | `support` (customers only) or `order` |
+| `order_reference` | Required for `order` |
+
+**Success: 200**
+
+```json
+{
+  "conversation": {
+    "id": 1,
+    "kind": "order",
+    "my_side": "customer",
+    "contact": { "name": "Ayesha's Kitchen", "picture_url": "" },
+    "order": { "id": 5, "reference": "HK-7K2M9QXA", "status": "new", "delivery_date": "2027-01-02" },
+    "last_message": null,
+    "other_read_id": 0
+  }
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+| 403 | `NOT_ALLOWED` | Your account cannot open this page. |
+| 404 | `NOT_FOUND` | We could not find this order. |
+| 409 | `NO_ACCOUNT` | This customer ordered without an account. Please call them. |
+
+### 69. GET /conversations/:id/messages
+
+**Access:** The two sides of the conversation. The newest first, 30 on a page.
+
+| Query | Rule |
+| --- | --- |
+| `before` | Optional number. Asks for the rows after a page: send `next_before` of the last answer |
+
+**Success: 200**
+
+```json
+{
+  "conversation": {
+    "id": 1,
+    "kind": "order",
+    "my_side": "customer",
+    "contact": { "name": "Ayesha's Kitchen", "picture_url": "" },
+    "order": { "id": 5, "reference": "HK-7K2M9QXA", "status": "new", "delivery_date": "2027-01-02" },
+    "last_message": { "id": 2, "body": "Of course.", "side": "staff", "created_at": "2026-12-31T04:00:00.000Z" },
+    "other_read_id": 2
+  },
+  "messages": [
+    {
+      "id": 2,
+      "conversation_id": 1,
+      "side": "staff",
+      "client_id": "contract-2",
+      "body": "Of course.",
+      "created_at": "2026-12-31T04:00:00.000Z"
+    },
+    {
+      "id": 1,
+      "conversation_id": 1,
+      "side": "customer",
+      "client_id": "contract-1",
+      "body": "Could you make it less spicy?",
+      "created_at": "2026-12-31T04:00:00.000Z"
+    }
+  ],
+  "next_before": null
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+| 404 | `NOT_FOUND` | We could not find this conversation. |
+
+### 70. POST /conversations/:id/messages
+
+**Access:** The two sides of the conversation. The WebSocket does the same. This way is used while it is not connected.
+
+| Field | Rule |
+| --- | --- |
+| `body` | Required, up to 2000 characters. It is always shown as text, never as HTML |
+| `client_id` | Required, 8 to 64 characters, made by the browser |
+
+The same `client_id` twice gives the first message again, so a message is never saved twice.
+
+**Success: 201**
+
+```json
+{
+  "message": {
+    "id": 1,
+    "conversation_id": 1,
+    "side": "customer",
+    "client_id": "contract-1",
+    "body": "Could you make it less spicy?",
+    "created_at": "2026-12-31T04:00:00.000Z"
+  }
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+| 404 | `NOT_FOUND` | We could not find this conversation. |
+| 409 | `ID_USED` | This message id was already used. |
+| 429 | `TOO_MANY_ATTEMPTS` | Too many attempts. Please wait and try again. |
+
+### 71. POST /conversations/:id/read
+
+**Access:** The two sides of the conversation.
+
+| Field | Rule |
+| --- | --- |
+| `message_id` | The last message that was seen. A number that is too high or goes back changes nothing |
+
+**Success: 200**
+
+```json
+{ "result": "read" }
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+| 404 | `NOT_FOUND` | We could not find this conversation. |
+
+---
+
+## Live connection
+
+`/api/live` is a WebSocket. It needs the login cookie and must come from a page of this website. Otherwise the answer is 401 or 403, and no connection is made. Every event is one JSON object with a `type`.
+
+**The browser sends**
+
+| Type | Other fields | What it does |
+| --- | --- | --- |
+| `message:send` | `conversation_id`, `body`, `client_id` | Saves the message, then answers `message:saved` |
+| `message:read` | `conversation_id`, `message_id` | The same as API 71 |
+| `typing:start`, `typing:stop` | `conversation_id` | Tells the other side. It is not saved |
+
+**The browser receives**
+
+| Type | Other fields | Who gets it |
+| --- | --- | --- |
+| `ready` | | The page that has just connected |
+| `message:saved` | `client_id`, `message` | The page that sent it |
+| `error` | `client_id`, `code`, `message` | The page that sent something wrong |
+| `message:new` | `message` | All pages of both sides |
+| `message:read` | `conversation_id`, `side`, `message_id` | All pages of both sides |
+| `typing:start`, `typing:stop` | `conversation_id` | The other side |
+| `order:new`, `order:status` | `order_id`, `reference`; `customer_name` for a new order, `status` and `payment_status` for a change | The kitchen. A change also goes to the customer |
+| `notification:new` | `notification`, `unread_count` | The customer |
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `UNKNOWN_EVENT` | This event is not known. |
+
+- One user may send 60 events and 20 messages in 10 seconds, and may have 10 pages open.
+- The connection is closed with 4401 when the login ends, and with 1008 when there is too much.
+- Events are a quick hint. The pages always read the truth again from the APIs above, so a lost event does no harm.

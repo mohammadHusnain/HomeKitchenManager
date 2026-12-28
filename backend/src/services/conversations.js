@@ -46,7 +46,8 @@ function view(row, side) {
     last_message: row.last_body === null ? null : { id: row.last_message_id, body: row.last_body.slice(0, 120), side: row.last_side, created_at: row.last_at },
     // The other side has read up to here.
     other_read_id: isCustomer ? row.staff_read_id : row.customer_read_id,
-    unread: row.unread ?? 0,
+    // Only the list counts them.
+    ...(row.unread === undefined ? {} : { unread: row.unread }),
   }
 }
 

@@ -65,7 +65,7 @@ auth.post('/reset-password', async (request, response) => {
 // Google. The browser opens these two addresses itself, so they answer with a page and not with JSON.
 const noteCookie = { httpOnly: true, sameSite: 'lax', secure: config.isHttps, path: '/api/auth/google' }
 /** Only pages of the portal and menus. Anything else could send people to another website. */
-const safePage = (to) => (typeof to === 'string' && /^\/(portal|k)(\/[\w-]+)*(\?add=\d+)?$/.test(to) ? to : '/portal')
+const safePage = (to) => (typeof to === 'string' && /^\/(portal|k)(\/[\w-]+)*(\?[\w=&%.+-]*)?$/.test(to) ? to : '/portal')
 
 auth.get('/google', (request, response) => {
   if (!hasGoogle()) throw new AppError(404, 'GOOGLE_OFF', 'The login with Google is not set up on this website.')
