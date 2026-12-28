@@ -25,7 +25,7 @@ These come from blueprint section 4, not from the PRD.
 | No. | Addition | Decision |
 | --- | --- | --- |
 | D10 | Color picker | `kitchens.menu_theme` holds one of six names: `aubergine`, `coriander`, `indigo`, `brick`, `teal`, `charcoal`. The default is `aubergine`. |
-| D11 | Live updates | Orders and Track order refresh every 15 seconds while the page is visible. |
+| D11 | Live updates | Orders and Track order refresh every 15 seconds while the page is visible. Since D127 this is only the way for guests, and for everybody while the live connection is lost. |
 | D12 | Photographs | Two or three licensed food photographs, on public pages only. Owners cannot upload photos. |
 | D13 | Product film | A silent recording of the real website, made in Stage 6. |
 | D14 | Cursor trail | One landing page section, only on computers with a mouse. |

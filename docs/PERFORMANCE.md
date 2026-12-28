@@ -1,8 +1,52 @@
 # Speed
 
-## Now: after the redesign
+## Now: the customer portal
 
 Measured on 28 December 2026 with Lighthouse 13 in normal phone mode, the production build and demo data. Each number is the middle one of three runs.
+
+| Page | Speed score | LCP (s) | CLS | TBT (ms) | Scripts (KB) | Everything (KB) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Portal home | 99 | 0.76 | 0.001 | 95 | 142 | 385 |
+| Portal menu | 96 | **2.68** | 0.001 | 94 | 139 | 455 |
+| Portal orders | 98 | 0.76 | 0.001 | 157 | 137 | 195 |
+| Messages | 99 | 0.76 | 0.001 | 127 | 140 | 197 |
+| Login | 99 | 0.76 | 0.000 | 127 | 161 | 214 |
+| Landing | 99 | 2.04 | 0.000 | 48 | 134 | 358 |
+| Dashboard | 96 | **2.57** | 0.000 | 136 | 136 | 195 |
+
+- The target for LCP is 2.5 s. The portal menu misses it by 0.18 s and the dashboard by 0.07 s.
+- 0.76 s is too good to be true. Lighthouse sometimes takes the first gray shapes for the content. Before the last change it reported 3.07 s for the portal home, so expect about 2.5 to 3 s.
+- The server sent the larger gzip copy of a few scripts here, because it was started before the last build. After a normal start, about 6 KB less are sent.
+- Accessibility is 100 on all seven pages.
+- Lighthouse failed to start its recording several times. Those runs were repeated.
+- The method with really applied slowness (below) was **not repeated**.
+
+What made the portal faster:
+
+| Change | Portal home | Portal menu |
+| --- | --- | --- |
+| First version | 3.30 s, 509 KB | 3.04 s, 637 KB |
+| On phones the photo of a dish is small and stands beside the text | 3.07 s, 379 KB | 2.82 s, 474 KB |
+| The home data is asked for together with the login. The menu no longer loads the form rules | 0.76 s (see above), 385 KB | 2.68 s, 455 KB |
+
+The live connection uses the WebSocket that every browser has, so it added no package to the pages.
+
+**Database.** Tried with 20,120 orders, 80,512 steps, 60,003 messages, 6,002 conversations and 20,080 notifications, 15 requests each:
+
+| Address | Middle (ms) | Slowest (ms) |
+| --- | --- | --- |
+| `GET /customer/home` | 16.7 | 40.6 |
+| `GET /customer/dishes` | 15.1 | 24.0 |
+| `GET /customer/orders` | 2.7 | 4.3 |
+| `GET /customer/orders/:reference` | 1.1 | 2.2 |
+| `GET /conversations` as a customer | 2.9 | 4.5 |
+| `GET /conversations` as an owner with 6,000 of them | 21.3 | 27.7 |
+| `GET /conversations/:id/messages` | 2.2 | 5.4 |
+| `GET /orders` as the owner | 2.2 | 3.5 |
+
+## Earlier: after the redesign
+
+The same method, before the customer portal.
 
 | Page | Speed score | LCP (s) | CLS | TBT (ms) | Scripts (KB) | Everything (KB) |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -29,9 +73,9 @@ How the photos and the film stay light:
 
 Photos below the screen are downloaded when they come near. The film is downloaded only when its place comes near, and with reduced motion only after a click. Browser tests check this, and that nothing jumps while the page is scrolled. All motion is CSS, without an animation library.
 
-## Earlier: before and after Stage 6
+## Even earlier: before and after Stage 6
 
-The rest of this page is the older measurement, from before the redesign.
+The rest of this page is the oldest measurement, from before the redesign.
 
 Everything here was measured on one Windows 11 computer on 28 December 2026, with the production build, demo data and Lighthouse 13 for phones. Each number is the middle one of three runs. "Before" is the code of Stage 5.
 
