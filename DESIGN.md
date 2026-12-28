@@ -8,25 +8,26 @@ See every component in every state at `/dev/components` while `npm run dev` is r
 
 Food first: large photos, very large plain type and three strong colors. The numbers stay calm and exact. The audience is a home cook on a phone in a busy kitchen, and a customer who opened a WhatsApp link.
 
-**The price bar is the signature.** One bar splits the selling price into ingredients, packaging, other cost and profit. It appears on the landing page, in the dish list, in the dish editor and in reports. **The turmeric dot is the mark of the brand:** the knob on the pot of the logo, and the end of a large headline.
+**The price bar is the signature.** One bar splits the selling price into ingredients, packaging, other cost and profit. It appears on the landing page, in the dish list, in the dish editor and in reports. **The green dot is the mark of the brand:** the knob on the pot of the logo, and the end of a large headline.
 
 ## Colors
 
 | Name | Value | Job |
 | --- | --- | --- |
-| `aubergine` | #5A1E46 | Main buttons, links, selected items, ingredient cost |
-| `turmeric` | #F2B12E | Packaging cost and "needs attention". Never as text on white |
-| `coriander` | #2F6F4E | Profit, paid, delivered, success |
-| `night` | #170C13 | Sidebar, footer, the last section |
-| `ink`, `muted` | #1C1219, #665B62 | Main and secondary text |
-| `control` | #8A7F87 | Borders of inputs, and "other cost" in the price bar |
-| `line` | #E7E2E5 | Dividers and card borders |
-| `page`, `surface` | #F7F5F6, #FFFFFF | Page background and cards |
+| `coffee` | #5C3B29 | Main buttons, links, selected items, ingredient cost, large panels |
+| `latte` | #E3C49A | Second panels, packaging cost and "needs attention". Never as text on white |
+| `leaf` | #48703F | Profit, paid, delivered, success. The touch of green |
+| `matcha` | #8FAE66 | Only the dot after a headline, the knob of the logo and small lines. Never as text on a light background |
+| `night` | #26160E | Sidebar, footer, the last section |
+| `ink`, `muted` | #2A1A11, #6B584B | Main and secondary text |
+| `control` | #8B7665 | Borders of inputs, and "other cost" in the price bar |
+| `line` | #E9DCCB | Dividers and card borders |
+| `page`, `surface` | #F7EEE2, #FFFCF7 | Page background and cards |
 | `danger` | #B3261E | Errors, losses, reject and cancel |
 
-`primary` is the color that a kitchen can change. It is aubergine everywhere except on a public menu, where `data-theme` sets one of six presets. White text passes 4.5 to 1 on all six.
+`primary` is the color that a kitchen can change. It is coffee everywhere except on a public menu, where `data-theme` sets one of six presets. White text passes 4.5 to 1 on all six.
 
-Text on turmeric is always `ink`, never `muted`. A dark area gets the class `on-dark`, so the focus ring turns turmeric.
+Text on latte is always `ink`, never `muted`. A dark area gets the class `on-dark`, so the focus ring turns latte.
 
 A color never carries a meaning alone. A word, an icon or a number always says the same thing.
 
@@ -55,9 +56,9 @@ A color never carries a meaning alone. A word, an icon or a number always says t
 
 | Page | Shape |
 | --- | --- |
-| Dashboard | Kitchen tickets on aubergine beside a large turmeric number |
+| Dashboard | Kitchen tickets on coffee beside a large latte number |
 | Orders | Tickets for what to cook, then one table |
-| Weekly menu | Seven columns with photos, and a turmeric band with the link |
+| Weekly menu | Seven columns with photos, and a latte band with the link |
 | Dishes | Photo cards with the profit as the largest number |
 | Dish editor | Form with an own photo or the photo library, and the price panel beside it |
 | Ingredients | A green panel to add one, then a plain price list |

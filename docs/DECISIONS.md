@@ -189,6 +189,10 @@ These come from blueprint section 4, not from the PRD.
 | D142 | Owners and the admin have the bell too. A new order says who ordered what. | One list, one API and one component for all roles. |
 | D143 | The numbers in the menu come from one small request. Lists are loaded when they are opened. | Before, every page loaded whole lists only to count them. |
 | D144 | While the live connection works, no page asks again by itself. A click and its live event together load the data once. | Fewer requests, the same truth. The 15 seconds of D11 remain for guests and lost connections. |
+| D145 | The colors are coffee and cream, with green only for good news and small signs. The six saved names of menu colors stay: `aubergine` now shows coffee and `coriander` shows green. | The owner of the project asked for it. New names would need a change of every database, for no visible gain. |
+| D146 | The footer has links in three groups and no other text. Demo kitchens are marked beside their dishes and prices. | The owner of the project asked for it. |
+| D147 | "Log in as" and "Register as" let people choose customer or kitchen manager. The login itself stays one API, and the account decides which pages open. | Nobody can become a kitchen manager by pressing a button. Two logins would be two places for mistakes. |
+| D148 | `npm run demo` starts the website with example data in `data/demo-portal`, on port 3001. | The demo can be shown at any time and never mixes with real data. |
 
 ## 8. Where the PRD and the blueprint disagree
 

@@ -11,7 +11,7 @@ The final run was on 28 December 2026, after the last change to the code, on Win
 | `npm run lint` | No errors |
 | `npm test` | 464 pass, 0 fail |
 | `npm run build` | Works, 4 public pages are written as ready HTML |
-| `npm run test:e2e` (Chromium, 1280 and 360 px) | 188 pass, 0 fail, 2 skipped on purpose |
+| `npm run test:e2e` (Chromium, 1280 and 360 px) | 190 pass, 0 fail, 2 skipped on purpose |
 | `npm run test:browsers -- --project tablet --project edge-computer --project edge-phone` | 281 pass, 0 fail, 4 skipped on purpose |
 | `npm audit` | 0 known problems |
 | Lighthouse, five pages, three runs, normal phone mode | In [PERFORMANCE.md](PERFORMANCE.md) |
@@ -19,6 +19,8 @@ The final run was on 28 December 2026, after the last change to the code, on Win
 Two tests are skipped where they make no sense: cards that lean toward the mouse on small screens, and the phone's bottom bar on computers.
 
 In earlier runs some tests failed because of the tests themselves. One did not know uploaded photos. One counted a late request of the page before. Three long ones ran out of time while the computer was busy. The tests were corrected, only the needed test servers start now, and everything ran again.
+
+After the change to coffee and cream (D145 to D148), lint, all 464 tests, the build and all Chromium browser tests ran again and passed. Those measure the contrast of the text on every page. Tablet and Edge were **not run again** after it.
 
 ### The customer portal of 28 December 2026
 

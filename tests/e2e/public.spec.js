@@ -192,3 +192,18 @@ test('the contact form waits for its script, so nothing typed is lost or put int
   await expect(name).toHaveValue('Sana Malik')
   await expect(page).toHaveURL(/\/contact$/)
 })
+
+test('people log in and register as a customer or as a kitchen manager, and the footer leads there', async ({ page }) => {
+  await page.goto('/')
+  const footer = page.getByRole('contentinfo')
+  await footer.getByRole('link', { name: 'Log in as a kitchen manager' }).click()
+  const login = page.getByRole('navigation', { name: 'Log in as' })
+  await expect(login.getByRole('link', { name: 'Kitchen manager' })).toHaveAttribute('aria-current', 'true')
+  await login.getByRole('link', { name: 'Customer' }).click()
+  await expect(login.getByRole('link', { name: 'Customer' })).toHaveAttribute('aria-current', 'true')
+  await page.getByRole('main').getByRole('link', { name: 'Register as a customer' }).click()
+  await expect(page).toHaveURL(/\/join$/)
+  await page.getByRole('navigation', { name: 'Register as' }).getByRole('link', { name: 'Kitchen manager' }).click()
+  await expect(page).toHaveURL(/\/signup$/)
+  await expect(page.getByLabel('Kitchen name')).toBeVisible()
+})
