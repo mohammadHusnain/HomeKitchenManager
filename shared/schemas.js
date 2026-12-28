@@ -41,13 +41,22 @@ const noRepeats = (rows, key, message, context) => {
 }
 
 // Accounts
+// bcrypt ignores everything after 72 bytes, so a longer password would give false safety.
+const newPassword = z.string({ error: 'Choose a password.' }).refine((value) => bytes(value) >= 8, 'Use at least 8 characters.').refine((value) => bytes(value) <= 72, 'Use 72 characters or fewer.')
 export const signupSchema = z.object({
   owner_name: name('Enter your name.'),
   kitchen_name: name('Enter a name for your kitchen.'),
   email,
-  // bcrypt ignores everything after 72 bytes, so a longer password would give false safety.
-  password: z.string({ error: 'Choose a password.' }).refine((value) => bytes(value) >= 8, 'Use at least 8 characters.').refine((value) => bytes(value) <= 72, 'Use 72 characters or fewer.'),
+  password: newPassword,
 })
+const twice = { password: newPassword, password_again: z.string({ error: 'Type the password again.' }) }
+const isSame = [(values) => values.password === values.password_again, { path: ['password_again'], message: 'The two passwords are different.' }]
+const linkToken = z.string({ error: 'This link is not complete.' }).min(1, 'This link is not complete.').max(200, 'This link is not complete.')
+export const registerSchema = z.object({ name: name('Enter your name.'), email, ...twice }).refine(...isSame)
+export const emailSchema = z.object({ email })
+export const linkSchema = z.object({ token: linkToken })
+export const resetSchema = z.object({ token: linkToken, ...twice }).refine(...isSame)
+export const passwordSchema = z.object({ old_password: z.string({ error: 'Enter your password.' }).min(1, 'Enter your password.').max(200, 'This password is too long.'), ...twice }).refine(...isSame)
 export const loginSchema = z.object({
   email: z.string({ error: 'Enter your email.' }).trim().toLowerCase().min(1, 'Enter your email.').max(254, 'This email is too long.'),
   password: z.string({ error: 'Enter your password.' }).min(1, 'Enter your password.').max(200, 'This password is too long.'),
@@ -110,7 +119,7 @@ export const orderSchema = customerSchema.extend({
     .min(1, 'Choose at least one dish.').max(30, 'Choose 30 dishes or fewer.')
     .superRefine((rows, context) => noRepeats(rows, 'menu_item_id', 'This dish is already in the order.', context)),
 })
-const statuses = ['new', 'accepted', 'cooking', 'ready', 'delivered', 'rejected', 'cancelled']
+const statuses = ['new', 'accepted', 'cooking', 'ready', 'on_the_way', 'delivered', 'rejected', 'cancelled']
 export const orderFilterSchema = z.object({ date: date.optional(), status: oneOf(statuses, 'Choose a status.').optional() })
 export const statusSchema = z.object({ status: oneOf(statuses.slice(1), 'Choose a status.') })
 export const paymentSchema = z.object({ payment_status: oneOf(['paid', 'unpaid'], 'Choose paid or unpaid.') })
@@ -123,6 +132,35 @@ export const contactSchema = z.object({
 })
 export const searchSchema = z.object({ search: optionalText(80).optional() })
 export const activeSchema = z.object({ is_active: z.boolean({ error: 'Choose on or off.' }) })
+
+// The customer portal
+const yesOrNo = z.boolean({ error: 'Choose yes or no.' })
+export const profileSchema = z.object({ name: name('Enter your name.'), phone: z.union([z.literal(''), phone], { error: phoneMessage }) })
+export const addressSchema = z.object({ label: text(40, 'Give this address a name, such as Home.'), address: customerSchema.shape.address, is_default: yesOrNo.default(false) })
+export const cartItemSchema = z.object({ menu_item_id: id('Choose a dish.'), quantity: wholeNumber(1, 100, 'Enter 1 to 100 portions.') })
+export const cartSchema = z.object({ quantity: wholeNumber(1, 100, 'Enter 1 to 100 portions.') })
+export const checkoutSchema = customerSchema.extend({ instructions: optionalText(300).default(''), seen_total_paisa: wholeNumber(0, Number.MAX_SAFE_INTEGER, 'The total is missing.'), save_address: yesOrNo.default(false) })
+export const dishOrders = ['soonest', 'popular', 'newest', 'cheapest', 'dearest']
+// Everything in an address is text, so numbers are read from it.
+const pageNumber = (message) => z.string().regex(/^\d{1,9}$/, message).transform(Number).pipe(z.int().min(1, message))
+export const browseSchema = z.object({
+  search: optionalText(80).default(''), category: oneOf(categoryNames, 'Choose a category.').optional(), date: date.optional(),
+  sort: oneOf(dishOrders, 'Choose an order.').default('soonest'), page: pageNumber('Choose a page.').default(1),
+})
+export const beforeSchema = z.object({ before: pageNumber('Choose a place in the list.').optional() })
+export const customerOrdersSchema = beforeSchema.extend({ state: oneOf(['open', 'finished'], 'Choose open or finished.').optional() })
+
+// Messages
+export const conversationSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('support') }),
+  z.object({ kind: z.literal('order'), order_reference: z.string({ error: 'Choose an order.' }).max(20, 'Choose an order.') }),
+], { error: 'Choose support or an order.' })
+export const messageSchema = z.object({
+  body: text(2000, 'Write a message.'),
+  client_id: z.string({ error: 'The message has no id.' }).regex(/^[\w-]{8,64}$/, 'The message has no id.'),
+})
+export const conversationIdSchema = z.object({ conversation_id: id('Choose a conversation.') })
+export const readSchema = z.object({ message_id: id('Choose a message.') })
 
 /** Turns Zod's result into { field: 'message' }, with one message for each field. */
 export function fieldErrors(error) {

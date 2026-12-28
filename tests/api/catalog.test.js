@@ -51,8 +51,8 @@ test('a kitchen that is switched off or full for the month is left out', async (
   expect(await forSale(owner.kitchen)).toHaveLength(1)
 
   await newOrder(owner, [[item, 1]], '2026-12-30')
-  for (let count = 1; count < 50; count += 1) run(`INSERT INTO orders (kitchen_id, tracking_code, customer_name, phone, address, delivery_date, delivery_fee_paisa, total_paisa, created_at)
-    VALUES (?, ?, 'A', '', '', '2026-12-30', 0, 0, '2026-12-28T05:00:00.000Z')`, owner.kitchen.id, `full-${count}`)
+  for (let count = 1; count < 50; count += 1) run(`INSERT INTO orders (kitchen_id, tracking_code, reference, customer_name, phone, address, delivery_date, delivery_fee_paisa, total_paisa, created_at)
+    VALUES (?1, ?2, ?2, 'A', '', '', '2026-12-30', 0, 0, '2026-12-28T05:00:00.000Z')`, owner.kitchen.id, `full-${count}`)
   expect(await forSale(owner.kitchen)).toEqual([])
 })
 

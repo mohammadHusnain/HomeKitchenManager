@@ -27,6 +27,6 @@ export default defineConfig({
     strictPort: true,
     fs: { allow: [fromHere('..')] },
     // changeOrigin stays false, so the backend sees the same address as the browser.
-    proxy: { '/api': { target: 'http://localhost:3000', changeOrigin: false } },
+    proxy: { '/api': { target: 'http://localhost:3000', changeOrigin: false, ws: true } },
   },
 })

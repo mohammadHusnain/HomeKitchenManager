@@ -74,7 +74,7 @@ describe('strange texts', () => {
     expectError(await newBrowser().get(`/api/public/kitchens/${encodeURIComponent(everything)}/menu`), 404, 'KITCHEN_NOT_FOUND')
     expectError(await owner.get('/api/orders').query({ date: everything }), 400, 'VALIDATION_FAILED')
     expectError(await owner.get('/api/orders').query({ status: everything }), 400, 'VALIDATION_FAILED')
-    expect(all("SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")).toHaveLength(9)
+    expect(all("SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")).toHaveLength(17)
   })
 })
 
@@ -118,16 +118,17 @@ test('a record always belongs to the kitchen of the login, whatever the request 
 })
 
 test('an expired, foreign or orphaned login is refused, and so is a request without Origin', async () => {
-  const subject = String(owner.user.id)
   const withToken = (token) => newBrowser().get('/api/auth/me').set('Cookie', `session=${token}`)
-  await withToken(jwt.sign({}, loginSecret, { subject, expiresIn: 60 })).expect(200)
-  for (const token of [
-    jwt.sign({}, loginSecret, { subject, expiresIn: -1 }),
-    jwt.sign({}, 'another secret', { subject, expiresIn: 60 }),
-    jwt.sign({}, loginSecret, { subject, expiresIn: 60, algorithm: 'HS512' }),
-    jwt.sign({ role: 'admin' }, loginSecret, { subject: '999999', expiresIn: 60 }),
-    jwt.sign({}, loginSecret, { subject: '1 OR 1=1', expiresIn: 60 }),
-  ]) expectError(await withToken(token), 401, 'NOT_LOGGED_IN')
+  const token = (await newBrowser().post('/api/auth/login').send({ email: owner.user.email, password })).headers['set-cookie'][0].match(/session=([^;]+)/)[1]
+  await withToken(token).expect(200)
+  const saved = all('SELECT token_hash FROM sessions').map((row) => row.token_hash)
+  // The database never holds the token itself. Its hash is no key either, and neither is a token of the older version.
+  expect(saved).not.toContain(token)
+  for (const wrong of [...saved, `${token}x`, token.toLowerCase(), "' OR 1=1 --", jwt.sign({}, loginSecret, { subject: String(owner.user.id), expiresIn: 60 })]) {
+    expectError(await withToken(encodeURIComponent(wrong)), 401, 'NOT_LOGGED_IN')
+  }
+  setTime('2027-01-05T08:00')
+  expectError(await withToken(token), 401, 'NOT_LOGGED_IN')
 
   expectError(await newBrowser().post('/api/auth/login').unset('Origin').send({ email: 'x@example.com', password }), 403, 'BAD_ORIGIN')
 })

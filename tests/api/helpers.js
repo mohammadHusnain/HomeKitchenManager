@@ -1,8 +1,12 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import request from 'supertest'
 import { afterAll, expect } from 'vitest'
 import { createApp } from '../../backend/src/app.js'
 import { closeDatabase, run } from '../../backend/src/db/connection.js'
 import { clock } from '../../backend/src/lib/clock.js'
+import { outbox } from '../../backend/src/lib/mail.js'
+import { attachLive } from '../../backend/src/live/server.js'
 import { hashPassword } from '../../backend/src/services/accounts.js'
 
 export const password = 'a long sentence'
@@ -15,12 +19,16 @@ export function startApp(options = { hasLimits: false }) {
   const address = `http://127.0.0.1:${server.address().port}`
   // Keeps its login cookie, like one browser, and sends the Origin header that browsers send.
   const newBrowser = () => request.agent(server).set('Origin', address)
-  afterAll(() => server.close())
+  const closeLive = attachLive(server)
+  afterAll(() => { closeLive(); server.close() })
   return { address, newBrowser }
 }
 afterAll(closeDatabase)
 
 export const { address, newBrowser } = startApp()
+
+/** The login cookie of a browser, for a WebSocket. */
+export const cookieOf = (browser) => browser.jar.getCookies({ path: '/', domain: '127.0.0.1', secure: false, script: false }).toValueString()
 
 let count = 0
 /** Signs up a new owner and returns their logged-in browser and kitchen. */
@@ -29,6 +37,24 @@ export async function newOwner(kitchen_name = 'Test Kitchen') {
   const browser = newBrowser()
   const { body } = await browser.post('/api/auth/signup').send({ owner_name: 'Test Owner', kitchen_name, email: `owner${count}@example.com`, password }).expect(201)
   return Object.assign(browser, { user: body.user, kitchen: body.kitchen })
+}
+
+/** After travelling more than a week, the old login has ended. */
+export const logInAgain = (browser) => browser.post('/api/auth/login').send({ email: browser.user.email, password }).expect(200)
+
+/** The emails to one address, the newest last. Without a mail server they are files. */
+export const mailsTo = (email) => readdirSync(outbox).sort().map((name) => readFileSync(join(outbox, name), 'utf8')).filter((text) => text.startsWith(`To: ${email}\n`))
+export const tokenIn = (mail) => mail.match(/#([\w-]+)/)[1]
+
+/** Makes a customer the way a person does: register, open the link in the email, log in. */
+export async function newCustomer(name = 'Hina Tariq') {
+  count += 1
+  const email = `customer${count}@example.com`
+  const browser = newBrowser()
+  await browser.post('/api/auth/register').send({ name, email, password, password_again: password }).expect(201)
+  await browser.post('/api/auth/verify-email').send({ token: tokenIn(mailsTo(email).at(-1)) }).expect(200)
+  const { body } = await browser.post('/api/auth/login').send({ email, password }).expect(200)
+  return Object.assign(browser, { user: body.user })
 }
 
 export async function newAdmin() {
@@ -76,7 +102,7 @@ export async function newOrder(owner, items, date) {
   return { ...orders.toSorted((a, b) => b.id - a.id)[0], tracking_code: order.tracking_code }
 }
 
-const path = { accepted: ['accepted'], cooking: ['accepted', 'cooking'], ready: ['accepted', 'cooking', 'ready'], delivered: ['accepted', 'cooking', 'ready', 'delivered'], rejected: ['rejected'], cancelled: ['accepted', 'cancelled'] }
+const path = { accepted: ['accepted'], cooking: ['accepted', 'cooking'], ready: ['accepted', 'cooking', 'ready'], on_the_way: ['accepted', 'cooking', 'ready', 'on_the_way'], delivered: ['accepted', 'cooking', 'ready', 'delivered'], rejected: ['rejected'], cancelled: ['accepted', 'cancelled'] }
 export async function moveTo(owner, order, status) {
   for (const step of path[status]) await ok(owner.patch(`/api/orders/${order.id}/status`).send({ status: step }))
 }
