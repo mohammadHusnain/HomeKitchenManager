@@ -1,19 +1,22 @@
-// Creates two fictional kitchens, twenty dishes and four weeks of orders: npm run demo-data
+// Creates two fictional kitchens, twenty dishes, four weeks of orders and one customer with an account: npm run demo-data
 // It uses the same services as the website and moves the clock from day to day, so every rule applies.
 import { addDays, mondayOf } from '../../shared/dates.js'
 import { closeDatabase, transaction } from './db/connection.js'
 import { findKitchenOfOwner, markAsDemo, setPlan, updateKitchen } from './db/kitchens.js'
-import { listNewOrders } from './db/orders.js'
-import { hasUsers } from './db/users.js'
+import { findOrderByCode } from './db/orders.js'
+import { findUser, hasUsers, insertUser } from './db/users.js'
 import { clock, today } from './lib/clock.js'
 import { credentialsFile, newPassword, saveCredentials } from './lib/secrets.js'
 import { createOwner, ensureAdmin, hashPassword } from './services/accounts.js'
 import { receiveMessage } from './services/admin.js'
+import * as conversations from './services/conversations.js'
 import * as dishes from './services/dishes.js'
 import * as ingredients from './services/ingredients.js'
 import * as menu from './services/menu.js'
+import { readAll } from './services/notifications.js'
 import { placeOrder } from './services/ordering.js'
 import * as orders from './services/orders.js'
+import { addAddress, changeProfile } from './services/profile.js'
 
 // Prices are in rupees here and are examples, not market prices. Both kitchens are marked as demo kitchens.
 const dish = (name, photo, category, description, price, portions, packaging, other, recipe) => ({ name, photo, category, description, price, portions, packaging, other, recipe })
@@ -68,9 +71,19 @@ const kitchens = [
     ordersOn: (day) => 2 + (day % 2),
   },
 ]
-const customers = ['Hina Tariq', 'Usman Ali', 'Sana Malik', 'Omar Farooq', 'Zainab Noor', 'Hamza Sheikh', 'Maryam Javed']
+// The first customer has an account. All the others order as guests.
+const hina = { name: 'Hina Tariq', email: 'hina@example.com', phone: '+923015550000', address: 'House 12, Street 4, Gulberg, Lahore' }
+const customers = [hina.name, 'Usman Ali', 'Sana Malik', 'Omar Farooq', 'Zainab Noor', 'Hamza Sheikh', 'Maryam Javed']
 const paisa = (rupees) => Math.round(rupees * 100)
 const at = (date, time) => () => new Date(`${date}T${time}:00+05:00`)
+
+function createCustomer(passwordHash) {
+  const moment = clock.now().toISOString()
+  const user = findUser(insertUser({ name: hina.name, email: hina.email, password_hash: passwordHash, role: 'customer', email_verified_at: moment, created_at: moment }))
+  changeProfile(user, { name: hina.name, phone: hina.phone })
+  addAddress(user, { label: 'Home', address: hina.address, is_default: true })
+  return user
+}
 
 function createKitchen(plan, passwordHash) {
   const owner = createOwner(plan.owner, passwordHash)
@@ -95,25 +108,24 @@ function planDay({ kitchen, dishIds }, { dailyDishes, otherDishes }, date, day) 
   return [...dishIds.slice(0, dailyDishes), ...inTurn].map((dish_id, index) => menu.add(kitchen, { dish_id, menu_date: date, portion_limit: [20, 30][index] ?? 15 }))
 }
 
-function order({ kitchen }, date, items, number) {
+/** Every seventh order is from the customer with the account. Returns the order. */
+function order({ kitchen }, account, date, items, number) {
+  const person = number % customers.length
   const main = { menu_item_id: items[[0, 2, 0, 3, 4][number % 5]].id, quantity: 2 + (number % 4) }
   const side = { menu_item_id: items[1].id, quantity: 1 + (number % 2) }
-  placeOrder(kitchen.slug, {
-    delivery_date: date, customer_name: customers[number % customers.length], phone: `+9230155500${String(number % 100).padStart(2, '0')}`,
-    address: `House ${10 + (number % 40)}, Street ${1 + (number % 9)}, Lahore`, items: number % 2 ? [main, side] : [main],
-  })
-  // The order that was just placed is the newest one that waits for an answer.
-  return Math.max(...listNewOrders(kitchen.id).map((row) => row.id))
+  const contact = person === 0 ? { phone: hina.phone, address: hina.address } : { phone: `+9230155500${String(number % 100).padStart(2, '0')}`, address: `House ${10 + (number % 40)}, Street ${1 + (number % 9)}, Lahore` }
+  const placed = placeOrder(kitchen.slug, { ...contact, delivery_date: date, customer_name: customers[person], items: number % 2 ? [main, side] : [main] }, person === 0 ? account.id : null)
+  return findOrderByCode(placed.tracking_code)
 }
 
 const steps = { new: [], rejected: ['rejected'], cancelled: ['accepted', 'cancelled'], accepted: ['accepted'], cooking: ['accepted', 'cooking'], ready: ['accepted', 'cooking', 'ready'], delivered: ['accepted', 'cooking', 'ready', 'delivered'] }
-function moveTo({ kitchen }, id, status) {
+function moveTo({ kitchen }, { id }, status) {
   for (const step of steps[status]) orders.changeStatus(kitchen, id, step)
   if (status === 'delivered') orders.changePayment(kitchen, id, 'paid')
 }
 
 /** Four weeks of finished orders, then today's and the coming ones. */
-function fillKitchen(made, plan, now) {
+function fillKitchen(made, account, plan, now) {
   const last = addDays(mondayOf(now), 13)
   let number = 0
   for (let day = 0, date = addDays(now, -27); date <= last; day += 1, date = addDays(now, day - 27)) {
@@ -121,10 +133,10 @@ function fillKitchen(made, plan, now) {
     clock.now = at(date < now ? addDays(date, -1) : addDays(now, -1), '18:00')
     const items = planDay(made, plan, date, day)
     if (date < now) {
-      for (let index = 0; index < plan.ordersOn(day); index += 1, number += 1) moveTo(made, order(made, date, items, number), number % 11 === 5 ? 'cancelled' : number % 17 === 8 ? 'rejected' : 'delivered')
+      for (let index = 0; index < plan.ordersOn(day); index += 1, number += 1) moveTo(made, order(made, account, date, items, number), number % 11 === 5 ? 'cancelled' : number % 17 === 8 ? 'rejected' : 'delivered')
     } else if (date <= addDays(now, 2)) {
       const statuses = date === now ? ['delivered', 'ready', 'cooking', 'accepted'] : date === addDays(now, 1) ? ['new', 'new', 'accepted'] : ['new']
-      for (const status of statuses) { moveTo(made, order(made, date, items, number), status); number += 1 }
+      for (const status of statuses) { moveTo(made, order(made, account, date, items, number), status); number += 1 }
     }
     // Tomorrow's last dish is sold out, so that this state can be seen too.
     if (date === addDays(now, 1)) {
@@ -135,23 +147,48 @@ function fillKitchen(made, plan, now) {
   }
 }
 
+/** One order that is being cooked now, with questions to the cook and to the support team. */
+function addTalks({ kitchen }, account, now) {
+  clock.now = at(addDays(now, -1), '18:30')
+  // Everything before this evening was already read.
+  readAll(account)
+  const [item] = menu.getWeek(kitchen, mondayOf(now)).days.find((day) => day.date === now).items
+  const placed = placeOrder(kitchen.slug, { delivery_date: now, customer_name: hina.name, phone: hina.phone, address: hina.address, instructions: 'Please ring twice.', items: [{ menu_item_id: item.id, quantity: 3 }] }, account.id)
+  const saved = findOrderByCode(placed.tracking_code)
+  moveTo({ kitchen }, saved, 'cooking')
+  const owner = findUser(kitchen.owner_id)
+  const say = (user, about, body, time) => {
+    clock.now = at(addDays(now, -1), time)
+    conversations.send(user, conversations.start(account, about).id, { body, client_id: `demo-${about.kind}-${time.replace(':', '-')}` })
+  }
+  const aboutOrder = { kind: 'order', order_reference: saved.reference }
+  say(account, aboutOrder, 'Hello! Could you make it a little less spicy? My daughter eats with us.', '18:41')
+  say(owner, aboutOrder, 'Of course. I will cook yours in a separate pot.', '18:52')
+  say(account, { kind: 'support' }, 'Can I change the address of an order after I placed it?', '19:10')
+}
+
 export async function createDemoData() {
   if (hasUsers('owner')) return false
   const now = today()
   const realNow = clock.now
-  const passwords = kitchens.map(newPassword)
+  const accounts = [...kitchens.map(({ owner }) => [`${owner.owner_name}, ${owner.kitchen_name} (demo)`, owner.email]), [`${hina.name}, customer (demo)`, hina.email]]
+  const passwords = accounts.map(newPassword)
   const hashes = await Promise.all(passwords.map(hashPassword))
   try {
     // One transaction: if anything fails, nothing is saved.
     transaction(() => {
-      kitchens.forEach((plan, index) => fillKitchen(createKitchen(plan, hashes[index]), plan, now))
+      clock.now = at(addDays(now, -28), '12:00')
+      const account = createCustomer(hashes.at(-1))
+      const made = kitchens.map((plan, index) => createKitchen(plan, hashes[index]))
+      made.forEach((row, index) => fillKitchen(row, account, kitchens[index], now))
+      addTalks(made[0], account, now)
       clock.now = at(addDays(now, -1), '19:02')
       receiveMessage({ name: 'Sana Malik', email: 'sana@example.com', message: 'Can I use this for my home bakery? I sell cakes by order.' })
     })
   } finally {
     clock.now = realNow
   }
-  kitchens.forEach(({ owner }, index) => saveCredentials(`${owner.owner_name}, ${owner.kitchen_name} (demo)`, owner.email, passwords[index]))
+  accounts.forEach(([name, email], index) => saveCredentials(name, email, passwords[index]))
   ensureAdmin()
   return true
 }
