@@ -1,6 +1,6 @@
 // Limits against guessing and flooding (D65). This file starts the app with its limits switched on.
 import { expect, test } from 'vitest'
-import { expectError, password, startApp } from './helpers.js'
+import { mailsTo, expectError, password, startApp, tokenIn } from './helpers.js'
 
 const { newBrowser } = startApp({ hasLimits: true })
 const answers = async (count, send) => {
@@ -26,4 +26,22 @@ test('the contact form accepts 5 messages an hour, and mistakes are not counted'
   const send = (message) => newBrowser().post('/api/public/contact').send({ name: 'Sana', email: 'sana@example.com', message })
   expect(await answers(6, () => send('short'))).toEqual(Array(6).fill(400))
   expect(await answers(6, () => send('A real question about plans.'))).toEqual([201, 201, 201, 201, 201, 429])
+})
+
+test('new customer accounts, emails with links and guessed links are limited too', async () => {
+  const post = (path, body) => newBrowser().post(`/api/auth/${path}`).send(body)
+  const account = (index) => ({ name: 'Sana', email: `flood${index}@example.com`, password, password_again: password })
+  expect(await answers(11, (index) => post('register', account(index)))).toEqual([...Array(10).fill(201), 429])
+  // Both ways to ask for an email count together.
+  expect(await answers(5, (index) => post('resend-verification', { email: `flood${index}@example.com` }))).toEqual(Array(5).fill(200))
+  expect(await answers(6, () => post('forgot-password', { email: 'nobody@example.com' }))).toEqual([...Array(5).fill(200), 429])
+  expect(await answers(21, () => post('verify-email', { token: 'x'.repeat(43) }))).toEqual([...Array(20).fill(400), 429])
+})
+
+test('the old password of a customer cannot be guessed through an open login', async () => {
+  const [email] = ['flood1@example.com']
+  // The address for guessing links is blocked now, so the token is not opened here. The login stays closed as well.
+  expect(mailsTo(email)).toHaveLength(1)
+  expect(tokenIn(mailsTo(email)[0])).toHaveLength(43)
+  expectError(await newBrowser().post('/api/auth/login').send({ email, password }), 429, 'TOO_MANY_ATTEMPTS')
 })
