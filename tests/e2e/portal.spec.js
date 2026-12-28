@@ -1,9 +1,9 @@
 // The customer portal: account, cart, checkout, live orders and messages.
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { expect, test } from '@playwright/test'
+import { expect } from '@playwright/test'
 import { addDays, todayInPakistan } from '../../shared/dates.js'
-import { expectGoodPage, logIn, newKitchen, pickPlace, watchErrors } from './helpers.js'
+import { expectGoodPage, logIn, newKitchen, pickPlace, test, watchErrors } from './helpers.js'
 
 const password = 'a short sentence'
 // Always open for orders, whatever the time is while the tests run.

@@ -1,6 +1,6 @@
 // The place filter: chosen once, and followed by the front page, the portal and the order form.
-import { expect, test } from '@playwright/test'
-import { expectGoodPage, logIn, pickPlace, watchErrors } from './helpers.js'
+import { expect } from '@playwright/test'
+import { expectGoodPage, logIn, pickPlace, test, watchErrors } from './helpers.js'
 
 test('the front page shows the kitchens for a place, on the map and in the dishes', async ({ page }) => {
   test.setTimeout(45_000)
@@ -32,12 +32,35 @@ test('the front page shows the kitchens for a place, on the map and in the dishe
 })
 
 test('a click on the map chooses the place', async ({ page }) => {
+  const errors = watchErrors(page)
   await page.goto('/')
   const places = page.locator('#places')
   await pickPlace(places, 'Lahore', null)
-  await places.locator('.map-dot', { hasText: 'Model Town, Lahore' }).click()
+  // The map itself is a separate file, loaded when it comes near.
+  await places.locator('.street-map').scrollIntoViewIfNeeded()
+  await expect(places.getByText('contributors')).toBeVisible()
+  const dots = places.locator('.map-dot')
+  await expect(dots).toHaveCount(15)
+  // The security rules of the website let the map pictures in.
+  await expect(places.locator('.leaflet-tile-loaded').first()).toBeAttached()
+  // The second area of Lahore is Model Town.
+  await dots.nth(1).click()
   await expect(places.getByLabel('Area or village')).toHaveValue('lahore/model-town')
+  // The label from the mouse fades out, and the one of the chosen place stays.
+  await expect(places.locator('.map-label')).toHaveCount(1)
+  await expect(places.locator('.map-label')).toContainText('Model Town, Lahore')
   await expect(places.getByText(/kitchens? delivers? to Model Town/)).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('without the map pictures the page says so, and the lists still work', async ({ page }) => {
+  await page.route('https://tile.openstreetmap.org/**', (route) => route.abort())
+  await page.goto('/')
+  const places = page.locator('#places')
+  await places.locator('.street-map').scrollIntoViewIfNeeded()
+  await expect(places.getByText('The map cannot load right now.')).toBeVisible()
+  await pickPlace(places, 'Shahkot', 'Chak 83 RB')
+  await expect(places.getByText(/deliver to Chak 83 RB/)).toBeVisible()
 })
 
 test('a place without a kitchen says so, and leads back', async ({ page }) => {

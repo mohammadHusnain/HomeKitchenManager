@@ -27,8 +27,8 @@ const securityHeaders = helmet({
       styleSrc: ["'self'"],
       // React writes positions, such as the price bar, into style attributes.
       styleSrcAttr: ["'unsafe-inline'"],
-      // Profile pictures of customers who log in with Google.
-      imgSrc: ["'self'", 'data:', 'https://*.googleusercontent.com'],
+      // Profile pictures of customers who log in with Google, and the pictures of the map.
+      imgSrc: ["'self'", 'data:', 'https://*.googleusercontent.com', 'https://tile.openstreetmap.org'],
       fontSrc: ["'self'"],
       objectSrc: ["'none'"],
       baseUri: ["'none'"],

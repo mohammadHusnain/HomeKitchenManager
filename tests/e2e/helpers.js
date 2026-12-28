@@ -1,7 +1,16 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from '@playwright/test'
+import { expect, test as base } from '@playwright/test'
+
+/** The tests never ask the map service. They get one empty picture for every part of the map. */
+const emptyPicture = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64')
+export const test = base.extend({
+  context: async ({ context }, use) => {
+    await context.route('https://tile.openstreetmap.org/**', (route) => route.fulfill({ contentType: 'image/png', body: emptyPicture }))
+    await use(context)
+  },
+})
 
 export const accounts = {
   owner: { email: 'ayesha@example.com', home: '/app' },

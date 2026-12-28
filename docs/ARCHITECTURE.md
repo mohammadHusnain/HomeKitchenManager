@@ -31,7 +31,7 @@ Read from the npm registry on 28 December 2026. All accept Node 24.14.1. `packag
 
 | Part | Packages |
 | --- | --- |
-| Frontend | react 19.3.1, react-router 8.5.5, vite 8.4.6, tailwindcss 4.3.5, lucide-react 1.96.0, @tanstack/react-query 5.109.0, recharts 3.11.3 |
+| Frontend | react 19.3.1, react-router 8.5.5, vite 8.4.6, tailwindcss 4.3.5, lucide-react 1.96.0, @tanstack/react-query 5.109.0, recharts 3.11.3, leaflet 1.9.4 (the map, D157) |
 | Shared | zod 4.6.7 |
 | Backend | express 5.3.0, bcryptjs 3.0.3, jsonwebtoken 9.0.3, cookie-parser 1.4.7, helmet 9.0.0, express-rate-limit 8.7.6, compression 1.8.2 (added in Stage 6, D91), ws 8.23.4 and nodemailer 11.4.1 (customer portal, D133) |
 | Development | vitest 5.1.2, supertest 7.3.2, @playwright/test 1.66.1, @axe-core/playwright 4.14.1, eslint 10.17.0, concurrently 10.1.0, sharp 0.35.6 |

@@ -1,7 +1,7 @@
 // Every page asks the backend only for what it shows, and for nothing twice.
-import { expect, test } from '@playwright/test'
+import { expect } from '@playwright/test'
 import { addDays, todayInPakistan } from '../../shared/dates.js'
-import { logIn, newKitchen } from './helpers.js'
+import { logIn, newKitchen, test } from './helpers.js'
 
 const frame = ['GET /api/auth/me', 'GET /api/notifications/counts']
 const pages = {

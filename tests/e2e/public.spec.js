@@ -1,6 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright'
-import { expect, test } from '@playwright/test'
-import { expectTextFits } from './helpers.js'
+import { expect } from '@playwright/test'
+import { expectTextFits, test } from './helpers.js'
 
 const pages = ['/', '/how-it-works', '/pricing', '/contact', '/no-such-page']
 
@@ -64,7 +64,19 @@ test('the film waits until it is close, then plays without sound', async ({ page
   await page.getByRole('button', { name: 'Play the film' }).scrollIntoViewIfNeeded()
   const film = page.getByLabel('Product film without sound')
   await expect.poll(() => film.evaluate((video) => video.currentTime)).toBeGreaterThan(0.2)
-  expect(await film.evaluate((video) => [video.controls, video.muted, Math.round(video.duration)])).toEqual([true, true, 30])
+  expect(await film.evaluate((video) => [video.controls, video.muted, Math.round(video.duration)])).toEqual([true, true, 12])
+})
+
+test('the four steps of the week share one picture', async ({ page }) => {
+  await page.goto('/')
+  const week = page.getByRole('region', { name: 'A calmer week in your kitchen' })
+  const step = week.getByRole('button', { name: /^Know what you earned/ })
+  await step.click()
+  await expect(step).toHaveAttribute('aria-pressed', 'true')
+  await expect(week.getByText('Profit this week')).toBeVisible()
+  await expect(week.getByText('Portions to cook today')).toBeHidden()
+  // Short means short: about one screen on a computer.
+  if (page.viewportSize().width >= 1024) expect((await week.boundingBox()).height).toBeLessThan(page.viewportSize().height * 1.15)
 })
 
 test('with reduced motion nothing moves, and the film waits for a click', async ({ page }) => {

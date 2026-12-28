@@ -11,7 +11,7 @@ The final run was on 28 December 2026, after the last change to the code, on Win
 | `npm run lint` | No errors |
 | `npm test` | 476 pass, 0 fail |
 | `npm run build` | Works, 4 public pages are written as ready HTML |
-| `npm run test:e2e` (Chromium, 1280 and 360 px) | 198 pass, 0 fail, 2 skipped on purpose |
+| `npm run test:e2e` (Chromium, 1280 and 360 px) | 204 pass, 0 fail, 2 skipped on purpose |
 | `npm run test:browsers -- --project tablet --project edge-computer --project edge-phone` | 281 pass, 0 fail, 4 skipped on purpose. This was before D145 |
 | `npm audit` | 0 known problems |
 | Lighthouse, five pages, three runs, normal phone mode | In [PERFORMANCE.md](PERFORMANCE.md) |
@@ -34,7 +34,11 @@ After the change to coffee and cream (D145 to D148), lint, all 464 tests, the bu
 | Q6 | Click a dot on the map; reload; register afterwards | The place is chosen and remembered | Pass | `e2e/places` |
 | Q7 | Choose the place by keyboard only | Works | Pass | `e2e/keyboard` |
 | Q8 | A kitchen from before this change | Takes orders, and only a filter leaves it out | Pass | `api/places` |
-| Q9 | Are the villages in the right spot? | 33 villages come from the Punjab government's map of the tehsil. Chak 81 was compared with OpenStreetMap and fits. Chak 34 differs there by about 5 km; the government's map was used | Close, not exact | [Places](CUSTOMER_PORTAL.md) |
+| Q9 | Are the villages in the right spot? | 33 villages come from the Punjab government's map of the tehsil. Chak 81 was compared with OpenStreetMap and fits. 13 more were moved a little onto their village there (29 December) | Close, not exact | [Places](CUSTOMER_PORTAL.md) |
+| Q10 | The real map: click a village, the map service is not reachable, security rules | The place is chosen. Without the service a sentence says so and the two lists still work. Only pictures from OpenStreetMap are allowed | Pass | `e2e/places` |
+| Q11 | The shorter film and the four steps of the week | 12 seconds. Each part fits on about one computer screen | Pass | `e2e/public` |
+
+The full Chromium run of 29 December (206 tests) had one failure on each screen size: a test counted a map label that was still fading out. The test was corrected and then passed eight times. Tablet and Edge were **not run** after the real map and the shorter film.
 
 The full Chromium run of 200 tests ended with 198 pass and 2 skipped on purpose. Two tests of the landing page first ran out of time while the computer was busy; they got more time and then passed. On a tablet and in Edge at phone size the tests of the public pages, the places and the portal ran again: 70 pass, 2 skipped. The other tests, and Edge at computer size, were **not run again** there.
 
@@ -111,7 +115,7 @@ The redesign changed every page. All automatic tests above ran again afterwards.
 | N2 | Names, prices and photos on the landing page are the ones of the backend | The same | Pass | `e2e/public` |
 | N3 | Choose a category, open the details, order | The kitchen's menu opens with one portion chosen | Pass | `e2e/public` |
 | N4 | The dishes do not load; there are none | A clear message each time, and "Try again" works | Pass | `e2e/public` |
-| N5 | The film | Not downloaded at the start. Plays when it comes near, without sound, 30 seconds. With reduced motion it waits for a click | Pass | `e2e/public` |
+| N5 | The film | Not downloaded at the start. Plays when it comes near, without sound, 12 seconds. With reduced motion it waits for a click | Pass | `e2e/public` |
 | N6 | Scrolling through the whole landing page | Nothing jumps (less than 0.1) | Pass | `e2e/public` |
 | N7 | Demo kitchens | The website says so beside their dishes and prices | Pass | `e2e/public` |
 

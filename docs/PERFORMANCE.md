@@ -80,8 +80,8 @@ How the photos and the film stay light:
 | One dish photo in a card on a phone (AVIF, 480 px) | 20 KB on average |
 | One large dish photo (AVIF, 960 px) | 57 KB on average |
 | First picture of the film | 29 KB |
-| Film on a phone | 1.2 MB |
-| Film on a computer | 3.4 to 3.5 MB |
+| Film on a phone | 0.5 MB |
+| Film on a computer | 1.6 to 1.7 MB |
 
 Photos below the screen are downloaded when they come near. The film is downloaded only when its place comes near, and with reduced motion only after a click. Browser tests check this, and that nothing jumps while the page is scrolled. All motion is CSS, without an animation library.
 
