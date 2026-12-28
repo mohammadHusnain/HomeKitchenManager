@@ -2,6 +2,8 @@ import { all, one, run } from './connection.js'
 
 export const findOrder = (kitchenId, id) => one('SELECT * FROM orders WHERE kitchen_id = ? AND id = ?', kitchenId, id)
 export const findOrderByCode = (code) => one('SELECT * FROM orders WHERE tracking_code = ?', code)
+export const findOrderByReference = (reference) => one('SELECT * FROM orders WHERE reference = ?', reference)
+export const findOrderOfCustomer = (customerId, reference) => one('SELECT * FROM orders WHERE customer_id = ? AND reference = ?', customerId, reference)
 export const listOrderItems = (orderId) => all('SELECT * FROM order_items WHERE order_id = ? ORDER BY id', orderId)
 
 /** `to` and `status` may be null, which means "any". New orders come first. */
@@ -30,6 +32,13 @@ export const countOrdersForDay = (kitchenId, date) => one(`
 export const countOrdersSince = (kitchenId, moment) => one('SELECT COUNT(*) AS count FROM orders WHERE kitchen_id = ? AND created_at >= ?', kitchenId, moment).count
 export const countAllOrders = (since) => one('SELECT COUNT(*) AS total, COALESCE(SUM(created_at >= ?), 0) AS this_month FROM orders', since)
 
+/** The newest first. `before` is the id where the page before ended. `state` is "open", "finished" or null for all. */
+export const listOrdersOfCustomer = (customerId, { state = null, before = Number.MAX_SAFE_INTEGER, limit }) => all(`
+  SELECT * FROM orders WHERE customer_id = ? AND id < ? AND (? IS NULL OR (status IN ('delivered', 'rejected', 'cancelled')) = (? = 'finished'))
+  ORDER BY id DESC LIMIT ?`, customerId, before, state, state, limit)
+export const listOpenOrdersOfCustomer = (customerId) => all(`
+  SELECT * FROM orders WHERE customer_id = ? AND status NOT IN ('delivered', 'rejected', 'cancelled') ORDER BY delivery_date, id LIMIT 6`, customerId)
+
 /** The sold rows of delivered orders. The oldest order comes first. */
 export const listSales = (kitchenId, from, to) => all(`
   SELECT oi.order_id, m.dish_id, oi.dish_name, oi.quantity, oi.saved_price_paisa, oi.saved_cost_paisa
@@ -38,13 +47,16 @@ export const listSales = (kitchenId, from, to) => all(`
   ORDER BY o.id, oi.id`, kitchenId, from, to)
 
 export const insertOrder = (order) => Number(run(`
-  INSERT INTO orders (kitchen_id, tracking_code, customer_name, phone, address, delivery_date, delivery_fee_paisa, total_paisa, created_at)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-order.kitchen_id, order.tracking_code, order.customer_name, order.phone, order.address, order.delivery_date, order.delivery_fee_paisa, order.total_paisa, order.created_at).lastInsertRowid)
+  INSERT INTO orders (kitchen_id, tracking_code, reference, customer_id, customer_name, phone, address, instructions, delivery_date, delivery_fee_paisa, total_paisa, created_at)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+order.kitchen_id, order.tracking_code, order.reference, order.customer_id, order.customer_name, order.phone, order.address, order.instructions, order.delivery_date, order.delivery_fee_paisa, order.total_paisa, order.created_at).lastInsertRowid)
 
 export const insertOrderItem = (orderId, item) => run(`
   INSERT INTO order_items (order_id, menu_item_id, dish_name, quantity, saved_price_paisa, saved_cost_paisa) VALUES (?, ?, ?, ?, ?, ?)`,
 orderId, item.menu_item_id, item.dish_name, item.quantity, item.saved_price_paisa, item.saved_cost_paisa)
 
 export const setStatus = (id, status) => run('UPDATE orders SET status = ? WHERE id = ?', status, id)
+/** The first time an order reaches a step counts. */
+export const insertStep = (orderId, status, moment) => run('INSERT OR IGNORE INTO order_status_history (order_id, status, created_at) VALUES (?, ?, ?)', orderId, status, moment)
+export const listSteps = (orderId) => all('SELECT status, created_at FROM order_status_history WHERE order_id = ? ORDER BY id', orderId)
 export const setPayment = (id, payment) => run('UPDATE orders SET payment_status = ? WHERE id = ?', payment, id)
