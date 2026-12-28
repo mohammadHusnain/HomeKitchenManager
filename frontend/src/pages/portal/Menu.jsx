@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { dishOrders } from '@shared/schemas.js'
 import { sevenDays } from '@shared/dates.js'
 import { Button } from '../../components/Button.jsx'
 import { Field } from '../../components/Field.jsx'
@@ -13,6 +12,7 @@ import { longDate, todayInPakistan } from '../../lib/dates.js'
 import { useBrowse } from '../../lib/queries.js'
 import { DishGrid } from './PortalDish.jsx'
 
+/** The names of the orders that the backend knows. */
 const orderNames = { soonest: 'Next day first', popular: 'Ordered most', newest: 'Newest', cheapest: 'Lowest price', dearest: 'Highest price' }
 
 /** Every filter is in the address, so a reload or the back button keeps it. */
@@ -21,7 +21,7 @@ export default function Menu() {
   const days = sevenDays(todayInPakistan(new Date()))
   const oneOf = (name, allowed) => (allowed.includes(params.get(name)) ? params.get(name) : '')
   const filters = {
-    search: (params.get('search') ?? '').slice(0, 80), category: oneOf('category', categories.map((row) => row.value)), date: oneOf('date', days), sort: oneOf('sort', dishOrders),
+    search: (params.get('search') ?? '').slice(0, 80), category: oneOf('category', categories.map((row) => row.value)), date: oneOf('date', days), sort: oneOf('sort', Object.keys(orderNames)),
     page: /^[1-9]\d{0,3}$/.test(params.get('page') ?? '') ? params.get('page') : '',
   }
   const dishes = useBrowse(filters)
@@ -48,7 +48,7 @@ export default function Menu() {
         </Field>
         <Field label="Sort by" className="col-span-2 lg:col-span-1">
           <Select value={filters.sort || 'soonest'} onChange={(event) => update({ sort: event.target.value })}>
-            {dishOrders.map((name) => <option key={name} value={name}>{orderNames[name]}</option>)}
+            {Object.entries(orderNames).map(([name, label]) => <option key={name} value={name}>{label}</option>)}
           </Select>
         </Field>
       </div>

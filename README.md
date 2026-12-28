@@ -4,6 +4,8 @@ A website for people who cook at home and sell their food. The cook enters recip
 
 This is a final year project. It runs on one computer. It never takes real payments, and all demo data is fictional.
 
+Customers can order as a guest with the link of a kitchen. Or they make an account and use the **customer portal**: all kitchens in one menu, one cart, live tracking, and messages with the cook and the support team.
+
 ## What you need
 
 - Node.js 24 or newer (`node --version` shows yours). Get it from [nodejs.org](https://nodejs.org).
@@ -28,13 +30,14 @@ The next time, `npm start` is enough.
 
 ## Demo accounts
 
-`npm run demo-data` makes two kitchens with dishes, menus and four weeks of orders. It also makes new passwords and writes them to `data/demo-credentials.txt`.
+`npm run demo-data` makes two kitchens with dishes, menus and four weeks of orders, and one customer. It also makes new passwords and writes them to `data/demo-credentials.txt`.
 
 | Who | Email | Good to show |
 | --- | --- | --- |
 | Ayesha, Free plan | `ayesha@example.com` | One dish loses money, one is sold out, four orders wait for an answer |
 | Bilal, Pro plan | `bilal@example.com` | The report can be downloaded as a spreadsheet |
-| Admin | `admin@homekitchen.test` | All kitchens, and the messages from the contact form |
+| Hina, customer | `hina@example.com` | The customer portal, with old orders, one that is cooking and two conversations |
+| Admin | `admin@homekitchen.test` | All kitchens, the messages from the contact form, and the support conversations |
 
 The menu that customers see is at <http://localhost:3000/k/ayeshas-kitchen>.
 
@@ -69,7 +72,7 @@ The tests make their own temporary databases. They never touch the folder `data`
 | `shared/` | Rules that both sides use: costing, dates and form checks |
 | `tests/` | `unit`, `api` and `e2e` (whole journeys in a browser) |
 | `docs/` | The plan, the decisions, the reports and the learning notes |
-| `data/` | The database, the login secret and the demo passwords. Git ignores it. Never share it |
+| `data/` | The database, the secrets, the demo passwords and the saved emails. Git ignores it. Never share it |
 
 Good places to start reading: [ARCHITECTURE.md](docs/ARCHITECTURE.md), [VIVA.md](docs/VIVA.md) and [DECISIONS.md](docs/DECISIONS.md).
 
@@ -86,6 +89,20 @@ Everything works without settings. These exist for special cases:
 
 In PowerShell, set one like this before the command: `$env:PORT = 3001`
 
+### Real emails and the login with Google
+
+Both are off until you set them up. Copy `.env.example` to `.env`, fill in the lines, and start the website again. Git ignores `.env`. **Never share it.**
+
+| Name | Meaning |
+| --- | --- |
+| `SITE_URL` | The address of the website. Links in emails start with it |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` | Your mail account. For Gmail, make an "app password". Do not use your normal password |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | From the Google Cloud Console, an "OAuth client ID" of the type "Web application" |
+
+- **Without mail settings**, every email is saved as a text file in `data/outbox`. To confirm a new customer account, open the newest file there and copy the link into the browser.
+- **Without Google settings**, the Google button is not shown.
+- In the Google Cloud Console, add this "Authorized redirect URI": your `SITE_URL`, then `/api/auth/google/callback`. For example `http://localhost:3000/api/auth/google/callback`.
+
 ## Common problems
 
 | What you see | What to do |
@@ -95,7 +112,9 @@ In PowerShell, set one like this before the command: `$env:PORT = 3001`
 | The browser shows only `Cannot GET /` | The pages are not built yet. Run `npm run build`, then `npm start` |
 | `npm` is not allowed to run scripts in PowerShell | Use `npm.cmd` in place of `npm`, or use the Command Prompt |
 | "Too many attempts" when logging in | After 10 wrong passwords, wait 15 minutes. Restarting the website also resets this |
-| You forgot a password | There is no reset by email. For demo accounts, look in `data/demo-credentials.txt` |
+| You forgot a password | Press "Forgot your password?" on the login page. For demo accounts, look in `data/demo-credentials.txt` |
+| The email with the link does not arrive | Without mail settings it is a file in `data/outbox`. See "Real emails" above |
+| An error about `ws` or `nodemailer` after an update | Run `npm install` once. The portal needs these two packages |
 | The reports of the demo kitchen are empty | The demo data is older than four weeks. Make a fresh set, as described above |
 
 ## Credits

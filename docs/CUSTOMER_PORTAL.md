@@ -1,6 +1,8 @@
-# Customer portal: the plan
+# Customer portal
 
-Written on 28 December 2026, before the code. A customer makes an account, chooses dishes from all kitchens, orders, follows the order live and writes with the kitchen.
+The plan was written on 28 December 2026, before the code. Everything in it is built. What was tested is in [TEST_REPORT.md](TEST_REPORT.md), every API is in [API_CONTRACT.md](API_CONTRACT.md).
+
+A customer makes an account, chooses dishes from all kitchens, orders, follows the order live and writes with the kitchen.
 
 ## 1. What was already there
 
@@ -23,6 +25,8 @@ Written on 28 December 2026, before the code. A customer makes an account, choos
 | Orders | `/portal/orders` | Order history. Inside it: `/cart`, `/checkout` and one order with its tracking |
 | Messages | `/portal/messages` | Support, and one conversation for each order |
 | Profile | `/portal/profile` | Name, phone, addresses, password, log out |
+
+The owner answers at `/app/messages`, the admin at `/admin/support`. Both use the same page as the customer.
 
 Outside the portal: `/join`, `/verify-email`, `/forgot-password` and `/reset-password`. Notifications open from the bell on every page.
 
@@ -73,7 +77,16 @@ One WebSocket at `/api/live`. It uses the login cookie and accepts only our own 
 
 Every message carries an id made by the browser. Sending it twice saves it once. After a lost connection the browser connects again and loads what it missed through the normal API.
 
-## 6. Order of work
+## 6. What it cannot do
+
+- Real emails and the login with Google need settings of your own. The steps are in the [README](../README.md).
+- Live events work inside one running program (D128).
+- The admin does not see conversations about orders (D124).
+- A guest order has no conversation. The cook calls the customer.
+- Files and pictures cannot be sent in messages.
+- Nothing is paid online. This has not changed.
+
+## 7. Order of work
 
 1. Tables, migration and sessions.
 2. Accounts: registration, email, Google.

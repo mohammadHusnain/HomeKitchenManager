@@ -6,8 +6,8 @@ import { expectGoodPage, logIn, watchErrors } from './helpers.js'
 const lastWeek = addDays(mondayOf(todayInPakistan()), -7)
 
 const pages = {
-  owner: ['/app', '/app/orders', '/app/menu', '/app/dishes', '/app/dishes/new', '/app/ingredients', '/app/reports', `/app/reports?week=${lastWeek}`, '/app/settings'],
-  admin: ['/admin', '/admin/kitchens'],
+  owner: ['/app', '/app/orders', '/app/messages', '/app/menu', '/app/dishes', '/app/dishes/new', '/app/ingredients', '/app/reports', `/app/reports?week=${lastWeek}`, '/app/settings'],
+  admin: ['/admin', '/admin/kitchens', '/admin/support'],
 }
 
 for (const [who, addresses] of Object.entries(pages)) {

@@ -31,7 +31,7 @@ export function DishGrid({ dishes, heading = 'h3' }) {
   const [open, setOpen] = useState(null)
   return (
     <>
-      <ul className="grid gap-4 sm:grid-cols-2 md:gap-6 xl:grid-cols-4">
+      <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4 md:gap-6 xl:grid-cols-4">
         {dishes.map((dish) => <PortalDish key={dish.dish_id} dish={dish} heading={heading} onOpen={() => setOpen(dish)} />)}
       </ul>
       <Dialog open={open !== null} onClose={() => setOpen(null)} title={open?.dish_name ?? ''}>{open && <DishDetails dish={open} onDone={() => setOpen(null)} />}</Dialog>
@@ -39,22 +39,23 @@ export function DishGrid({ dishes, heading = 'h3' }) {
   )
 }
 
+/** On phones the photo is small and stands beside the text, so more dishes fit on the screen and less is downloaded. */
 function PortalDish({ dish, heading: Heading, onOpen }) {
   const add = useAddToCart(dish)
   const isSoldOut = dish.portions_left === 0
   return (
-    <li className="flex min-w-0 flex-col overflow-hidden rounded-card bg-surface">
-      <div className="relative aspect-4/3">
+    <li className="flex min-w-0 overflow-hidden rounded-card bg-surface sm:flex-col">
+      <div className="relative w-24 shrink-0 sm:aspect-4/3 sm:w-full">
         <button type="button" onClick={onOpen} aria-label={`About ${dish.dish_name}`} className="group block size-full overflow-hidden">
-          <DishPhoto dish={dish} sizes="(min-width: 80rem) 270px, (min-width: 40rem) 45vw, 92vw" className={cx('transition-transform duration-scene group-hover:scale-105', isSoldOut && 'opacity-50')} />
+          <DishPhoto dish={dish} sizes="(min-width: 80rem) 270px, (min-width: 40rem) 45vw, 14rem" className={cx('transition-transform duration-scene group-hover:scale-105', isSoldOut && 'opacity-50')} />
         </button>
-        <span className="pointer-events-none absolute top-3 left-3"><Badge>{isSoldOut ? 'Sold out' : categoryLabel(dish.category)}</Badge></span>
+        <span className={cx('pointer-events-none absolute top-3 left-3', !isSoldOut && 'max-sm:hidden')}><Badge>{isSoldOut ? 'Sold out' : categoryLabel(dish.category)}</Badge></span>
       </div>
-      <div className="flex flex-1 flex-col gap-3 p-4">
+      <div className="flex min-w-0 flex-1 flex-col gap-3 p-4">
         <div>
           <Heading dir="auto" className="text-xl">{dish.dish_name}</Heading>
           <p dir="auto" className="text-sm text-muted">{dish.kitchen.name}</p>
-          {dish.description && <p dir="auto" className="mt-1 line-clamp-2 text-muted">{dish.description}</p>}
+          {dish.description && <p dir="auto" className="mt-1 line-clamp-2 text-muted max-sm:hidden">{dish.description}</p>}
         </div>
         <div className="mt-auto flex flex-wrap items-end justify-between gap-x-2 gap-y-1">
           <Money paisa={dish.price_paisa} className="text-xl font-medium" />

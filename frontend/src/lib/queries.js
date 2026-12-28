@@ -40,10 +40,12 @@ const me = {
   staleTime: 60_000,
 }
 const publicMenu = (slug) => ({ queryKey: ['public-menu', slug], queryFn: () => api.get(`/public/kitchens/${encodeURIComponent(slug)}/menu`) })
+const home = { queryKey: ['home'], queryFn: () => api.get('/customer/home') }
 
 /** Asks for the first data while the page's code is still on its way. The page then finds the answer in the cache. */
 export function startFirstRequest(path) {
   if (/^\/(app|admin|portal)(\/|$)/.test(path)) queryClient.prefetchQuery(me)
+  if (path === '/portal') queryClient.prefetchQuery(home)
   const kitchen = matchPath('/k/:slug', path)
   if (kitchen) queryClient.prefetchQuery(publicMenu(kitchen.params.slug))
 }
@@ -72,7 +74,7 @@ export const useAdminKitchens = (search) => useQuery({ queryKey: ['admin', 'kitc
 
 // The customer portal. Live events say when something changed, so these ask again by themselves only while the live connection is missing.
 const useFallback = () => (useLiveStatus() === 'open' ? false : REFRESH_EVERY)
-export const useHome = () => useQuery({ queryKey: ['home'], queryFn: () => api.get('/customer/home'), refetchInterval: useFallback() })
+export const useHome = () => useQuery({ ...home, refetchInterval: useFallback() })
 export const useBrowse = (filters) => useQuery({ queryKey: ['browse', filters], queryFn: () => api.get(`/customer/dishes${query(filters)}`), placeholderData: keepPreviousData })
 export const useCart = () => useQuery({ queryKey: ['cart'], queryFn: async () => (await api.get('/customer/cart')).cart })
 export const useMyOrder = (reference) => useQuery({ queryKey: ['my-order', reference], queryFn: async () => (await api.get(`/customer/orders/${encodeURIComponent(reference)}`)).order, refetchInterval: useFallback() })
