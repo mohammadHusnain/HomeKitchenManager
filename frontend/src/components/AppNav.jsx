@@ -45,7 +45,7 @@ export function BottomBar({ links, more }) {
   const { pathname } = useLocation()
   const moreIsCurrent = more.some((link) => link.to && pathname.startsWith(link.to))
   const look = (active) => cx(
-    'flex min-h-16 min-w-0 flex-1 flex-col items-center justify-center gap-1 text-sm font-medium no-underline transition-colors',
+    'flex min-h-16 min-w-0 flex-1 flex-col items-center justify-center gap-1 text-sm font-medium tracking-tight no-underline transition-colors',
     active ? 'text-primary' : 'text-muted',
   )
   return (

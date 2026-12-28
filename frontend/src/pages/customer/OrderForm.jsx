@@ -5,6 +5,7 @@ import { Button } from '../../components/Button.jsx'
 import { Field } from '../../components/Field.jsx'
 import { Input, NumberInput, Textarea } from '../../components/Inputs.jsx'
 import { Money } from '../../components/Money.jsx'
+import { DishPhoto } from '../../components/Photo.jsx'
 import { TotalRows } from '../../components/TotalRows.jsx'
 import { api } from '../../lib/api.js'
 import { useForm } from '../../lib/useForm.js'
@@ -35,7 +36,8 @@ export default function OrderForm({ slug, kitchen, date, items, subtotal, hasOth
       {items.length === 0 && <Alert tone="attention">No dishes are chosen. Go back and add a portion.</Alert>}
       <ul className="flex flex-col gap-3">
         {items.map((item, index) => (
-          <li key={item.menu_item_id} className="flex flex-wrap items-center justify-between gap-2">
+          <li key={item.menu_item_id} className="flex flex-wrap items-center justify-between gap-3">
+            <span className="size-12 shrink-0 overflow-hidden rounded-control"><DishPhoto dish={item} sizes="48px" /></span>
             <span className="min-w-0 flex-1">
               <span dir="auto" className="block font-semibold">{item.dish_name}</span>
               <Money paisa={item.quantity * item.price_paisa} className="text-muted" />

@@ -4,9 +4,11 @@ import { Money } from '../components/Money.jsx'
 import { OrderSteps } from '../components/OrderSteps.jsx'
 import { PageHead } from '../components/PageHead.jsx'
 import { PriceBar } from '../components/PriceBar.jsx'
+import { Dot, Reveal } from '../components/Reveal.jsx'
 import { StatNumber } from '../components/StatNumber.jsx'
 import { Table } from '../components/Table.jsx'
 import { WeekGrid } from '../components/WeekGrid.jsx'
+import { cx } from '../lib/cx.js'
 
 const ingredients = [
   { id: 1, name: 'Chicken', quantity: '2 kg', cost: 130000 },
@@ -78,29 +80,34 @@ const steps = [
   },
 ]
 
+// Every third step or so stands on a brand color, so the long page has a rhythm.
+const looks = ['bg-page', 'bg-turmeric', 'bg-page', 'bg-aubergine text-surface', 'bg-page', 'bg-coriander text-surface', 'bg-page']
+
 export default function HowItWorks() {
   return (
-    <div className="mx-auto max-w-page px-4 pt-8 pb-16 md:px-6 lg:pt-16 lg:pb-24">
+    <div className="bg-surface">
       <PageHead title="How it works" description="Seven steps, from ingredient prices to a weekly profit report. Set your dishes up once, then repeat a short routine." />
-      <h1 className="text-3xl md:text-4xl">Set up once, then repeat a short routine</h1>
-      <p className="mt-4 max-w-text text-lg text-muted">These are the seven steps, with sample numbers for chicken biryani. The prices are examples, not market rates.</p>
-      <ol className="mt-12 border-t border-control">
-        {steps.map((step, index) => (
-          <li key={step.title} className="grid gap-x-12 gap-y-6 border-b border-line py-8 lg:grid-cols-12 lg:py-12">
-            <div className="flex gap-4 lg:col-span-5 lg:gap-6">
-              <span aria-hidden="true" className="w-8 shrink-0 font-heading text-3xl font-bold text-primary lg:w-12 lg:text-4xl">{index + 1}</span>
-              <div>
-                <h2 className="text-xl md:text-2xl">{step.title}</h2>
-                <p className="mt-2 text-lg text-muted">{step.text}</p>
+      <div className="mx-auto max-w-page px-4 pt-12 pb-24 md:px-6 lg:pt-24">
+        <h1 className="max-w-menu text-6xl">Set up once, then repeat a short routine<Dot /></h1>
+        <p className="mt-6 max-w-text text-lg text-muted md:text-xl">These are the seven steps, with sample numbers for chicken biryani. The prices are examples, not market rates.</p>
+        <ol className="mt-12 flex flex-col gap-4 md:gap-6 lg:mt-24">
+          {steps.map((step, index) => (
+            <Reveal as="li" key={step.title} className={cx('grid gap-8 rounded-dialog p-6 md:p-12 lg:grid-cols-2 lg:gap-16', looks[index])}>
+              <div className="flex flex-col justify-between gap-6 lg:gap-16">
+                <span aria-hidden="true" className="text-6xl font-medium tracking-tight">{index + 1}</span>
+                <div>
+                  <h2 className="text-3xl md:text-4xl">{step.title}</h2>
+                  <p className="mt-4 max-w-form text-lg">{step.text}</p>
+                </div>
               </div>
-            </div>
-            <div className="min-w-0 self-center lg:col-span-7">{step.show}</div>
-          </li>
-        ))}
-      </ol>
-      <div className="mt-12 flex flex-wrap items-center justify-between gap-6">
-        <h2 className="text-2xl md:text-3xl">Begin with one dish</h2>
-        <Button size="large" to="/signup">Start free</Button>
+              <div className="min-w-0 self-center rounded-card bg-surface p-4 text-ink md:p-6">{step.show}</div>
+            </Reveal>
+          ))}
+        </ol>
+        <div className="mt-24 flex flex-wrap items-end justify-between gap-6">
+          <h2 className="text-5xl">Begin with one dish<Dot /></h2>
+          <Button size="large" to="/signup">Start free</Button>
+        </div>
       </div>
     </div>
   )

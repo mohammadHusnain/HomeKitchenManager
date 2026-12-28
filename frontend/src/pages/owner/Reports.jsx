@@ -77,18 +77,18 @@ function Report({ data }) {
   const placeholder = <Skeleton rows={dishes.length} />
   return (
     <div className="flex flex-col gap-6">
-      <section aria-label="Totals of the week" className="grid gap-6 lg:grid-cols-12">
-        <div className={cx('flex flex-col justify-between gap-6 rounded-dialog p-6 text-surface md:p-8 lg:col-span-5 print:bg-surface print:p-0 print:text-ink', isLoss ? 'bg-danger' : 'bg-coriander')}>
+      <section aria-label="Totals of the week" className="flex flex-col gap-6">
+        <div className={cx('flex flex-wrap items-baseline justify-between gap-x-8 gap-y-4 rounded-dialog p-6 text-surface md:p-8 print:bg-surface print:p-0 print:text-ink', isLoss ? 'bg-danger' : 'bg-coriander')}>
           <p className="text-lg">{isLoss ? 'Loss this week' : 'Profit this week'}</p>
-          <Money paisa={Math.abs(totals.profit_paisa)} className="text-4xl font-medium tracking-tight xl:text-5xl" />
+          <Money paisa={Math.abs(totals.profit_paisa)} className="text-3xl font-medium tracking-tight sm:text-5xl" />
         </div>
-        <div className="flex flex-col justify-between gap-6 rounded-dialog bg-surface p-6 md:p-8 lg:col-span-7">
-        <StatRow>
-          <StatNumber label="Sales" note={`${totals.portions} portions in ${totals.orders_count} ${totals.orders_count === 1 ? 'order' : 'orders'}`}><Money paisa={totals.revenue_paisa} /></StatNumber>
-          <StatNumber label="Cost"><Money paisa={totals.cost_paisa} /></StatNumber>
-          <StatNumber label="Margin">{formatPercent(totals.margin_percent)}</StatNumber>
-        </StatRow>
-        <PriceBar large price={totals.revenue_paisa} cost={totals.cost_paisa} priceLabel="sales" />
+        <div className="flex flex-col gap-6 rounded-dialog bg-surface p-6 md:p-8">
+          <StatRow>
+            <StatNumber label="Sales" note={`${totals.portions} portions in ${totals.orders_count} ${totals.orders_count === 1 ? 'order' : 'orders'}`}><Money paisa={totals.revenue_paisa} /></StatNumber>
+            <StatNumber label="Cost"><Money paisa={totals.cost_paisa} /></StatNumber>
+            <StatNumber label="Margin">{formatPercent(totals.margin_percent)}</StatNumber>
+          </StatRow>
+          <PriceBar large price={totals.revenue_paisa} cost={totals.cost_paisa} priceLabel="sales" />
         </div>
       </section>
       <Card title="Profit by dish" className="md:p-8">{canLoadChart ? <Suspense fallback={placeholder}><ProfitChart dishes={dishes} /></Suspense> : placeholder}</Card>

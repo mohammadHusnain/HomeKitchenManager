@@ -18,8 +18,8 @@ Almost all code, tests and documents in this folder were written by an AI tool, 
 | Automatic tests, and running them | Claude Code |
 | Texts on the website and in `docs/` | Claude Code |
 | Drawings and icons | Drawings: Claude Code. Icons: the open source set Lucide |
-| Photographs | Made by people, released as CC0. See [IMAGE_CREDITS.md](IMAGE_CREDITS.md) |
-| The product film | Recorded automatically from the real website |
+| Photographs | Made by people, free to use under the Unsplash License. See [IMAGE_CREDITS.md](IMAGE_CREDITS.md) |
+| The product film | Edited by Claude Code from free stock clips (Mixkit) and scenes that it drew |
 | Checking that the student understands the code | **Not done yet.** Only the student can do this |
 
 ## Tools

@@ -78,16 +78,21 @@ test('with reduced motion nothing moves, and the film waits for a click', async 
 })
 
 test('the dishes, prices and photos are the ones of the backend', async ({ page }) => {
-  const { dishes } = await (await page.request.get('/api/public/dishes')).json()
+  // Other tests open kitchens at the same time, so the page is compared with exactly the answer that it received.
+  let dishes
+  await page.route('**/api/public/dishes', async (route) => {
+    const response = await route.fetch()
+    dishes = (await response.json()).dishes
+    await route.fulfill({ response })
+  })
   await page.goto('/')
   const cards = page.locator('#dishes li')
-  await expect(cards).toHaveCount(dishes.length)
+  await expect(cards.first()).toBeVisible()
   expect(dishes.length).toBeGreaterThanOrEqual(20)
-  for (const dish of dishes) {
-    const card = cards.filter({ has: page.getByRole('heading', { name: dish.dish_name, exact: true }) })
-    await expect(card).toContainText(`Rs ${(dish.price_paisa / 100).toLocaleString('en-US')}`)
-    expect(await card.locator('img').getAttribute('src')).toContain(dish.photo)
-  }
+  await expect(cards).toHaveCount(dishes.length)
+  const shown = await cards.evaluateAll((list) => list.map((card) => [card.querySelector('h3').textContent, card.textContent.match(/Rs [\d,.]*\d/)[0], card.querySelector('img')?.src.match(/assets\/(.+?)-960/)[1] ?? '']))
+  const saved = dishes.map((dish) => [dish.dish_name, `Rs ${(dish.price_paisa / 100).toLocaleString('en-US')}`, dish.photo])
+  expect(shown.map(String).sort()).toEqual(saved.map(String).sort())
   // The prices of demo kitchens are never shown as real ones.
   await expect(page.getByText('These are demo kitchens, so the prices are examples.')).toBeVisible()
 })

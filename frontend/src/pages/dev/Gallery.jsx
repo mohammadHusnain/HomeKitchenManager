@@ -122,7 +122,7 @@ export default function Gallery() {
         </Card>
 
         <div className="grid gap-6 md:grid-cols-3">
-          <Card title="Empty"><EmptyState picture={<CategoryPicture category="rice" className="size-16" />} title="No dishes yet" action={<Button icon={Plus}>Add your first dish</Button>}>Add a dish to see its profit.</EmptyState></Card>
+          <Card title="Empty"><EmptyState plate="biryani" title="No dishes yet" action={<Button icon={Plus}>Add your first dish</Button>}>Add a dish to see its profit.</EmptyState></Card>
           <Card title="Error"><ErrorState onRetry={() => {}} /></Card>
           <Card title="Loading"><Skeleton rows={4} /></Card>
         </div>

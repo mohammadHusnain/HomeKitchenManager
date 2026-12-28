@@ -28,7 +28,7 @@ export default function Login() {
   if (me.data) return <Navigate to={wanted ?? homeOf(me.data)} replace />
 
   return (
-    <AccountPage title="Log in" text={wanted ? 'Log in to open that page.' : 'Welcome back to your kitchen.'} after={<>New here? <TextLink to="/signup">Start free</TextLink></>}>
+    <AccountPage side="What are you cooking today?" sideLook="bg-coriander text-surface" plate="karahi" title="Log in" text={wanted ? 'Log in to open that page.' : 'Welcome back to your kitchen.'} after={<>New here? <TextLink to="/signup">Start free</TextLink></>}>
       <form onSubmit={form.submit} noValidate className="flex flex-col gap-4">
         {form.failure && <Alert tone="bad">{form.failure}</Alert>}
         <Field label="Email" error={form.errors.email}><Input type="email" autoComplete="username" {...form.field('email')} /></Field>

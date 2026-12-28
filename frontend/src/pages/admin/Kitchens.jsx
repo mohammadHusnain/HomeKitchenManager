@@ -30,12 +30,12 @@ export default function Kitchens() {
   return (
     <>
       <PageTitle title="Kitchens" />
-      <Field label="Search" help="Kitchen, area, owner or email." className="mb-6 sm:max-w-form"><Input type="search" maxLength={80} value={text} onChange={(event) => setText(event.target.value)} /></Field>
+      <Field label="Search" help="Kitchen, area, owner or email." className="mb-6 rounded-card bg-surface p-4 sm:max-w-form"><Input type="search" maxLength={80} value={text} onChange={(event) => setText(event.target.value)} /></Field>
       <QueryView query={kitchens}>
         {(list) => (list.length === 0 ? (
           <EmptyState title={search ? 'No kitchen matches' : 'No kitchens yet'}>{search ? 'Try a shorter word.' : 'Kitchens appear here when owners sign up.'}</EmptyState>
         ) : (
-          <Table
+          <div className="rounded-card bg-surface px-4 py-2 md:p-8"><Table
             caption="Kitchens"
             rows={list}
             columns={[
@@ -45,7 +45,7 @@ export default function Kitchens() {
               { key: 'orders_count', label: 'Orders', number: true },
               { key: 'active', label: 'On or off', number: true, render: (kitchen) => <Switch label={`${kitchen.name} is on`} checked={kitchen.is_active} onChange={() => setChanging(kitchen)} /> },
             ]}
-          />
+          /></div>
         ))}
       </QueryView>
       <ConfirmDialog

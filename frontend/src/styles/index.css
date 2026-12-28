@@ -153,3 +153,9 @@
   /* A receipt: its lower edge is torn in small points. */
   .receipt { padding-bottom: 32px; mask: conic-gradient(from -45deg at bottom, transparent, black 1deg 89deg, transparent 90deg) 50% 100% / 20px 100%; }
 }
+
+/* The bowl beside the login form. It runs over the lower right corner. */
+@layer components {
+  .account-side { min-height: 42rem; }
+  .account-plate { position: absolute; right: -18%; bottom: -22%; width: 92%; }
+}

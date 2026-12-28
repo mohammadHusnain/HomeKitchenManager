@@ -1,14 +1,15 @@
 import { lazy, Suspense, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
+import { Phone } from 'lucide-react'
 import { Alert } from '../../components/Alert.jsx'
 import { Button } from '../../components/Button.jsx'
 import { Drawer } from '../../components/Dialog.jsx'
 import { MenuDish } from '../../components/MenuDish.jsx'
 import { Money } from '../../components/Money.jsx'
+import { Dot } from '../../components/Reveal.jsx'
 import { QueryView } from '../../components/QueryView.jsx'
 import { EmptyState, Skeleton } from '../../components/States.jsx'
-import { TextLink } from '../../components/TextLink.jsx'
 import { Tabs } from '../../components/Tabs.jsx'
 import { cx } from '../../lib/cx.js'
 import { dayName, dayNameShort, longDate, momentText, shortDate } from '../../lib/dates.js'
@@ -23,7 +24,7 @@ export default function KitchenMenu() {
   const menu = usePublicMenu(slug)
   return (
     // As tall as the screen while it loads, so the footer does not jump.
-    <div className={cx('mx-auto max-w-text px-4 pt-6 md:pt-12', menu.isPending && 'min-h-dvh')}>
+    <div className={cx('mx-auto max-w-menu px-4 pt-4 md:px-6 md:pt-6', menu.isPending && 'min-h-dvh')}>
       {!menu.data && <title>Menu | Home Kitchen Manager</title>}
       <QueryView query={menu} rows={6} errorHeading="h1">{(data) => <Menu data={data} slug={slug} />}</QueryView>
     </div>
@@ -76,11 +77,14 @@ function Menu({ data, slug }) {
     <div data-theme={kitchen.menu_theme} className="menu-page">
       <title>{`${kitchen.name}: this week's menu`}</title>
       <meta name="description" content={`Home cooked food${kitchen.area ? ` from ${kitchen.area}` : ''}. See the menu of the next seven days and order online.`} />
-      <header className="border-b-4 border-primary pb-4">
-        <h1 dir="auto" className="text-3xl text-primary md:text-4xl">{kitchen.name}</h1>
-        <p className="mt-1 text-muted">{kitchen.area ? `Home cooked in ${kitchen.area}.` : 'Home cooked.'} Order at least one evening before.</p>
-        {kitchen.phone && <p className="mt-1"><TextLink href={`tel:${kitchen.phone}`}>Call {kitchen.phone}</TextLink></p>}
+      <header className="on-dark rounded-dialog bg-primary p-6 text-surface md:p-8">
+        <h1 dir="auto" className="text-5xl">{kitchen.name}<Dot /></h1>
+        <div className="mt-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 md:mt-8">
+          <p className="text-lg">{kitchen.area ? `Home cooked in ${kitchen.area}.` : 'Home cooked.'} Order at least one evening before.</p>
+          {kitchen.phone && <Button look="light" icon={Phone} href={`tel:${kitchen.phone}`}>Call {kitchen.phone}</Button>}
+        </div>
       </header>
+      {kitchen.is_demo && <p className="mt-4 rounded-card bg-turmeric-tint px-4 py-3">This is a demo kitchen. Its dishes and prices are examples, and no food is delivered.</p>}
       {!ordering.is_open && (
         <div className="mt-4"><Alert tone="attention" title="No more orders this month">This kitchen has taken all the orders it can for this month. You can still look at the menu.</Alert></div>
       )}
@@ -89,16 +93,16 @@ function Menu({ data, slug }) {
         panelId="menu-day"
         value={day.date}
         onChange={setDate}
-        className="my-4"
+        className="my-6"
         items={days.map((item) => ({ value: item.date, label: dayNameShort(item.date), note: shortDate(item.date), muted: !canOrder(item) }))}
       />
       <section id="menu-day" role="tabpanel" aria-label={longDate(day.date)}>
-        <h2 className="text-xl">{longDate(day.date)}</h2>
-        <p className="text-muted">{day.is_closed ? 'Orders for this day are closed.' : `Order before ${momentText(day.closes_at)}.`}</p>
+        <h2 className="text-3xl">{longDate(day.date)}</h2>
+        <p className="mt-1 text-muted">{day.is_closed ? 'Orders for this day are closed.' : `Order before ${momentText(day.closes_at)}.`}</p>
         {day.items.length === 0 ? (
           <EmptyState title={`Nothing on ${dayName(day.date)}`}>The kitchen has no dishes on this day. Try another day.</EmptyState>
         ) : (
-          <ul>
+          <ul className="mt-6 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
             {day.items.map((item) => (
               <MenuDish key={item.menu_item_id} dish={item} quantity={portions[item.menu_item_id] ?? 0} disabled={isOff} onChange={(quantity) => setQuantity(item.menu_item_id, quantity)} />
             ))}
@@ -106,10 +110,10 @@ function Menu({ data, slug }) {
         )}
       </section>
       {!isOff && day.items.length > 0 && (
-        <div className="order-bar sticky bottom-0 -mx-4 mt-6 border-t border-line bg-surface px-4 pt-3">
+        <div className="order-bar sticky bottom-0 -mx-4 mt-8 border-t border-line bg-surface px-4 pt-3 md:mx-0 md:rounded-t-card md:px-6 md:shadow-float">
           <div className="flex items-center justify-between gap-4">
             <p aria-live="polite" className="min-w-0">
-              <Money paisa={subtotal + (count > 0 ? kitchen.delivery_fee_paisa : 0)} className="block font-heading text-xl font-bold" />
+              <Money paisa={subtotal + (count > 0 ? kitchen.delivery_fee_paisa : 0)} className="block text-2xl font-medium" />
               <span className="text-sm text-muted">
                 {count > 0 && `${count === 1 ? '1 portion' : `${count} portions`} `}
                 {kitchen.delivery_fee_paisa > 0 ? <>{count > 0 ? 'with ' : 'Delivery '}<Money paisa={kitchen.delivery_fee_paisa} />{count > 0 && ' delivery'}</> : 'Free delivery'}

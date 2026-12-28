@@ -6,6 +6,7 @@ import { Field } from '../components/Field.jsx'
 import { Input, Textarea } from '../components/Inputs.jsx'
 import { Questions } from '../components/Questions.jsx'
 import { PageHead } from '../components/PageHead.jsx'
+import { Dot } from '../components/Reveal.jsx'
 import { api } from '../lib/api.js'
 import { useForm } from '../lib/useForm.js'
 import { useIsReady } from '../lib/useIsReady.js'
@@ -25,13 +26,13 @@ export default function Contact() {
   })
 
   return (
-    <div className="mx-auto max-w-page px-4 pt-8 pb-16 md:px-6 lg:pt-16 lg:pb-24">
+    <div className="bg-surface"><div className="mx-auto max-w-page px-4 pt-12 pb-24 md:px-6 lg:pt-24">
       <PageHead title="Contact and questions" description="Six honest answers about costs, payments, photos and privacy, and a form to ask your own question." />
-      <h1 className="text-3xl md:text-4xl">Questions, answered honestly</h1>
-      <div className="mt-8 grid gap-12 lg:grid-cols-12 lg:gap-16">
+      <h1 className="max-w-menu text-6xl">Questions, answered honestly<Dot /></h1>
+      <div className="mt-12 grid items-start gap-12 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-7"><Questions names={['cost', 'payment', 'whatsapp', 'photos', 'privacy', 'changes']} /></div>
-        <section aria-labelledby="ask" className="lg:col-span-5">
-          <h2 id="ask" className="text-2xl">Ask your own</h2>
+        <section aria-labelledby="ask" className="rounded-dialog bg-coriander-tint p-6 md:p-8 lg:sticky lg:top-24 lg:col-span-5">
+          <h2 id="ask" className="text-3xl">Ask your own</h2>
           <div className="mt-4">
             {isSent ? (
               <div role="status" tabIndex={-1} ref={moveFocusHere}>
@@ -53,6 +54,6 @@ export default function Contact() {
           </div>
         </section>
       </div>
-    </div>
+    </div></div>
   )
 }

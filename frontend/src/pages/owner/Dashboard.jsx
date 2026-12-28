@@ -65,7 +65,7 @@ function FirstSteps() {
 
 function NewOrders({ orders }) {
   return (
-    <section aria-labelledby="new-orders" className="on-dark h-full rounded-dialog bg-aubergine p-6 text-surface md:p-8">
+    <section aria-labelledby="new-orders" className="on-dark h-full rounded-dialog bg-aubergine p-4 text-surface md:p-8">
       <div className="mb-6 flex flex-wrap items-baseline justify-between gap-4">
         <h2 id="new-orders" className="text-3xl">{orders.length === 0 ? 'Orders to answer' : `Orders to answer: ${orders.length}`}</h2>
         <Link to="/app/orders" className="rounded-control text-surface underline decoration-turmeric decoration-2 underline-offset-8">All orders</Link>
@@ -73,7 +73,7 @@ function NewOrders({ orders }) {
       {orders.length === 0 ? <p className="text-lg">No order is waiting for you. New ones appear here by themselves.</p> : (
         <ul className="flex flex-col gap-3">
           {orders.slice(0, 6).map((order) => (
-            <li key={order.id} className="ticket flex items-center justify-between gap-4 bg-surface py-4 pr-6 pl-8 text-ink">
+            <li key={order.id} className="ticket flex items-center justify-between gap-4 bg-surface px-6 py-4 text-ink md:pl-8">
               <span className="min-w-0">
                 <span dir="auto" className="block text-lg font-semibold">{order.customer_name}</span>
                 <span className="text-muted">{order.portions === 1 ? '1 portion' : `${order.portions} portions`} for {shortDate(order.delivery_date)}, <Money paisa={order.total_paisa} /></span>

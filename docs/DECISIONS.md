@@ -145,7 +145,7 @@ These come from blueprint section 4, not from the PRD.
 | D98 | Private pages and tracking pages tell search engines not to list them (`noindex`). | They are private. Lighthouse lowers its search score for this, which is expected. |
 | D99 | No `memo`, `useMemo` or `useCallback` was added. | The React Profiler shows one redraw for each key and none when a refresh brings no news. |
 | D100 | The arrow of a question and the knob of a switch no longer slide. | They were not in the blueprint's table of allowed motion. |
-| D101 | The film is recorded by `frontend/scripts/record-film.js`. The encoder, ffmpeg, is not a project dependency. | It is needed once. The finished film is in `frontend/src/film/`. |
+| D101 | Replaced by D112. The first film was recorded from the website. | |
 | D102 | A form stays busy until everything after its answer is on the screen, also the next page. | On a slow phone the button was free again while the next page was downloading, and six presses made six orders. |
 | D103 | The contact form is switched off until its script runs (`useIsReady.js`). | The page arrives as ready HTML. The browser would send the form by itself and put the message into the address. |
 | D104 | A deleted (hidden) dish answers 404 when someone saves it. Reading it still works. | Another tab said "saved", but the dish never appeared. Old orders and menus still need its name. |
@@ -153,6 +153,14 @@ These come from blueprint section 4, not from the PRD.
 | D106 | The browser tests start the real app from `tests/e2e/server.js`, without the limits against flooding. | They create many kitchens from one address. The limits stay in the product and have their own test. |
 | D107 | Firefox and WebKit are prepared in `playwright.browsers.config.js`, but were not run. Microsoft Edge was added. | Windows Smart App Control blocks their unsigned test versions. It protects the computer, so it was left on. |
 | D108 | If the price changed while a customer was ordering, the tracking page names both totals. The order is not refused. | The backend's price is the right one (D33), but a customer must not pay more by surprise. The order can still be cancelled. |
+| D109 | The complete look was redesigned on 28 December 2026. The plan is in `REDESIGN.md`. | The owner of the project asked for it and named a reference website. It replaces the looks of blueprint section 6, not its rules about data, money and honesty. |
+| D110 | `GET /api/public/dishes` lists every dish that can be ordered now. The landing page shows only these. | Names, prices and portions on the front page are always the saved ones. The answer has no cost, profit or number of orders. |
+| D111 | There is no cart across kitchens. "Order" opens the kitchen's own menu with one portion chosen (`?add=`). | Each kitchen cooks, delivers and is paid by itself, so one order belongs to one kitchen. |
+| D112 | The film is an advertisement of 30 seconds: stock clips of cooking, then drawn scenes with example numbers. It plays without sound when it comes near. | It should tell the story, not show screens. With reduced motion it waits for a click. |
+| D113 | Dishes use photos from a library of twenty (`shared/photos.js`). There is still no upload. | The PRD leaves uploads out. A library gives every kitchen good, licensed pictures without storing files of strangers. |
+| D114 | `kitchens.is_demo` marks the fictional kitchens. The website says so beside their dishes. | Example prices must never look like real ones. |
+| D115 | Customer quotes and special offers were asked for "where they exist". They do not exist, so there are none. | Nothing is invented. |
+| D116 | An older database gets the two new columns when the backend starts (`addColumn` in `db/connection.js`). | Nobody loses saved work because of an update. |
 
 ## 8. Where the PRD and the blueprint disagree
 

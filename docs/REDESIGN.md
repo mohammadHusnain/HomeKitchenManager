@@ -27,7 +27,7 @@ It has quotes from people. We have no real customers, so we show none.
 
 The product sells dishes through each kitchen's weekly menu. There is no shopping cart across kitchens, because every kitchen cooks and delivers its own orders. The landing page therefore gets real dishes and sends the customer into the real order.
 
-1. `dishes.photo`: the name of one photo from our library, or empty. The owner picks it in the dish form. The same photo appears on the landing page, the public menu, the dish list and the order pages.
+1. `dishes.photo`: the name of one photo from our library, or empty. The owner picks it in the dish form. The same photo appears on the landing page, the public menu, the order form, the dish list and the weekly menu.
 2. `kitchens.is_demo`: marks the fictional kitchens, so the website can say so next to their dishes and prices.
 3. `GET /api/public/dishes`: every dish that can be ordered in the next seven days, with today's price, portions left, the next open day, its kitchen and its rank by portions really ordered. No costs, profits or order counts.
 4. The demo kitchens grow to 20 dishes. Their prices are examples and are labeled as such. A real kitchen's prices are whatever its owner saved.
