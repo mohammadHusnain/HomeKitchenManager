@@ -284,18 +284,26 @@ test('profile: change the name, add and remove an address, change the password a
   await expect(page).toHaveURL(/\/login$/)
 })
 
-test('every portal page is a good page, and other people stay out', async ({ page }) => {
-  test.setTimeout(45_000)
+for (const paths of [['', '/menu?category=curry&sort=cheapest', '/menu/kitchens', '/menu/kitchens/ayeshas-kitchen', '/orders'], ['/orders?state=finished', '/orders/cart', '/orders/checkout', '/messages', '/profile']]) {
+  test(`the portal pages from "${paths[0]}" to "${paths.at(-1)}" are good pages`, async ({ page }) => {
+    test.setTimeout(45_000)
+    const errors = watchErrors(page)
+    await logIn(page, 'customer')
+    for (const path of paths) {
+      await page.goto(`/portal${path}`)
+      await expectGoodPage(page)
+    }
+    expect(errors).toEqual([])
+  })
+}
+
+test('the login leads to the wanted page, and other people stay out of the portal', async ({ page }) => {
   const errors = watchErrors(page)
   await page.goto('/portal/orders?state=finished')
   await expect(page).toHaveURL(/\/login$/)
   // After the login, the page that was wanted opens. Starting somewhere else forgets it.
   await page.goto('/pricing')
   await logIn(page, 'customer')
-  for (const path of ['', '/menu?category=curry&sort=cheapest', '/orders', '/orders?state=finished', '/orders/cart', '/orders/checkout', '/messages', '/profile']) {
-    await page.goto(`/portal${path}`)
-    await expectGoodPage(page)
-  }
   await page.getByRole('button', { name: /^Notifications/ }).click()
   await expectGoodPage(page)
   await page.goto('/portal/orders/HK-00000000')
