@@ -4,7 +4,7 @@ import { ToastProvider } from './components/Toast.jsx'
 import { PublicLayout } from './layouts/PublicLayout.jsx'
 import {
   AdminLayout, Cart, Checkout, Contact, CustomerLayout, Dashboard, DataLayout, DishEditor, Dishes, ForgotPassword, HowItWorks, Ingredients, Join, Kitchens, KitchenMenu,
-  Landing, Login, Messages, NotFound, Orders, Overview, OwnerLayout, PortalHome, PortalLayout, PortalMenu, PortalOrder, PortalOrders, Pricing, Profile, Reports, ResetPassword,
+  Landing, Login, Messages, NotFound, Orders, Overview, OwnerLayout, PortalHome, PortalKitchens, PortalLayout, PortalMenu, PortalOrder, PortalOrders, Pricing, Profile, Reports, ResetPassword,
   Settings, Signup, TrackOrder, VerifyEmail, WeeklyMenu,
 } from './lazy-pages.js'
 
@@ -48,7 +48,9 @@ export function App() {
           </Route>
           <Route path="/portal" element={<PortalLayout />}>
             <Route index element={<PortalHome />} />
-            <Route path="menu" element={<PortalMenu />} />
+            <Route path="menu" element={<PortalMenu key="all" />} />
+            <Route path="menu/kitchens" element={<PortalKitchens />} />
+            <Route path="menu/kitchens/:slug" element={<PortalMenu key="one" />} />
             <Route path="orders" element={<PortalOrders />} />
             <Route path="orders/cart" element={<Cart />} />
             <Route path="orders/checkout" element={<Checkout />} />

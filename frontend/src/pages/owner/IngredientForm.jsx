@@ -7,12 +7,11 @@ import { useToast } from '../../components/Toast.jsx'
 import { api } from '../../lib/api.js'
 import { cx } from '../../lib/cx.js'
 import { paisaToInput, rupeesToPaisa } from '../../lib/money.js'
-import { useRefresh } from '../../lib/queries.js'
+import { refresh } from '../../lib/queries.js'
 import { useForm } from '../../lib/useForm.js'
 
 /** Adds an ingredient, or edits the one it gets. After adding, it is ready for the next one. */
 export function IngredientForm({ ingredient, inRow = false, onDone }) {
-  const refresh = useRefresh()
   const toast = useToast()
   const form = useForm({
     schema: ingredientSchema,

@@ -41,7 +41,8 @@ export const ResetPassword = page('/reset-password', () => import('./pages/accou
 
 export const PortalLayout = page('/portal/*', () => import('./layouts/PortalLayout.jsx'))
 export const PortalHome = page('/portal', () => import('./pages/portal/Home.jsx'))
-export const PortalMenu = page('/portal/menu', () => import('./pages/portal/Menu.jsx'))
+export const PortalMenu = page(['/portal/menu', '/portal/menu/kitchens/:slug'], () => import('./pages/portal/Menu.jsx'))
+export const PortalKitchens = page('/portal/menu/kitchens', () => import('./pages/portal/Kitchens.jsx'))
 export const PortalOrders = page('/portal/orders', () => import('./pages/portal/Orders.jsx'))
 export const PortalOrder = page('/portal/orders/:reference', () => import('./pages/portal/Order.jsx'))
 export const Cart = page('/portal/orders/cart', () => import('./pages/portal/Cart.jsx'))

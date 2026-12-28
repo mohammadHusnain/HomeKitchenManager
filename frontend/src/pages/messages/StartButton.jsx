@@ -13,6 +13,8 @@ function StartButton({ base, about, children, ...rest }) {
 
 export const SupportButton = (props) => <StartButton icon={LifeBuoy} {...props} base="/portal/messages" about={{ kind: 'support' }}>Write to support</StartButton>
 
+export const KitchenMessageButton = ({ slug, ...props }) => <StartButton icon={MessageCircle} {...props} base="/portal/messages" about={{ kind: 'kitchen', kitchen_slug: slug }} />
+
 export function OrderMessageButton({ base, reference, children, ...rest }) {
   return <StartButton icon={MessageCircle} {...rest} base={base} about={{ kind: 'order', order_reference: reference }}>{children}</StartButton>
 }

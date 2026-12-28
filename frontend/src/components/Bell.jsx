@@ -1,24 +1,27 @@
 import { useState } from 'react'
 import { Bell as BellIcon } from 'lucide-react'
 import { Link } from 'react-router'
-import { Count } from '../../components/AppNav.jsx'
-import { Button } from '../../components/Button.jsx'
-import { Drawer } from '../../components/Dialog.jsx'
-import { QueryView } from '../../components/QueryView.jsx'
-import { EmptyState } from '../../components/States.jsx'
-import { api } from '../../lib/api.js'
-import { cx } from '../../lib/cx.js'
-import { momentText } from '../../lib/dates.js'
-import { useAction, useNotifications } from '../../lib/queries.js'
+import { api } from '../lib/api.js'
+import { cx } from '../lib/cx.js'
+import { momentText } from '../lib/dates.js'
+import { useAction, useCounts, useMe, useNotifications } from '../lib/queries.js'
+import { Count } from './AppNav.jsx'
+import { Button } from './Button.jsx'
+import { Drawer } from './Dialog.jsx'
+import { QueryView } from './QueryView.jsx'
+import { EmptyState } from './States.jsx'
 
-const linkOf = (row) => (row.conversation_id ? `/portal/messages/${row.conversation_id}` : `/portal/orders/${row.order_reference}`)
+const orderLinks = { customer: (row) => `/portal/orders/${row.order_reference}`, owner: (row) => `/app/orders?order=${row.order_id}` }
+const messageLinks = { customer: '/portal/messages', owner: '/app/messages', admin: '/admin/support' }
+const linkOf = (row, role) => (row.conversation_id ? `${messageLinks[role]}/${row.conversation_id}` : orderLinks[role](row))
 
-/** Everything that happened to the orders and messages of this customer. */
+/** New orders and messages for a kitchen, news about them for a customer, and questions for the support team. */
 export function Bell() {
   const [isOpen, setIsOpen] = useState(false)
-  const notifications = useNotifications()
-  const unread = notifications.data?.pages[0].unread_count ?? 0
-  const read = useAction(() => api.post('/customer/notifications/read'), { changes: 'notifications' })
+  const { role } = useMe().data.user
+  const notifications = useNotifications(isOpen)
+  const unread = useCounts().notifications
+  const read = useAction(() => api.post('/notifications/read'), { changes: 'notifications' })
   // Closing marks everything as read, so the new ones stay marked while the list is open.
   const close = () => {
     setIsOpen(false)
@@ -41,7 +44,7 @@ export function Bell() {
                 <ul className="flex flex-col gap-2">
                   {rows.map((row) => (
                     <li key={row.id}>
-                      <Link to={linkOf(row)} onClick={close} className={cx('block rounded-card px-4 py-3 text-ink no-underline transition-colors hover:bg-primary-tint', !row.is_read && 'bg-turmeric-tint')}>
+                      <Link to={linkOf(row, role)} onClick={close} className={cx('block rounded-card px-4 py-3 text-ink no-underline transition-colors hover:bg-primary-tint', !row.is_read && 'bg-turmeric-tint')}>
                         <span dir="auto" className={cx('block', !row.is_read && 'font-semibold')}>{row.text}</span>
                         <span className="text-sm text-muted">{momentText(row.created_at)}{!row.is_read && <span className="sr-only">, new</span>}</span>
                       </Link>

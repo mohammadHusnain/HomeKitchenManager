@@ -28,7 +28,7 @@ A customer makes an account, chooses dishes from all kitchens, orders, follows t
 
 The owner answers at `/app/messages`, the admin at `/admin/support`. Both use the same page as the customer.
 
-Outside the portal: `/join`, `/verify-email`, `/forgot-password` and `/reset-password`. Notifications open from the bell on every page.
+Outside the portal: `/join`, `/verify-email`, `/forgot-password` and `/reset-password`. Notifications open from the bell on every page. The menu also has a view of all kitchens (D139), and a customer can write to a kitchen before ordering (D140).
 
 ## 3. Decisions
 
@@ -73,7 +73,7 @@ One WebSocket at `/api/live`. It uses the login cookie and accepts only our own 
 | `typing:start`, `typing:stop` | both | Someone is typing |
 | `order:new` | to the owner | A new order |
 | `order:status` | to the browser | A step or the payment changed |
-| `notification:new` | to the customer | Something for the bell |
+| `notification:new` | to the person it is for | Something for the bell |
 
 Every message carries an id made by the browser. Sending it twice saves it once. After a lost connection the browser connects again and loads what it missed through the normal API.
 

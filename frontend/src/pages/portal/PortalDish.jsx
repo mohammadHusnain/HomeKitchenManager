@@ -8,21 +8,23 @@ import { Field } from '../../components/Field.jsx'
 import { NumberInput, Select } from '../../components/Inputs.jsx'
 import { Money } from '../../components/Money.jsx'
 import { DishPhoto } from '../../components/Photo.jsx'
+import { TextLink } from '../../components/TextLink.jsx'
 import { api } from '../../lib/api.js'
 import { categories } from '../../lib/categories.js'
 import { cx } from '../../lib/cx.js'
 import { dayNameShort, longDate, momentText, shortDate } from '../../lib/dates.js'
-import { queryClient, useAction } from '../../lib/queries.js'
+import { setCart, useAction } from '../../lib/queries.js'
+import { KitchenMessageButton } from '../messages/StartButton.jsx'
 
 const categoryLabel = (value) => categories.find((category) => category.value === value).label
 const leftText = (count) => (count === 1 ? '1 portion left' : `${count} portions left`)
 const isFew = (count) => count <= 3
 
-/** Adds portions to the cart. The answer is the whole new cart, so nothing has to be loaded again. */
+/** Adds portions to the cart. */
 function useAddToCart(dish, onDone) {
   return useAction((item) => api.post('/customer/cart', item), {
     success: `${dish.dish_name} is in your cart.`,
-    onDone: ({ cart }) => { queryClient.setQueryData(['cart'], cart); onDone?.() },
+    onDone: ({ cart }) => { setCart(cart); onDone?.() },
   })
 }
 
@@ -112,6 +114,10 @@ function DishDetails({ dish, onDone }) {
       <dl className="border-t border-line">
         {facts.map(([name, value]) => <div key={name} className="flex justify-between gap-4 border-b border-line py-2"><dt className="text-muted">{name}</dt><dd className="text-right font-semibold">{value}</dd></div>)}
       </dl>
+      <div className="flex flex-wrap items-center gap-4">
+        <KitchenMessageButton slug={kitchen.slug}>Ask the cook</KitchenMessageButton>
+        <TextLink to={`/portal/menu/kitchens/${kitchen.slug}`}>All dishes of this kitchen</TextLink>
+      </div>
       {kitchen.is_demo && <Alert>This is a demo kitchen. The price is an example, and nobody will cook the order.</Alert>}
     </div>
   )

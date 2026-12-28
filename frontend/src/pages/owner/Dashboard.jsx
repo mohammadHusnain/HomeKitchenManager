@@ -9,7 +9,7 @@ import { QueryView } from '../../components/QueryView.jsx'
 import { StatNumber, StatRow } from '../../components/StatNumber.jsx'
 import { TextLink } from '../../components/TextLink.jsx'
 import { longDate, shortDate, weekRange } from '../../lib/dates.js'
-import { useDashboard, useIngredients, useKitchen, useMenu } from '../../lib/queries.js'
+import { useDashboard } from '../../lib/queries.js'
 
 /** Today comes first: what to answer, what to cook, then what the week earned. */
 export default function Dashboard() {
@@ -17,7 +17,7 @@ export default function Dashboard() {
   return (
     <>
       <PageTitle title="Dashboard">{dashboard.data && longDate(dashboard.data.today)}</PageTitle>
-      <FirstSteps />
+      {dashboard.data && <FirstSteps done={dashboard.data.first_steps} />}
       <QueryView query={dashboard} rows={6}>
         {(data) => (
           <div className="grid gap-4 md:gap-6 lg:grid-cols-12">
@@ -32,16 +32,12 @@ export default function Dashboard() {
 }
 
 /** A short list for a new kitchen. It disappears when everything is done. */
-function FirstSteps() {
-  const kitchen = useKitchen()
-  const ingredients = useIngredients()
-  const menu = useMenu('')
-  if (!kitchen.data || !ingredients.data || !menu.data) return null
+function FirstSteps({ done }) {
   const steps = [
-    { done: ingredients.data.length > 0, label: 'Add your ingredients', to: '/app/ingredients', text: 'What you buy and what it costs.' },
-    { done: kitchen.data.usage.active_dishes > 0, label: 'Add your first dish', to: '/app/dishes/new', text: 'Its recipe shows what one portion earns.' },
-    { done: kitchen.data.kitchen.phone !== '', label: 'Fill in your kitchen details', to: '/app/settings', text: 'Phone, area, delivery fee and closing time.' },
-    { done: menu.data.days.some((day) => day.items.length > 0) || kitchen.data.usage.orders_this_month > 0, label: 'Plan your week', to: '/app/menu', text: 'Then share the link with your customers.' },
+    { done: done.ingredients, label: 'Add your ingredients', to: '/app/ingredients', text: 'What you buy and what it costs.' },
+    { done: done.dish, label: 'Add your first dish', to: '/app/dishes/new', text: 'Its recipe shows what one portion earns.' },
+    { done: done.details, label: 'Fill in your kitchen details', to: '/app/settings', text: 'Phone, area, delivery fee and closing time.' },
+    { done: done.menu, label: 'Plan your week', to: '/app/menu', text: 'Then share the link with your customers.' },
   ]
   if (steps.every((step) => step.done)) return null
   const next = steps.findIndex((step) => !step.done)

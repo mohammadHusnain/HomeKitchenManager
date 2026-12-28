@@ -7,13 +7,12 @@ import { Input, PasswordInput } from '../components/Inputs.jsx'
 import { homeOf } from '../components/RequireRole.jsx'
 import { TextLink } from '../components/TextLink.jsx'
 import { api } from '../lib/api.js'
-import { useMe, useStartSession } from '../lib/queries.js'
+import { useMe, startSession } from '../lib/queries.js'
 import { useForm } from '../lib/useForm.js'
 import { AccountPage } from './AccountPage.jsx'
 
 export default function Signup() {
   const navigate = useNavigate()
-  const startSession = useStartSession()
   const me = useMe()
   const form = useForm({
     schema: signupSchema,

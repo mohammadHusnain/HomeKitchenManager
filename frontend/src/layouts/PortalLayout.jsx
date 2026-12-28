@@ -2,12 +2,10 @@ import { ClipboardList, House, LogOut, MessagesSquare, ShoppingBag, UserRound, U
 import { Link } from 'react-router'
 import { Count } from '../components/AppNav.jsx'
 import { Avatar } from '../components/Avatar.jsx'
-import { Logo } from '../components/Logo.jsx'
 import { RequireRole } from '../components/RequireRole.jsx'
+import { TopBar } from '../components/TopBar.jsx'
 import { logOut } from '../lib/api.js'
-import { useUnreadMessages } from '../lib/messages.js'
-import { useCart, useMe } from '../lib/queries.js'
-import { Bell } from '../pages/portal/Bell.jsx'
+import { useCounts, useMe } from '../lib/queries.js'
 import { AppLayout } from './AppLayout.jsx'
 
 const home = { to: '/portal', end: true, label: 'Home', icon: House }
@@ -22,7 +20,8 @@ export default function PortalLayout() {
 
 function PortalFrame() {
   const { user } = useMe().data
-  const messages = { to: '/portal/messages', label: 'Messages', icon: MessagesSquare, count: useUnreadMessages() }
+  const counts = useCounts()
+  const messages = { to: '/portal/messages', label: 'Messages', icon: MessagesSquare, count: counts.messages }
   const pages = [home, menu, orders, messages, profile]
   return (
     <AppLayout
@@ -30,28 +29,17 @@ function PortalFrame() {
       extra={[leave]}
       bottom={pages}
       account={<p className="flex items-center gap-3 font-semibold"><Avatar person={user} /><span dir="auto" className="min-w-0">{user.name}</span></p>}
-      toolbar={<Toolbar />}
+      toolbar={<TopBar home="/portal"><CartLink portions={counts.cart} /></TopBar>}
     />
   )
 }
 
-/** The bell and the cart, on every page of the portal. */
-function Toolbar() {
-  const cart = useCart()
-  const portions = cart.data?.portions ?? 0
+function CartLink({ portions }) {
   return (
-    <section aria-label="Notifications and cart" className="sticky top-0 z-30 border-b border-line bg-page lg:border-0 print:hidden">
-      <div className="mx-auto flex h-header max-w-page items-center gap-2 px-4 md:px-8">
-        <div className="mr-auto lg:hidden"><Logo short to="/portal" /></div>
-        <div className="flex items-center gap-2 lg:ml-auto">
-          <Bell />
-          <Link to="/portal/orders/cart" className="inline-flex min-h-control items-center gap-2 rounded-full bg-ink px-4 font-semibold text-surface no-underline transition-colors hover:bg-primary">
-            <ShoppingBag aria-hidden="true" className="size-icon" />
-            <span className="sr-only sm:not-sr-only">Cart</span>
-            {portions > 0 && <Count what="portions">{portions}</Count>}
-          </Link>
-        </div>
-      </div>
-    </section>
+    <Link to="/portal/orders/cart" className="inline-flex min-h-control items-center gap-2 rounded-full bg-ink px-4 font-semibold text-surface no-underline transition-colors hover:bg-primary">
+      <ShoppingBag aria-hidden="true" className="size-icon" />
+      <span className="sr-only sm:not-sr-only">Cart</span>
+      <Count what="portions">{portions}</Count>
+    </Link>
   )
 }

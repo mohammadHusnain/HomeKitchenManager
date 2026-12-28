@@ -4,7 +4,7 @@ import { PageTitle } from '../../components/PageTitle.jsx'
 import { QueryView } from '../../components/QueryView.jsx'
 import { EmptyState } from '../../components/States.jsx'
 import { useToast } from '../../components/Toast.jsx'
-import { useDish, useIngredients, useRefresh } from '../../lib/queries.js'
+import { refresh, useDish, useIngredients } from '../../lib/queries.js'
 import { DishForm } from './DishForm.jsx'
 
 /** Loads what the form needs. The address /app/dishes/new starts an empty dish. */
@@ -13,7 +13,6 @@ export default function DishEditor() {
   const isNew = id === 'new'
   const dish = useDish(isNew ? undefined : id)
   const ingredients = useIngredients()
-  const refresh = useRefresh()
   const navigate = useNavigate()
   const toast = useToast()
 

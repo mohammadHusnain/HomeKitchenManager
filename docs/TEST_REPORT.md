@@ -22,7 +22,7 @@ After the two large browser runs, one thing changed: the dish names in the chart
 
 ### The customer portal of 28 December 2026
 
-The portal changed the login, the orders and the database, so all automatic tests ran again afterwards. The results are in the table above. Sections 2, 5 and 6 describe scripts from **before** the portal, except where a row says otherwise. The same rights are now also tested automatically for all 71 APIs and four kinds of people (`api/permissions`).
+The portal changed the login, the orders and the database, so all automatic tests ran again afterwards. The results are in the table above. Sections 2, 5 and 6 describe scripts from **before** the portal, except where a row says otherwise. The same rights are now also tested automatically for all 74 APIs and four kinds of people (`api/permissions`).
 
 **Accounts**
 
@@ -64,6 +64,16 @@ The portal changed the login, the orders and the database, so all automatic test
 | M6 | Connect without a login, from another website, or to another address | 401, 403, 404 | Pass | `api/live` |
 | M7 | Read or write in a conversation of other people, as every role | 404. No event reaches them | Pass | `api/live` |
 | M8 | HTML in a message; more than 20 messages in 10 seconds; broken events | Shown as text; refused; answered with an error | Pass | `api/live` |
+
+**Kitchens, photos and the bell of the cook**
+
+| No. | What was tried | Actual | Status | Evidence |
+| --- | --- | --- | --- | --- |
+| N1 | Upload a photo, save the dish, see it as a customer | It is on the menu. Unused photos are deleted after a day | Pass | `api/marketplace`, `e2e/portal` |
+| N2 | The list of kitchens, a search, and the menu of one | Only open kitchens, only its own dishes | Pass | the same |
+| N3 | Ask a cook before an order, and get an answer | Both see it at once | Pass | the same |
+| N4 | Orders of a guest and of a customer | The bell says "Hina Tariq ordered 1 × Chicken biryani." Other kitchens hear nothing | Pass | the same |
+| N5 | Count the requests of 20 pages after a login | Two for the frame and those of the page, none twice | Pass | `e2e/requests` |
 
 **Database**
 
@@ -239,7 +249,7 @@ Each operation was called with correct values: by a visitor, by the owner of the
 | A38 | `PATCH /admin/kitchens/:id/active` | 401 | 403 | 403 | 200 | Pass |
 | A39 | `GET /public/dishes` | 200 | 200 | 200 | 200 | Pass |
 
-Notes: A17 and A15 were sent with an ingredient of the other owner's own kitchen. A24 answers 409 because the other kitchen has no last week to copy. Whoever knows a tracking code may follow and cancel that order (A7, A8), because guests have no account. A40 to A71 came with the customer portal and are tested in `api/permissions`, `api/customer-accounts`, `api/customer-orders` and `api/live`.
+Notes: A17 and A15 were sent with an ingredient of the other owner's own kitchen. A24 answers 409 because the other kitchen has no last week to copy. Whoever knows a tracking code may follow and cancel that order (A7, A8), because guests have no account. A40 to A74 came with the customer portal and are tested in `api/permissions`, `api/customer-accounts`, `api/customer-orders`, `api/live` and `api/marketplace`.
 
 ## 6. Security
 
@@ -268,7 +278,9 @@ Only this project on this computer was attacked.
 | S19 | Login cookie | Read its flags | HttpOnly, SameSite=Lax, 7 days, and Secure behind HTTPS | Pass | Script, `api/accounts` |
 | S20 | Files outside the website | `../package.json`, `/data/kitchen.db`, `/.git/config` | Never delivered | Pass | Script |
 | S21 | Packages | `npm audit`, and a search for unused ones | 0 problems, none unused | Pass | Command |
-| S22 | File uploads | The product has none |  | Not applicable |  |
+| S22 | File uploads | Until D136 the product had none. See S27 |  | Replaced by S27 |  |
+| S27 | A harmful file as a photo | SVG with a script, a web page, an empty file, 3 MB and more, a photo of another kitchen, `../` in the name | All refused | Pass | `api/marketplace` |
+| S28 | Conversations with a kitchen | Read one as another kitchen, another customer and the admin | 404 | Pass | `api/marketplace` |
 | S23 | WebSocket from another website | Connect with my cookie and a foreign Origin | 403 | Pass | `api/live` |
 | S24 | Using a login after its end | Log out with an open connection, then send | Closed, nothing saved | Pass | `api/live` |
 | S25 | Guessing or flooding the new addresses | Registrations, emails, links, passwords, messages | Stopped after 10, 10, 20, 10 and 20 | Pass | `api/limits`, `api/live` |
@@ -319,6 +331,8 @@ Found while testing the customer portal. All are repaired, and the tests ran aga
 | B15 | Low | The menu page jumped from the first heading level to the third | The dish names are on the second level there | axe in `e2e/portal` |
 | B16 | Low | One API said "0 unread" where it had not counted | The field is only in the list, where it is counted | `api/contract` |
 | B17 | Medium | On a phone, every dish showed a photo as wide as the screen. The first page needed 3.3 s and 509 KB | A small photo beside the text, and the data is asked for earlier | [PERFORMANCE.md](PERFORMANCE.md) |
+| B18 | Medium | The owner's dashboard sent six requests, two of them the same. Every page after a login loaded whole lists only to count them. A click on an order loaded the list twice | One request for each page, one small one for the numbers, and refreshes that wait for each other | `e2e/requests` |
+| B19 | Low | A message about a wrong photo covered the button "Save dish" on phones | It stands beside the photo now | `e2e/portal` |
 
 ## 9. Not run, and how you can do it
 

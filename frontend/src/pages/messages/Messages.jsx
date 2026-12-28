@@ -16,8 +16,8 @@ import { Conversation } from './Conversation.jsx'
 import { SupportButton } from './StartButton.jsx'
 
 const texts = {
-  customer: { base: '/portal/messages', title: 'Messages', text: 'Write to the cook of an order, or to our support team.', empty: 'Open an order to write to its cook, or ask our support team.' },
-  owner: { base: '/app/messages', title: 'Messages', text: 'Questions from customers about their orders.', empty: 'When a customer writes about an order, you see it here at once.' },
+  customer: { base: '/portal/messages', title: 'Messages', text: 'Ask a cook what is available and what it costs, or write to our support team.', empty: 'Choose a kitchen to ask its cook, or write to our support team.' },
+  owner: { base: '/app/messages', title: 'Messages', text: 'Questions from customers about your dishes and their orders.', empty: 'When a customer writes to you, you see it here at once.' },
   admin: { base: '/admin/support', title: 'Support', text: 'Questions from customers to the support team.', empty: 'When a customer asks for help, you see it here at once.' },
 }
 
@@ -32,7 +32,7 @@ export default function Messages() {
     <>
       {/* On a phone, an open conversation gets the whole screen. */}
       {openId && <h1 className="sr-only lg:hidden">{title}</h1>}
-      <div className={openId ? 'max-lg:hidden' : undefined}><PageTitle title={title} action={role === 'customer' && <SupportButton />}>{text}</PageTitle></div>
+      <div className={openId ? 'max-lg:hidden' : undefined}><PageTitle title={title} action={role === 'customer' && <><Button to="/portal/menu/kitchens">Choose a kitchen</Button><SupportButton /></>}>{text}</PageTitle></div>
       <div className="chat-size grid overflow-hidden rounded-card bg-surface lg:grid-cols-chat">
         <section aria-label="Conversations" className={cx('min-h-0 flex-col overflow-y-auto border-line lg:flex lg:border-r', openId ? 'hidden' : 'flex')}>
           <Connection />

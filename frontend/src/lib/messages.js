@@ -1,20 +1,15 @@
 // Loading, sending and reading messages. They come over the WebSocket, and over the normal API while it is not connected.
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { useInfiniteQuery } from '@tanstack/react-query'
 import { api } from './api.js'
-import { sendLive, tellLive, useLiveStatus } from './live.js'
-import { queryClient, REFRESH_EVERY } from './queries.js'
+import { sendLive, tellLive } from './live.js'
+import { queryClient, refresh, useFallback } from './queries.js'
 
-const useFallback = () => (useLiveStatus() === 'open' ? false : REFRESH_EVERY)
 const before = (id) => (id ? `?before=${id}` : '')
 
 export const useConversations = () => useInfiniteQuery({
   queryKey: ['conversations'], initialPageParam: null, queryFn: ({ pageParam }) => api.get(`/conversations${before(pageParam)}`),
   getNextPageParam: (page) => page.next_before, refetchInterval: useFallback(),
 })
-/** Only the number, for the menu. */
-export const useUnreadMessages = () => useQuery({
-  queryKey: ['conversations', 'unread'], queryFn: async () => (await api.get('/conversations')).unread_count, refetchInterval: useFallback(),
-}).data ?? 0
 
 export const useMessages = (id) => useInfiniteQuery({
   queryKey: ['messages', id], initialPageParam: null, queryFn: ({ pageParam }) => api.get(`/conversations/${id}/messages${before(pageParam)}`),
@@ -48,7 +43,7 @@ export async function sendMessage(message) {
     saved = (await api.post(`/conversations/${conversation_id}/messages`, rest)).message
   }
   addMessage(saved)
-  queryClient.invalidateQueries({ queryKey: ['conversations'] })
+  refresh('sent')
 }
 
 /** A random id. The first way works only on HTTPS and localhost. */
@@ -57,5 +52,6 @@ export const newMessageId = () => crypto.randomUUID?.() ?? Array.from(crypto.get
 export async function markRead(conversationId, messageId) {
   if (tellLive('message:read', { conversation_id: conversationId, message_id: messageId })) return
   await api.post(`/conversations/${conversationId}/read`, { message_id: messageId }).catch(() => {})
-  queryClient.invalidateQueries({ queryKey: ['conversations'] })
+  refresh('conversations')
+  refresh('notifications')
 }

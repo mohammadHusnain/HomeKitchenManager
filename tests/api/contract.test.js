@@ -118,10 +118,11 @@ async function saveCustomerAnswers(save, owner, admin, biryani) {
   await save(70, customer.post(`/api/conversations/${conversation.id}/messages`).send({ body: 'Could you make it less spicy?', client_id: 'contract-1' }))
   const { message } = (await owner.post(`/api/conversations/${conversation.id}/messages`).send({ body: 'Of course.', client_id: 'contract-2' })).body
   await save(67, customer.get('/api/conversations'))
-  await save(65, customer.get('/api/customer/notifications'))
+  await save(74, customer.get('/api/notifications/counts'))
+  await save(65, customer.get('/api/notifications'))
   await save(69, customer.get(`/api/conversations/${conversation.id}/messages`))
   await save(71, customer.post(`/api/conversations/${conversation.id}/read`).send({ message_id: message.id }))
-  await save(66, customer.post('/api/customer/notifications/read'))
+  await save(66, customer.post('/api/notifications/read'))
 
   await save(58, customer.post(`/api/customer/orders/${order.reference}/cancel`))
   await customer.post('/api/customer/cart').send({ menu_item_id: saturday.id, quantity: 1 })
@@ -129,6 +130,10 @@ async function saveCustomerAnswers(save, owner, admin, biryani) {
   await customer.post('/api/customer/orders').send({ ...contact, seen_total_paisa: again.total_paisa }).expect(201)
   await save(48, customer.get('/api/customer/home'))
   await save(49, customer.get('/api/customer/dishes?search=biryani'))
+
+  // The other kitchen has no dishes, so the search leaves only the one with an example.
+  await save(73, customer.get(`/api/customer/kitchens?search=${answers[49].body.dishes[0].kitchen.name}`))
+  await save(72, owner.post('/api/dishes/photo').type('image/png').send(Buffer.from('89504e470d0a1a0a', 'hex')))
 
   await save(59, customer.get('/api/customer/profile'))
   await save(60, customer.put('/api/customer/profile').send({ name: 'Hina Tariq', phone: '03015550000' }))
@@ -138,7 +143,7 @@ async function saveCustomerAnswers(save, owner, admin, biryani) {
   await save(64, customer.put('/api/customer/password').send({ old_password: password, password: 'another sentence', password_again: 'another sentence' }))
 }
 
-test('the contract holds 71 operations', () => expect(sections.map((section) => section.number)).toEqual(Array.from({ length: 71 }, (_, index) => index + 1)))
+test('the contract holds 74 operations', () => expect(sections.map((section) => section.number).sort((a, b) => a - b)).toEqual(Array.from({ length: 74 }, (_, index) => index + 1)))
 
 test.each(sections)('$name answers as the contract says', ({ number, status, example }) => {
   expect(answers[number].status).toBe(status)

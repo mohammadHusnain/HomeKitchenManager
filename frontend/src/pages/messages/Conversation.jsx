@@ -61,6 +61,7 @@ function Head({ conversation, base }) {
       <Avatar person={contact} />
       <div className="min-w-0 flex-1">
         <h2 dir="auto" className="truncate text-lg font-semibold">{contact.name}</h2>
+        {isCustomer && conversation.kind === 'kitchen' && <TextLink to={`/portal/menu/kitchens/${conversation.kitchen_slug}`}>See the menu</TextLink>}
         {order && <TextLink to={isCustomer ? `/portal/orders/${order.reference}` : `/app/orders?order=${order.id}`}>Order {order.reference}</TextLink>}
       </div>
       {order && <span className="max-sm:sr-only"><StatusBadge status={order.status} names={isCustomer ? customerStatusNames : statusNames} /></span>}

@@ -8,7 +8,7 @@ import { PasswordInput } from '../../components/Inputs.jsx'
 import { TextLink } from '../../components/TextLink.jsx'
 import { useToast } from '../../components/Toast.jsx'
 import { api } from '../../lib/api.js'
-import { useStartSession } from '../../lib/queries.js'
+import { startSession } from '../../lib/queries.js'
 import { useForm } from '../../lib/useForm.js'
 import { AccountPage } from '../AccountPage.jsx'
 
@@ -17,7 +17,6 @@ export default function ResetPassword() {
   const [token] = useState(() => window.location.hash.slice(1))
   const navigate = useNavigate()
   const toast = useToast()
-  const startSession = useStartSession()
   const form = useForm({
     schema: resetSchema,
     initial: { password: '', password_again: '' },

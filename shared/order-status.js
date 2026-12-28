@@ -40,9 +40,3 @@ export const nextStatuses = {
 
 /** These orders give their portions back to the menu. */
 export const portionsReturned = ['rejected', 'cancelled']
-
-/** Nothing more happens with these orders. */
-export const finished = ['delivered', 'rejected', 'cancelled']
-
-/** These orders still have to be cooked. */
-export const toCook = ['accepted', 'cooking']

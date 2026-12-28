@@ -1,6 +1,6 @@
 # API contract
 
-71 operations and one WebSocket. The frontend and the backend both follow this file, and `tests/api/contract.test.js` compares every example with a real answer. If it turns out to be wrong, fix it here first and note why in [DECISIONS.md](DECISIONS.md).
+74 operations and one WebSocket. The frontend and the backend both follow this file, and `tests/api/contract.test.js` compares every example with a real answer. If it turns out to be wrong, fix it here first and note why in [DECISIONS.md](DECISIONS.md).
 
 All names, phone numbers and prices in the examples are fictional.
 
@@ -449,6 +449,22 @@ Errors: common errors only.
 
 An unknown, hidden or other kitchen's ingredient gives `VALIDATION_FAILED` with `"recipe.0.ingredient_id": "Pick one of your ingredients."` A price below cost is saved, with `is_loss` set to `true`.
 
+### 72. POST /dishes/photo
+
+**Access:** Owner. The body is the photo itself: JPG, PNG or WebP, up to 3 MB. The browser makes it smaller first. The backend looks at the first bytes, not at the name.
+
+**Success: 201.** Send this name as `photo` when you save the dish. The photo is then at `/uploads/<name>`. A photo that no dish uses is deleted after a day.
+
+```json
+{ "photo": "upload-1-Yk3v0Wq8b1sT5n7xZ2cR4mA6pL9dE0fG1hJ3kM5oQ7u.jpg" }
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `NOT_A_PHOTO` | Choose a photo in the format JPG, PNG or WebP. |
+| 413 | `TOO_LARGE` | This request is too large. |
+| 429 | `TOO_MANY_ATTEMPTS` | Too many attempts. Please wait and try again. |
+
 ### 16. GET /dishes/:id
 
 **Access:** Owner. No request fields. Also returns a hidden dish.
@@ -810,11 +826,12 @@ The message names the order's real status and its allowed next steps.
 
 **Access:** Owner. No request fields.
 
-**Success: 200.** `new_orders` holds every order that waits for an answer, for any day. `best_dish` is `null` until something is delivered this week.
+**Success: 200.** `new_orders` holds every order that waits for an answer, for any day. `best_dish` is `null` until something is delivered this week. `first_steps` says what a new kitchen has already done.
 
 ```json
 {
   "today": "2026-12-28",
+  "first_steps": { "ingredients": true, "dish": true, "details": true, "menu": true },
   "today_orders_count": 4,
   "portions_to_cook": 12,
   "dishes_to_cook": [{ "dish_name": "Chicken biryani", "portions": 12 }],
@@ -1393,6 +1410,7 @@ Errors: common errors only.
 | `search` | Optional, up to 80 characters. Looks in dish and kitchen names |
 | `category` | Optional category |
 | `date` | Optional date |
+| `kitchen` | Optional, the `slug` of one kitchen. `kitchen` in the answer then describes it. Otherwise it is `null` |
 | `sort` | `soonest` (normal), `popular`, `newest`, `cheapest` or `dearest` |
 | `page` | Whole number from 1 |
 
@@ -1400,6 +1418,7 @@ Errors: common errors only.
 
 ```json
 {
+  "kitchen": null,
   "dishes": [
     {
       "dish_id": 1,
@@ -1434,6 +1453,36 @@ Errors: common errors only.
       "date": "2027-01-02",
       "closes_at": "2027-01-01T20:00:00+05:00",
       "portions_left": 19
+    }
+  ],
+  "total": 1,
+  "page": 1,
+  "pages": 1
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+| 404 | `NOT_FOUND` | We could not find this kitchen. |
+
+### 73. GET /customer/kitchens
+
+**Access:** Customer. Every kitchen that is switched on, 12 on a page. Those with dishes to order come first.
+
+| Query | Rule |
+| --- | --- |
+| `search` | Optional, up to 80 characters. Looks in names and areas |
+| `page` | Whole number from 1 |
+
+**Success: 200.** `dishes` holds up to three of them, for the pictures.
+
+```json
+{
+  "kitchens": [
+    {
+      "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "area": "", "delivery_fee_paisa": 0, "is_demo": false, "dish_count": 1,
+      "dishes": [{ "dish_name": "Chicken biryani", "category": "rice", "photo": "" }]
     }
   ],
   "total": 1,
@@ -1809,9 +1858,15 @@ The same answer as `GET /customer/profile`.
 | 409 | `NO_PASSWORD` | This account has no password yet. Ask for a link by email to choose one. |
 | 429 | `TOO_MANY_ATTEMPTS` | Too many attempts. Please wait and try again. |
 
-### 65. GET /customer/notifications
+---
 
-**Access:** Customer. The newest first, 20 on a page.
+## Notifications
+
+A line for the bell. A customer hears about every step of an order, a kitchen about new and cancelled orders, and everybody about messages.
+
+### 65. GET /notifications
+
+**Access:** Customer, owner and admin. The newest first, 20 on a page.
 
 | Query | Rule |
 | --- | --- |
@@ -1825,6 +1880,7 @@ The same answer as `GET /customer/profile`.
     {
       "id": 2,
       "text": "Ayesha's Kitchen wrote to you about order HK-7K2M9QXA.",
+      "order_id": null,
       "order_reference": null,
       "conversation_id": 1,
       "created_at": "2026-12-31T04:00:00.000Z",
@@ -1833,13 +1889,13 @@ The same answer as `GET /customer/profile`.
     {
       "id": 1,
       "text": "Your order HK-7K2M9QXA was sent to Ayesha's Kitchen.",
+      "order_id": 5,
       "order_reference": "HK-7K2M9QXA",
       "conversation_id": null,
       "created_at": "2026-12-31T04:00:00.000Z",
       "is_read": false
     }
   ],
-  "unread_count": 2,
   "next_before": null
 }
 ```
@@ -1848,9 +1904,9 @@ The same answer as `GET /customer/profile`.
 | --- | --- | --- |
 | 400 | `VALIDATION_FAILED` | Please check the marked fields. |
 
-### 66. POST /customer/notifications/read
+### 66. POST /notifications/read
 
-**Access:** Customer. No request fields. Marks all as read.
+**Access:** Customer, owner and admin. No request fields. Marks all as read.
 
 **Success: 200**
 
@@ -1860,11 +1916,23 @@ The same answer as `GET /customer/profile`.
 
 Errors: common errors only.
 
+### 74. GET /notifications/counts
+
+**Access:** Customer, owner and admin. The numbers in the menu, in one small answer. `cart` counts portions and is 0 for the staff.
+
+**Success: 200**
+
+```json
+{ "notifications": 2, "messages": 1, "cart": 0 }
+```
+
+Errors: common errors only.
+
 ---
 
 ## Messages
 
-A **support** conversation is between one customer and the admin. An **order** conversation is between the customer and the kitchen of that order. The backend decides which side somebody is on. Everybody else gets 404.
+A **support** conversation is between one customer and the admin. A **kitchen** conversation is between a customer and a kitchen, before or without an order. An **order** conversation is between the customer and the kitchen of that order. The backend decides which side somebody is on. Everybody else gets 404.
 
 ### 67. GET /conversations
 
@@ -1886,13 +1954,13 @@ A **support** conversation is between one customer and the admin. An **order** c
       "kind": "order",
       "my_side": "customer",
       "contact": { "name": "Ayesha's Kitchen", "picture_url": "" },
+      "kitchen_slug": "ayeshas-kitchen",
       "order": { "id": 5, "reference": "HK-7K2M9QXA", "status": "new", "delivery_date": "2027-01-02" },
       "last_message": { "id": 2, "body": "Of course.", "side": "staff", "created_at": "2026-12-31T04:00:00.000Z" },
       "other_read_id": 2,
       "unread": 1
     }
   ],
-  "unread_count": 1,
   "next_before": null
 }
 ```
@@ -1907,7 +1975,8 @@ A **support** conversation is between one customer and the admin. An **order** c
 
 | Field | Rule |
 | --- | --- |
-| `kind` | `support` (customers only) or `order` |
+| `kind` | `support` or `kitchen` (customers only), or `order` |
+| `kitchen_slug` | Required for `kitchen` |
 | `order_reference` | Required for `order` |
 
 **Success: 200**
@@ -1919,6 +1988,7 @@ A **support** conversation is between one customer and the admin. An **order** c
     "kind": "order",
     "my_side": "customer",
     "contact": { "name": "Ayesha's Kitchen", "picture_url": "" },
+    "kitchen_slug": "ayeshas-kitchen",
     "order": { "id": 5, "reference": "HK-7K2M9QXA", "status": "new", "delivery_date": "2027-01-02" },
     "last_message": null,
     "other_read_id": 0
@@ -1930,7 +2000,7 @@ A **support** conversation is between one customer and the admin. An **order** c
 | --- | --- | --- |
 | 400 | `VALIDATION_FAILED` | Please check the marked fields. |
 | 403 | `NOT_ALLOWED` | Your account cannot open this page. |
-| 404 | `NOT_FOUND` | We could not find this order. |
+| 404 | `NOT_FOUND` | We could not find this order. Or: this kitchen. |
 | 409 | `NO_ACCOUNT` | This customer ordered without an account. Please call them. |
 
 ### 69. GET /conversations/:id/messages
@@ -1950,6 +2020,7 @@ A **support** conversation is between one customer and the admin. An **order** c
     "kind": "order",
     "my_side": "customer",
     "contact": { "name": "Ayesha's Kitchen", "picture_url": "" },
+    "kitchen_slug": "ayeshas-kitchen",
     "order": { "id": 5, "reference": "HK-7K2M9QXA", "status": "new", "delivery_date": "2027-01-02" },
     "last_message": { "id": 2, "body": "Of course.", "side": "staff", "created_at": "2026-12-31T04:00:00.000Z" },
     "other_read_id": 2
@@ -2057,8 +2128,8 @@ The same `client_id` twice gives the first message again, so a message is never 
 | `message:new` | `message` | All pages of both sides |
 | `message:read` | `conversation_id`, `side`, `message_id` | All pages of both sides |
 | `typing:start`, `typing:stop` | `conversation_id` | The other side |
-| `order:new`, `order:status` | `order_id`, `reference`; `customer_name` for a new order, `status` and `payment_status` for a change | The kitchen. A change also goes to the customer |
-| `notification:new` | `notification`, `unread_count` | The customer |
+| `order:new`, `order:status` | `order_id`, `reference`, and `status` and `payment_status` for a change | The kitchen. A change also goes to the customer |
+| `notification:new` | `notification` | The person it is for |
 
 | Status | Code | Message |
 | --- | --- | --- |

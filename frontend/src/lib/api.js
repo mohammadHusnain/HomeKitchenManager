@@ -1,6 +1,6 @@
 // The only file that talks to the backend.
 
-export class ApiError extends Error {
+class ApiError extends Error {
   constructor({ status = 0, code, message, fields }) {
     super(message)
     this.status = status
@@ -17,12 +17,13 @@ let whenLoggedOut = () => {}
 export const onLoggedOut = (listener) => { whenLoggedOut = listener }
 
 async function send(method, path, body) {
+  const isFile = body instanceof Blob
   let response
   try {
     response = await fetch(`/api${path}`, {
       method,
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      headers: body === undefined ? undefined : { 'Content-Type': isFile ? body.type : 'application/json' },
+      body: body === undefined || isFile ? body : JSON.stringify(body),
     })
   } catch {
     throw new ApiError(noConnection)
@@ -37,6 +38,7 @@ async function send(method, path, body) {
 export const api = {
   get: (path) => send('GET', path),
   post: (path, body = {}) => send('POST', path, body),
+  upload: (path, file) => send('POST', path, file),
   put: (path, body) => send('PUT', path, body),
   patch: (path, body) => send('PATCH', path, body),
   delete: (path) => send('DELETE', path),

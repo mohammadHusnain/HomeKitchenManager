@@ -89,15 +89,15 @@ describe('support messages', () => {
     expect(desk.of('typing:start')).toEqual([])
     desk.send('message:send', { conversation_id: id, body: 'It is on the way.', client_id: 'client-0002' })
     expect((await page.wait('message:new', 2)).message).toMatchObject({ body: 'It is on the way.', side: 'staff' })
-    expect(await page.wait('notification:new')).toMatchObject({ unread_count: 1, notification: { text: 'The support team wrote to you.', conversation_id: id } })
+    expect(await page.wait('notification:new')).toMatchObject({ notification: { text: 'The support team wrote to you.', conversation_id: id } })
 
     const [mine, theirs] = [await read(customer, id), await read(admin, id)]
     expect(mine.messages).toEqual(theirs.messages)
     expect(mine.messages.map((message) => message.body)).toEqual(['It is on the way.', 'Where is my order?'])
-    expect((await customer.get('/api/conversations')).body.unread_count).toBe(1)
+    expect((await customer.get('/api/notifications/counts')).body.messages).toBe(1)
     await customer.post(`/api/conversations/${id}/read`).send({ message_id: mine.messages[0].id }).expect(200)
-    expect((await customer.get('/api/conversations')).body.unread_count).toBe(0)
-    expect((await customer.get('/api/customer/notifications')).body.unread_count).toBe(0)
+    expect((await customer.get('/api/notifications/counts')).body.messages).toBe(0)
+    expect((await customer.get('/api/notifications/counts')).body.notifications).toBe(0)
     await moment()
     expect([stranger.events, kitchen.events]).toEqual([[{ type: 'ready' }], [{ type: 'ready' }]])
   })
@@ -120,7 +120,7 @@ describe('order messages', () => {
     await say(customer, id, 'Less spicy, please.').expect(201)
     await kitchen.wait('message:new')
     await say(owner, id, 'Of course.').expect(201)
-    expect((await customer.get('/api/customer/notifications')).body.notifications[0].text).toBe(`Zaiqa Kitchen wrote to you about order ${order.reference}.`)
+    expect((await customer.get('/api/notifications')).body.notifications[0].text).toBe(`Zaiqa Kitchen wrote to you about order ${order.reference}.`)
     expect((await owner.get('/api/conversations')).body.conversations[0]).toMatchObject({ id, order: { reference: order.reference }, contact: { name: 'Hina Tariq' } })
 
     for (const stranger of [other, otherOwner, admin]) {
@@ -175,7 +175,7 @@ describe('sending', () => {
     expect([first.messages.length, second.messages.length, second.next_before]).toEqual([30, 5, null])
     expect([...first.messages, ...second.messages].map((message) => message.body)).toEqual(Array.from({ length: 35 }, (_, index) => `Number ${35 - index}`))
     // Many messages in one conversation are one line in the bell.
-    expect((await customer.get('/api/customer/notifications')).body.unread_count).toBe(1)
+    expect((await customer.get('/api/notifications/counts')).body.notifications).toBe(1)
   })
 
   test('more than 20 messages in 10 seconds are refused', async () => {
@@ -222,7 +222,8 @@ describe('orders', () => {
   test('the kitchen hears about a new order at once, and only this customer about each step', async () => {
     const [page, stranger, kitchen, otherKitchen] = [await connect(customer), await connect(other), await connect(owner), await connect(otherOwner)]
     const order = await newOrder()
-    expect(await kitchen.wait('order:new')).toEqual({ type: 'order:new', order_id: order.id, reference: order.reference, customer_name: 'Hina' })
+    expect(await kitchen.wait('order:new')).toEqual({ type: 'order:new', order_id: order.id, reference: order.reference })
+    expect((await kitchen.wait('notification:new')).notification).toMatchObject({ order_id: order.id, text: expect.stringMatching(/^Hina ordered \d+ × /) })
     await owner.patch(`/api/orders/${order.id}/status`).send({ status: 'accepted' }).expect(200)
     expect(await page.wait('order:status')).toMatchObject({ reference: order.reference, status: 'accepted', payment_status: 'unpaid' })
     expect((await page.wait('notification:new', 2)).notification.text).toBe(`Zaiqa Kitchen confirmed your order ${order.reference}.`)
@@ -240,6 +241,7 @@ describe('orders', () => {
     expect(page.events).toHaveLength(1)
     await customer.post(`/api/customer/orders/${order.reference}/cancel`).expect(200)
     expect(await kitchen.wait('order:status')).toMatchObject({ order_id: order.id, status: 'cancelled' })
-    expect(all('SELECT text FROM notifications WHERE order_id = ?', order.id)).toHaveLength(1)
+    // The customer cancelled, so only the kitchen has to be told.
+    expect(all('SELECT text FROM notifications WHERE order_id = ? ORDER BY id', order.id).map((row) => row.text)).toEqual([`Your order ${order.reference} was sent to Zaiqa Kitchen.`, expect.stringMatching(/^Hina ordered /), `Hina cancelled the order ${order.reference}.`])
   })
 })

@@ -66,7 +66,7 @@ The code is in `shared/costing.js`. The test is in `tests/unit/costing.test.js`.
 
 **If something fails:** play the film on the front page. It tells the same story in 30 seconds.
 
-## 52 questions and answers
+## 56 questions and answers
 
 ### The idea
 
@@ -80,7 +80,7 @@ Three kinds of people. The owner runs a kitchen. The customer orders, with a lin
 Those apps bring customers and take a share. This one is for a cook who already has customers, and needs planning and costing.
 
 **4. What did you leave out, and why?**
-Real payments, delivery drivers and photo uploads. They need outside services, and they are not needed to show the main idea.
+Real payments and delivery drivers. They need outside services, and they are not needed to show the main idea.
 
 **5. What is the Pro plan?**
 A demonstration. Free allows 10 active dishes and 50 orders a month. Pro has no limits, and has a spreadsheet download. Nobody pays.
@@ -235,9 +235,21 @@ When the backend starts, it saves a copy and then changes the tables. If somethi
 **51. Can the admin read everything?**
 No. The admin reads support messages only. What a customer writes to a cook stays between them.
 
+**52. How does a photo get from the cook's phone to the menu?**
+The page draws it smaller and sends it. The backend checks the first bytes, gives it a new name and saves it in `data/uploads`. The dish keeps only the name. See `backend/src/services/photos.js`.
+
+**53. Someone uploads a harmful file and calls it photo.jpg. What happens?**
+The backend does not trust the name. The first bytes must be those of a JPG, PNG or WebP. The browser is also told never to guess another type.
+
+**54. Can a customer negotiate a price?**
+They can ask the cook in a conversation. The website does not change a price by itself. If the cook agrees, they change the price of the dish, and the customer then orders at the new price.
+
+**55. How do you keep the number of requests small?**
+Each page asks only for what it shows. The numbers in the menu are one small request. While the live connection is open, nothing is asked on a timer. A test counts the requests of every page.
+
 ### Working method
 
-**52. Did you use AI?**
+**56. Did you use AI?**
 Yes. See [AI_USE.md](AI_USE.md). Say honestly what it did and what you did. Then show a part that you changed yourself, and explain it.
 
 ## Small changes to practice

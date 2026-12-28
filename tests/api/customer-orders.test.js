@@ -145,7 +145,7 @@ describe('checkout', () => {
     expectError(await checkOut(), 409, 'MONTH_LIMIT_REACHED')
     expect(one('SELECT COUNT(*) AS count FROM orders').count).toBe(before)
     expect((await cartOf()).portions).toBe(2)
-    expect((await customer.get('/api/customer/notifications')).body.notifications).toEqual([])
+    expect((await customer.get('/api/notifications')).body.notifications).toEqual([])
   })
 
   test('pressing the button twice orders once, and an empty cart orders nothing', async () => {
@@ -182,11 +182,12 @@ describe('orders', () => {
     const { body } = await customer.get(`/api/customer/orders/${order.reference}`)
     expect(body.order.history.map((step) => step.status)).toEqual(['new', 'accepted', 'cooking', 'ready', 'on_the_way', 'delivered'])
     expect([body.order.history[0].created_at, body.order.history[5].created_at]).toEqual(['2026-12-28T04:00:00.000Z', '2026-12-28T05:00:00.000Z'])
-    const { notifications, unread_count } = (await customer.get('/api/customer/notifications')).body
+    const { notifications } = (await customer.get('/api/notifications')).body
+    const unread_count = (await customer.get('/api/notifications/counts')).body.notifications
     expect([notifications.length, unread_count, notifications[0].order_reference]).toEqual([6, 6, order.reference])
     expect(notifications[0].text).toBe(`Your order ${order.reference} was delivered. Enjoy your meal.`)
-    await customer.post('/api/customer/notifications/read').expect(200)
-    expect((await customer.get('/api/customer/notifications')).body.unread_count).toBe(0)
+    await customer.post('/api/notifications/read').expect(200)
+    expect((await customer.get('/api/notifications/counts')).body.notifications).toBe(0)
   })
 
   test('can be cancelled until the kitchen answers', async () => {

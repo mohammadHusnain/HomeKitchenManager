@@ -66,7 +66,7 @@ export function DishForm({ dish, ingredients, onSaved }) {
               <Select {...form.field('category')}>{categories.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</Select>
             </Field>
             <Field label="Description (optional)" error={form.errors.description} className="sm:col-span-2"><Textarea dir="auto" rows={2} {...form.field('description')} /></Field>
-            <div className="min-w-0 sm:col-span-2"><PhotoPicker value={form.values.photo} onChange={(photo) => form.set('photo', photo)} /></div>
+            <div className="min-w-0 sm:col-span-2"><PhotoPicker value={form.values.photo} error={form.errors.photo} onChange={(photo) => form.set('photo', photo)} /></div>
           </div>
         </Card>
         <Card title="Recipe for one batch">

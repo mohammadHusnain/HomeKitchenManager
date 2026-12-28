@@ -26,7 +26,7 @@ These come from blueprint section 4, not from the PRD.
 | --- | --- | --- |
 | D10 | Color picker | `kitchens.menu_theme` holds one of six names: `aubergine`, `coriander`, `indigo`, `brick`, `teal`, `charcoal`. The default is `aubergine`. |
 | D11 | Live updates | Orders and Track order refresh every 15 seconds while the page is visible. Since D127 this is only the way for guests, and for everybody while the live connection is lost. |
-| D12 | Photographs | Two or three licensed food photographs, on public pages only. Owners cannot upload photos. |
+| D12 | Photographs | Two or three licensed food photographs, on public pages only. Since D136, owners can upload photos of their dishes. |
 | D13 | Product film | A silent recording of the real website, made in Stage 6. |
 | D14 | Cursor trail | One landing page section, only on computers with a mouse. |
 
@@ -175,11 +175,20 @@ These come from blueprint section 4, not from the PRD.
 | D128 | Live events reach pages that are connected to the same running backend. | The project runs as one program. Several programs would need a message service such as Redis between them. |
 | D129 | A new step "On the way" between Ready and Delivered. The owner may skip it. | Customers want to know it. A kitchen where people collect their food does not need it. |
 | D130 | The customer's total is only compared. If a price changed, nothing is ordered and the page shows the new total. | Prices always come from the backend, and nobody pays more by surprise. |
-| D131 | The profile picture comes from Google, or shows the first letters of the name. There is no upload. | The PRD leaves uploads out. |
+| D131 | The profile picture comes from Google, or shows the first letters of the name. There is no upload. | It is enough to recognize somebody. |
 | D132 | No offers and no ratings are shown. | There are none in the data. "Most ordered" and "New" are counted from real rows. |
 | D133 | Two new packages in the backend: `ws` for the WebSocket and `nodemailer` for emails. The browser needed none. | Both jobs are easy to get wrong by hand. The login with Google uses only what Node.js already has. |
 | D134 | An old database is changed when the backend starts, in one transaction. A copy is saved beside it first. | SQLite cannot change the rules of a column, so three tables are built again. If anything fails, the old file stays as it was. |
 | D135 | The browser tests hash passwords quickly. | They make many accounts at the same moment. The real strength is used everywhere else. |
+| D136 | Owners upload photos of their dishes. They are files in `data/uploads`; the database holds the name. | The owner of the project asked for it. Files keep the database small. No new package was needed. |
+| D137 | The browser makes a photo smaller (1,200 px, JPG) before it is sent. The backend accepts only JPG, PNG and WebP, checked by the first bytes, up to 3 MB. | Phones make photos of many MB. Drawing it again also removes the place where it was taken. SVG can hold scripts, so it is refused. |
+| D138 | The number of the kitchen is part of the photo's name. | So nobody can use, or delete, the photo of another kitchen. |
+| D139 | The portal's menu has a second view: every kitchen, and the menu of one. It is part of the page "Menu". | The portal keeps its five pages. |
+| D140 | A customer can write to a kitchen without an order. There is one such conversation for each customer and kitchen. | To ask what is available and what it costs. Questions about an order stay with that order. |
+| D141 | A price that was agreed in a conversation is not changed by the website. The cook changes the price of the dish, or settles it at the door. | An order must only ever have a price that the backend knows. |
+| D142 | Owners and the admin have the bell too. A new order says who ordered what. | One list, one API and one component for all roles. |
+| D143 | The numbers in the menu come from one small request. Lists are loaded when they are opened. | Before, every page loaded whole lists only to count them. |
+| D144 | While the live connection works, no page asks again by itself. A click and its live event together load the data once. | Fewer requests, the same truth. The 15 seconds of D11 remain for guests and lost connections. |
 
 ## 8. Where the PRD and the blueprint disagree
 

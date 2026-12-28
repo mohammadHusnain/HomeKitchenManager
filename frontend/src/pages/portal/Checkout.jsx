@@ -12,7 +12,7 @@ import { EmptyState } from '../../components/States.jsx'
 import { TextLink } from '../../components/TextLink.jsx'
 import { api } from '../../lib/api.js'
 import { longDate } from '../../lib/dates.js'
-import { useCart, useProfile, useRefresh } from '../../lib/queries.js'
+import { refresh, useCart, useProfile } from '../../lib/queries.js'
 import { useForm } from '../../lib/useForm.js'
 
 export default function Checkout() {
@@ -31,7 +31,6 @@ export default function Checkout() {
 /** Only the contact is sent, and the total that was on the screen. The backend takes dishes and prices from its own cart. */
 function CheckoutForm({ account: { profile, addresses }, cart }) {
   const navigate = useNavigate()
-  const refresh = useRefresh()
   const form = useForm({
     schema: checkoutSchema,
     initial: { customer_name: profile.name, phone: profile.phone, address: (addresses.find((row) => row.is_default) ?? addresses[0])?.address ?? '', instructions: '', save_address: addresses.length === 0 },

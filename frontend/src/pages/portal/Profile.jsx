@@ -17,7 +17,7 @@ import { useToast } from '../../components/Toast.jsx'
 import { UnsavedGuard } from '../../components/UnsavedGuard.jsx'
 import { api, logOut } from '../../lib/api.js'
 import { momentText } from '../../lib/dates.js'
-import { useAction, useProfile, useRefresh } from '../../lib/queries.js'
+import { refresh, useAction, useProfile } from '../../lib/queries.js'
 import { useForm } from '../../lib/useForm.js'
 import { SupportButton } from '../messages/StartButton.jsx'
 
@@ -45,7 +45,6 @@ export default function Profile() {
 }
 
 function Details({ profile }) {
-  const refresh = useRefresh()
   const toast = useToast()
   const initial = { name: profile.name, phone: profile.phone }
   const form = useForm({
@@ -106,7 +105,6 @@ function Addresses({ addresses }) {
 }
 
 function AddressForm({ row, onDone }) {
-  const refresh = useRefresh()
   const form = useForm({
     schema: addressSchema,
     initial: { label: row.label ?? '', address: row.address ?? '', is_default: row.is_default ?? false },

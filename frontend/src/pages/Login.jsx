@@ -8,7 +8,7 @@ import { Input, PasswordInput } from '../components/Inputs.jsx'
 import { homeOf } from '../components/RequireRole.jsx'
 import { TextLink } from '../components/TextLink.jsx'
 import { api } from '../lib/api.js'
-import { useMe, useStartSession } from '../lib/queries.js'
+import { useMe, startSession } from '../lib/queries.js'
 import { useForm } from '../lib/useForm.js'
 import { AccountPage } from './AccountPage.jsx'
 import { CheckEmail } from './account/CheckEmail.jsx'
@@ -21,7 +21,6 @@ const googleProblems = {
 /** One login page for customers, owners and the admin. The account decides which pages open. */
 export default function Login() {
   const navigate = useNavigate()
-  const startSession = useStartSession()
   const me = useMe()
   const { state } = useLocation()
   const [params] = useSearchParams()

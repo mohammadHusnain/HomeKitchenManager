@@ -14,7 +14,9 @@
 | History and live tracking | Every step with its time |
 | Live messages | Customer with the cook of an order, and customer with the support team |
 | Owner and admin side | **Messages** in the kitchen's app, **Support** in the admin's app. The same page and the same data |
-| Notifications | The bell. Saved in the database |
+| Notifications | The bell, for customers, cooks and the admin. Saved in the database |
+| Kitchens | A list of all kitchens, the menu of each, and a conversation with its cook before an order |
+| Own photos | The cook uploads a photo in the dish editor |
 | Database | Eight new tables. An old database is updated at the start, after a copy was saved |
 
 ## What it was joined to
@@ -23,12 +25,13 @@ There is still one login, one table of orders, one set of order rules and one me
 
 ## Problems found and repaired
 
-Seven, B11 to B17 in the test report. The most useful one: on phones the first page was slow (3.3 s, 509 KB), because every dish had a photo as wide as the screen.
+Nine, B11 to B19 in the test report. The most useful one: on phones the first page was slow (3.3 s, 509 KB), because every dish had a photo as wide as the screen.
 
 ## What it cannot do
 
 - Live events work inside one running program (D128).
 - No files in messages, no upload of a profile picture, no online payment.
+- A price agreed in a conversation is not changed by itself. The cook changes the price of the dish (D141).
 - No offers and no ratings, because the product has none. Nothing was invented.
 - Firefox, Safari, a real phone and a screen reader were not tried.
 
@@ -36,4 +39,4 @@ Seven, B11 to B17 in the test report. The most useful one: on phones the first p
 
 1. Run `npm install` once. Two packages are new.
 2. For real emails and Google, follow "Settings" in the [README](../../README.md). Never share the file `.env`.
-3. Read questions 40 to 51 in [VIVA.md](../VIVA.md) with the code open.
+3. Read questions 40 to 55 in [VIVA.md](../VIVA.md) with the code open.

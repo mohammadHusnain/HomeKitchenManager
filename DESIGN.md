@@ -59,7 +59,7 @@ A color never carries a meaning alone. A word, an icon or a number always says t
 | Orders | Tickets for what to cook, then one table |
 | Weekly menu | Seven columns with photos, and a turmeric band with the link |
 | Dishes | Photo cards with the profit as the largest number |
-| Dish editor | Form with the photo library, and the price panel beside it |
+| Dish editor | Form with an own photo or the photo library, and the price panel beside it |
 | Ingredients | A green panel to add one, then a plain price list |
 | Profit report | One large green or red number, then the chart and the table |
 | Settings | Form with a live menu preview, and the plan on black |
@@ -121,4 +121,4 @@ A color never carries a meaning alone. A word, an icon or a number always says t
 | `PublicLayout` | Website, login, sign up | Header and footer |
 | `OwnerLayout` | `/app` | 272 px dark sidebar from 1024 px. Below that a bottom bar: Dashboard, Menu, Orders, Dishes, More |
 | `AdminLayout` | `/admin` | The same frame with the admin links |
-| `PortalLayout` | `/portal` | The same frame with the five links of the customer, and a small bar on top with the bell and the cart |
+| `PortalLayout` | `/portal` | The same frame with the five links of the customer, and the cart in the bar on top (`TopBar`, with the bell, for all roles) |

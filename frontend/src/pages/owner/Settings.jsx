@@ -14,7 +14,7 @@ import { useToast } from '../../components/Toast.jsx'
 import { UnsavedGuard } from '../../components/UnsavedGuard.jsx'
 import { api } from '../../lib/api.js'
 import { paisaToInput, rupeesToPaisa } from '../../lib/money.js'
-import { useKitchen, useRefresh } from '../../lib/queries.js'
+import { refresh, useKitchen } from '../../lib/queries.js'
 import { useForm } from '../../lib/useForm.js'
 import { PlanCard } from './PlanCard.jsx'
 
@@ -45,7 +45,6 @@ const startValues = (kitchen) => ({
 })
 
 function KitchenForm({ kitchen }) {
-  const refresh = useRefresh()
   const toast = useToast()
   const initial = startValues(kitchen)
   const form = useForm({

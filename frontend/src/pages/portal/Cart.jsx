@@ -13,10 +13,10 @@ import { EmptyState } from '../../components/States.jsx'
 import { TotalRows } from '../../components/TotalRows.jsx'
 import { api } from '../../lib/api.js'
 import { longDate, momentText } from '../../lib/dates.js'
-import { queryClient, useAction, useCart } from '../../lib/queries.js'
+import { refresh, setCart, useAction, useCart } from '../../lib/queries.js'
 
 // One change after the other, so an old answer can never replace a newer one.
-const cartAction = { scope: 'cart', onDone: ({ cart }) => queryClient.setQueryData(['cart'], cart), onFail: () => queryClient.invalidateQueries({ queryKey: ['cart'] }) }
+const cartAction = { scope: 'cart', onDone: ({ cart }) => setCart(cart), onFail: () => refresh('cart') }
 
 export default function Cart() {
   const cart = useCart()
