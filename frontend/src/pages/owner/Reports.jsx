@@ -4,7 +4,6 @@ import { Download, Printer } from 'lucide-react'
 import { plans } from '@shared/plans.js'
 import { Button } from '../../components/Button.jsx'
 import { Card } from '../../components/Card.jsx'
-import { CategoryPicture } from '../../components/CategoryPicture.jsx'
 import { Money } from '../../components/Money.jsx'
 import { PageTitle } from '../../components/PageTitle.jsx'
 import { PriceBar } from '../../components/PriceBar.jsx'
@@ -16,6 +15,7 @@ import { TextLink } from '../../components/TextLink.jsx'
 import { useToast } from '../../components/Toast.jsx'
 import { WeekSwitch } from '../../components/WeekSwitch.jsx'
 import { download } from '../../lib/api.js'
+import { cx } from '../../lib/cx.js'
 import { dateParam, mondayOf, todayInPakistan } from '../../lib/dates.js'
 import { formatPercent } from '../../lib/money.js'
 import { useMe, useReport } from '../../lib/queries.js'
@@ -39,7 +39,7 @@ export default function Reports() {
       <div className="mb-6"><WeekSwitch start={week} onChange={(start) => setParams(start === thisWeek ? {} : { week: start })} /></div>
       <QueryView query={report} rows={6}>
         {(data) => (data.dishes.length === 0 ? (
-          <EmptyState picture={<CategoryPicture category="sweets" className="size-24" />} title="No delivered orders in this week" action={<Button to="/app/orders">Open orders</Button>}>
+          <EmptyState plate="dal" title="No delivered orders in this week" action={<Button to="/app/orders">Open orders</Button>}>
             Profit is counted when you mark an order as delivered. Or look at another week.
           </EmptyState>
         ) : <Report data={data} />)}
@@ -77,17 +77,22 @@ function Report({ data }) {
   const placeholder = <Skeleton rows={dishes.length} />
   return (
     <div className="flex flex-col gap-6">
-      <section aria-label="Totals of the week" className="flex flex-col gap-6 border-y border-control py-6">
+      <section aria-label="Totals of the week" className="grid gap-6 lg:grid-cols-12">
+        <div className={cx('flex flex-col justify-between gap-6 rounded-dialog p-6 text-surface md:p-8 lg:col-span-5 print:bg-surface print:p-0 print:text-ink', isLoss ? 'bg-danger' : 'bg-coriander')}>
+          <p className="text-lg">{isLoss ? 'Loss this week' : 'Profit this week'}</p>
+          <Money paisa={Math.abs(totals.profit_paisa)} className="text-4xl font-medium tracking-tight xl:text-5xl" />
+        </div>
+        <div className="flex flex-col justify-between gap-6 rounded-dialog bg-surface p-6 md:p-8 lg:col-span-7">
         <StatRow>
-          <StatNumber label={isLoss ? 'Loss' : 'Profit'} tone={isLoss ? 'bad' : 'good'} large><Money paisa={Math.abs(totals.profit_paisa)} /></StatNumber>
           <StatNumber label="Sales" note={`${totals.portions} portions in ${totals.orders_count} ${totals.orders_count === 1 ? 'order' : 'orders'}`}><Money paisa={totals.revenue_paisa} /></StatNumber>
           <StatNumber label="Cost"><Money paisa={totals.cost_paisa} /></StatNumber>
           <StatNumber label="Margin">{formatPercent(totals.margin_percent)}</StatNumber>
         </StatRow>
         <PriceBar large price={totals.revenue_paisa} cost={totals.cost_paisa} priceLabel="sales" />
+        </div>
       </section>
-      <Card title="Profit by dish">{canLoadChart ? <Suspense fallback={placeholder}><ProfitChart dishes={dishes} /></Suspense> : placeholder}</Card>
-      <Table
+      <Card title="Profit by dish" className="md:p-8">{canLoadChart ? <Suspense fallback={placeholder}><ProfitChart dishes={dishes} /></Suspense> : placeholder}</Card>
+      <div className="rounded-card bg-surface px-4 py-2 md:p-8"><Table
         caption="Profit by dish"
         rows={dishes}
         rowKey={(dish) => dish.dish_id}
@@ -99,7 +104,7 @@ function Report({ data }) {
           { key: 'profit', label: 'Profit', number: true, render: (dish) => <Money paisa={dish.profit_paisa} className={dish.is_loss ? 'font-semibold text-danger' : 'font-semibold'} /> },
           { key: 'margin', label: 'Margin', number: true, render: (dish) => formatPercent(dish.margin_percent) },
         ]}
-      />
+      /></div>
     </div>
   )
 }

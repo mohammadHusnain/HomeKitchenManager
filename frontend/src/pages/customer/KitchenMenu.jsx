@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { Alert } from '../../components/Alert.jsx'
 import { Button } from '../../components/Button.jsx'
@@ -32,11 +32,22 @@ export default function KitchenMenu() {
 
 const canOrder = (day) => !day.is_closed && day.items.some((item) => item.portions_left > 0)
 
+function findToAdd(days, id) {
+  for (const day of days.filter(canOrder)) {
+    const item = day.items.find((row) => String(row.menu_item_id) === id && row.portions_left > 0)
+    if (item) return { day, item }
+  }
+  return undefined
+}
+
 function Menu({ data, slug }) {
   const { kitchen, ordering, days } = data
-  const [date, setDate] = useState(() => (days.find(canOrder) ?? days.find((day) => !day.is_closed) ?? days[0]).date)
+  // A link such as ?add=12 opens the day of that dish with one portion chosen.
+  const [params] = useSearchParams()
+  const [wanted] = useState(() => ordering.is_open && findToAdd(days, params.get('add')))
+  const [date, setDate] = useState(() => (wanted?.day ?? days.find(canOrder) ?? days.find((day) => !day.is_closed) ?? days[0]).date)
   // Portions by menu dish. Every day has its own dishes, so changing the day keeps what was chosen.
-  const [portions, setPortions] = useState({})
+  const [portions, setPortions] = useState(() => (wanted ? { [wanted.item.menu_item_id]: 1 } : {}))
   const [isOrdering, setIsOrdering] = useState(false)
   const navigate = useNavigate()
   const client = useQueryClient()

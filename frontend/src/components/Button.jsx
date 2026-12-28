@@ -3,9 +3,14 @@ import { cx } from '../lib/cx.js'
 
 const looks = {
   main: 'glow bg-primary text-surface hover:bg-primary-strong',
-  quiet: 'border border-control bg-surface text-ink hover:border-primary hover:bg-primary-tint',
+  // On dark or colored backgrounds.
+  light: 'glow bg-surface text-ink hover:bg-turmeric',
+  accent: 'glow bg-turmeric text-ink hover:bg-surface',
+  quiet: 'border border-control/50 bg-surface text-ink hover:border-primary hover:bg-primary-tint hover:text-primary',
   danger: 'bg-danger text-surface hover:bg-danger-strong',
 }
+
+const sizes = { normal: 'min-h-control px-6', large: 'min-h-12 px-8 text-lg', icon: 'size-control shrink-0' }
 
 /**
  * The only button. With `to` it is a page link, with `href` a normal link.
@@ -13,9 +18,9 @@ const looks = {
  */
 export function Button({ look = 'main', size = 'normal', loading = false, loadingText = 'Saving…', icon: Icon, to, href, className, children, onClick, type = 'button', ...rest }) {
   const classes = cx(
-    'inline-flex items-center justify-center gap-2 rounded-control text-center font-semibold no-underline transition-colors',
-    'active:translate-y-px disabled:border-line disabled:bg-line disabled:text-muted aria-disabled:cursor-progress',
-    size === 'large' ? 'min-h-12 px-6 text-lg' : 'min-h-control px-4',
+    'inline-flex items-center justify-center gap-2 rounded-full text-center font-semibold no-underline transition-[color,background-color,border-color,transform]',
+    'active:scale-[0.98] disabled:border-line disabled:bg-line disabled:text-muted aria-disabled:cursor-progress',
+    sizes[size],
     looks[look],
     className,
   )

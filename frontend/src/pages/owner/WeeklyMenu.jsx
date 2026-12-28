@@ -5,6 +5,7 @@ import { Alert } from '../../components/Alert.jsx'
 import { Badge } from '../../components/Badge.jsx'
 import { Button } from '../../components/Button.jsx'
 import { Dialog } from '../../components/Dialog.jsx'
+import { DishPhoto } from '../../components/Photo.jsx'
 import { PageTitle } from '../../components/PageTitle.jsx'
 import { QueryView } from '../../components/QueryView.jsx'
 import { ShareLink } from '../../components/ShareLink.jsx'
@@ -38,8 +39,8 @@ export default function WeeklyMenu() {
             <WeekGrid days={data.days} today={today} heading="h2">
               {(day) => <Day day={day} onAdd={() => setAdding(day.date)} onEdit={(item) => setEditing({ item, date: day.date })} />}
             </WeekGrid>
-            <section aria-labelledby="share" className="mt-8 max-w-text">
-              <h2 id="share" className="mb-3 text-xl">Share your menu</h2>
+            <section aria-labelledby="share" className="mt-6 grid gap-6 rounded-dialog bg-turmeric p-6 md:p-8 lg:grid-cols-2 lg:items-center">
+              <h2 id="share" className="text-3xl">Share your menu</h2>
               <ShareLink path={data.share_path} label="Your menu link" help="Send it on WhatsApp once. It always shows the next seven days." />
             </section>
           </>
@@ -63,7 +64,7 @@ function Day({ day, onAdd, onEdit }) {
         {day.items.map((item) => (
           <li key={item.id}>{day.is_past ? <MenuItem item={item} /> : (
             // The whole dish is the button, so its name gets the full width of a narrow day.
-            <button type="button" onClick={() => onEdit(item)} className="-m-2 block w-full min-w-0 rounded-control p-2 text-left transition-colors hover:bg-primary-tint">
+            <button type="button" onClick={() => onEdit(item)} className="-m-1 block w-full min-w-0 rounded-card p-1 text-left transition-colors hover:bg-primary-tint">
               <MenuItem item={item} icon />
               <span className="sr-only">Change on {longDate(day.date)}</span>
             </button>
@@ -77,11 +78,14 @@ function Day({ day, onAdd, onEdit }) {
 
 function MenuItem({ item, icon = false }) {
   return (
-    <>
-      <span dir="auto" title={item.dish_name} className="line-clamp-3 font-semibold">{item.dish_name}</span>
-      <span className="flex items-center gap-2 text-sm text-muted">{item.portions_ordered} of {item.portion_limit} sold{icon && <Pencil aria-hidden="true" className="size-3 shrink-0" />}</span>
-      {item.is_hidden ? <Badge>Deleted dish</Badge> : item.portions_left === 0 && <Badge tone="good">Sold out</Badge>}
-    </>
+    <span className="flex min-w-0 items-center gap-3 xl:flex-col xl:items-stretch xl:gap-2">
+      <span className="size-16 shrink-0 overflow-hidden rounded-control xl:aspect-4/3 xl:size-auto"><DishPhoto dish={item} sizes="(min-width: 80rem) 130px, 64px" className={item.is_hidden ? 'opacity-50' : undefined} /></span>
+      <span className="min-w-0">
+        <span dir="auto" title={item.dish_name} className="line-clamp-3 font-semibold">{item.dish_name}</span>
+        <span className="flex items-center gap-2 text-sm text-muted">{item.portions_ordered} of {item.portion_limit} sold{icon && <Pencil aria-hidden="true" className="size-3 shrink-0" />}</span>
+        {item.is_hidden ? <Badge>Deleted dish</Badge> : item.portions_left === 0 && <Badge tone="good">Sold out</Badge>}
+      </span>
+    </span>
   )
 }
 

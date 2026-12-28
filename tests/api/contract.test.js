@@ -70,6 +70,7 @@ beforeAll(async () => {
   await save(26, owner.get(`/api/orders/${cooking.id}`))
   await newOrder(owner, [[menu_item, 2]], day)
   await save(25, owner.get('/api/orders'))
+  await save(39, visitor.get('/api/public/dishes'))
   setTime('2026-12-31T09:00')
   await save(29, owner.get('/api/reports/dashboard'))
   await save(30, owner.get('/api/reports/weekly'))
@@ -83,7 +84,7 @@ beforeAll(async () => {
   await save(38, admin.patch(`/api/admin/kitchens/${owner.kitchen.id}/active`).send({ is_active: false }))
 })
 
-test('the contract holds 38 operations', () => expect(sections.map((section) => section.number)).toEqual(Array.from({ length: 38 }, (_, index) => index + 1)))
+test('the contract holds 39 operations', () => expect(sections.map((section) => section.number)).toEqual(Array.from({ length: 39 }, (_, index) => index + 1)))
 
 test.each(sections)('$name answers as the contract says', ({ number, status, example }) => {
   expect(answers[number].status).toBe(status)

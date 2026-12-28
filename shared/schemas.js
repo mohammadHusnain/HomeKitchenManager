@@ -2,6 +2,7 @@
 // and the backend checks them again because a browser can be bypassed.
 import { z } from 'zod'
 import { isRealDate } from './dates.js'
+import { dishPhotos } from './photos.js'
 
 // Zod can build faster checks with eval, which our security headers forbid. These checks are small, so it is not needed.
 z.config({ jitless: true })
@@ -79,6 +80,8 @@ export const dishSchema = z.object({
   name: name('Enter the dish.'),
   category: oneOf(categoryNames, 'Choose a category.'),
   description: optionalText(300),
+  // An empty name means no photo. The page then shows the drawing of the category.
+  photo: oneOf(['', ...dishPhotos.map((photo) => photo.name)], 'Choose a photo from the list.').default(''),
   price_paisa: money.min(1, 'Enter a price above 0.'),
   portions_per_batch: wholeNumber(1, 1000, 'Enter a whole number from 1 to 1,000.'),
   packaging_cost_paisa: money,

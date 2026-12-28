@@ -55,63 +55,111 @@ test('long amounts in the cost demo do not run into each other', async ({ page }
   await expectTextFits(page)
 })
 
-test('the product film loads only when someone plays it', async ({ page }) => {
+test('the film waits until it is close, then plays without sound', async ({ page }) => {
   const films = []
   page.on('request', (request) => { if (/\.(mp4|webm)/.test(request.url())) films.push(request.url()) })
-  await page.goto('/')
-  await page.getByRole('button', { name: 'Play the film' }).scrollIntoViewIfNeeded()
-  await expect(page.getByRole('heading', { name: 'From a new dish to its first order' })).toBeVisible()
-  await page.waitForLoadState('networkidle')
+  await page.goto('/', { waitUntil: 'networkidle' })
   expect(films).toEqual([])
-  await page.getByRole('button', { name: 'Play the film' }).click()
+  await page.getByRole('button', { name: 'Play the film' }).scrollIntoViewIfNeeded()
   const film = page.getByLabel('Product film without sound')
-  await expect(film).toBeFocused()
   await expect.poll(() => film.evaluate((video) => video.currentTime)).toBeGreaterThan(0.2)
-  expect(films.length).toBeGreaterThan(0)
-  expect(await film.evaluate((video) => [video.controls, video.muted, Math.round(video.duration) >= 20, Math.round(video.duration) <= 30])).toEqual([true, true, true, true])
+  expect(await film.evaluate((video) => [video.controls, video.muted, Math.round(video.duration)])).toEqual([true, true, 30])
 })
 
-test('the sample menu works and does not pretend to order', async ({ page }) => {
-  await page.goto('/')
-  await page.getByRole('button', { name: 'More portion of Chicken biryani' }).click()
-  await expect(page.getByText('Total Rs 1,200')).toBeVisible()
-  await page.getByRole('button', { name: 'Place order' }).click()
-  await expect(page.getByText('This is a sample')).toBeVisible()
-})
-
-test('the cursor trail uses six pictures and respects reduced motion', async ({ page, viewport }) => {
-  test.skip(viewport.width < 1024, 'The trail is off on small screens')
-  const running = async () => {
-    const row = page.getByRole('heading', { name: 'Whatever you cook, it has a cost' })
-    await row.scrollIntoViewIfNeeded()
-    const box = await row.boundingBox()
-    for (let step = 0; step < 12; step += 1) await page.mouse.move(80 + step * 95, box.y + box.height + 20 + (step % 2) * 12)
-    return page.evaluate(() => document.getAnimations().filter((item) => item.effect.getTiming().duration === 900).length)
-  }
-  await page.goto('/')
-  const count = await running()
-  expect(count).toBeGreaterThan(0)
-  expect(count).toBeLessThanOrEqual(6)
-
+test('with reduced motion nothing moves, and the film waits for a click', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/', { waitUntil: 'networkidle' })
+  const play = page.getByRole('button', { name: 'Play the film' })
+  await play.scrollIntoViewIfNeeded()
+  await expect(page.locator('[data-reveal]')).toHaveCount(0)
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
+  await play.click()
+  await expect(page.getByLabel('Product film without sound')).toBeFocused()
+})
+
+test('the dishes, prices and photos are the ones of the backend', async ({ page }) => {
+  const { dishes } = await (await page.request.get('/api/public/dishes')).json()
+  await page.goto('/')
+  const cards = page.locator('#dishes li')
+  await expect(cards).toHaveCount(dishes.length)
+  expect(dishes.length).toBeGreaterThanOrEqual(20)
+  for (const dish of dishes) {
+    const card = cards.filter({ has: page.getByRole('heading', { name: dish.dish_name, exact: true }) })
+    await expect(card).toContainText(`Rs ${(dish.price_paisa / 100).toLocaleString('en-US')}`)
+    expect(await card.locator('img').getAttribute('src')).toContain(dish.photo)
+  }
+  // The prices of demo kitchens are never shown as real ones.
+  await expect(page.getByText('These are demo kitchens, so the prices are examples.')).toBeVisible()
+})
+
+test('a category shows only its dishes, and the details lead to the order', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: /^Bread/ }).click()
+  await expect(page.locator('#dishes li')).toHaveCount(3)
+  await page.getByRole('button', { name: 'About Roghni naan' }).click()
+  const details = page.getByRole('dialog', { name: 'Roghni naan' })
+  await expect(details.getByText('Rs 60')).toBeVisible()
+  await expect(details.getByText('This is a demo kitchen.')).toBeVisible()
+  await details.getByRole('link', { name: 'Order this dish' }).click()
+  await expect(page.getByRole('heading', { name: "Bilal's Grill" })).toBeVisible()
+  await expect(page.getByRole('textbox', { name: 'Portions of Roghni naan' })).toHaveValue('1')
+})
+
+test('the landing page explains when dishes do not load or none are on sale', async ({ page }) => {
+  let answer = { status: 500, json: { error: { code: 'SERVER_ERROR', message: 'Something went wrong on our side.' } } }
+  await page.route('**/api/public/dishes', (route) => (answer ? route.fulfill(answer) : route.continue()))
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'The dishes did not load' })).toBeVisible()
+  answer = { json: { dishes: [] } }
+  await page.getByRole('button', { name: 'Try again' }).click()
+  await expect(page.getByRole('heading', { name: 'No kitchen has an open menu right now' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Ordered most in the last four weeks' })).toHaveCount(0)
+  answer = null
   await page.reload()
-  expect(await running()).toBe(0)
+  await expect(page.locator('#dishes li').first()).toBeVisible()
+})
+
+test('cards lean toward the mouse and come back', async ({ page, viewport }) => {
+  test.skip(viewport.width < 1024, 'Fingers do not hover')
+  await page.goto('/')
+  const card = page.locator('#dishes article').nth(1)
+  await card.scrollIntoViewIfNeeded()
+  await card.hover({ position: { x: 20, y: 20 } })
+  await expect(card).toHaveAttribute('data-leaning', '')
+  await expect.poll(() => card.evaluate((element) => getComputedStyle(element).transform)).toContain('matrix3d')
+  await page.mouse.move(2, 2)
+  await expect(card).not.toHaveAttribute('data-leaning')
 })
 
 test('sections below the screen appear when they are reached', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' })
   const closing = page.getByRole('heading', { name: 'Start with the dish you sell most' })
-  await expect(page.locator('[data-reveal="waiting"]')).not.toHaveCount(0)
+  await expect(closing).toHaveAttribute('data-reveal', 'waiting')
   await closing.scrollIntoViewIfNeeded()
-  await expect(page.locator('[data-reveal="shown"]', { has: closing })).toHaveCSS('opacity', '1')
+  await expect(closing).toHaveAttribute('data-reveal', 'shown')
+  await expect(closing.locator('.word').last()).toHaveCSS('opacity', '1')
+})
+
+test('the page does not jump while it loads and while it is scrolled', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.jumps = 0
+    new PerformanceObserver((list) => list.getEntries().forEach((entry) => { if (!entry.hadRecentInput) window.jumps += entry.value })).observe({ type: 'layout-shift', buffered: true })
+  })
+  await page.goto('/', { waitUntil: 'networkidle' })
+  const height = await page.evaluate(() => document.documentElement.scrollHeight)
+  for (let y = 0; y < height; y += 700) {
+    await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y)
+    await page.waitForTimeout(80)
+  }
+  expect(await page.evaluate(() => window.jumps)).toBeLessThan(0.1)
 })
 
 test('public pages can be read without JavaScript', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false })
   const page = await context.newPage()
-  for (const [path, text] of [['/', 'Know what every dish earns you'], ['/how-it-works', 'See what you earned'], ['/pricing', 'What happens at a limit'], ['/contact', 'Does it cost anything?']]) {
+  for (const [path, text] of [['/', 'Sell what you cook'], ['/how-it-works', 'See what you earned'], ['/pricing', 'What happens at a limit'], ['/contact', 'Does it cost anything?']]) {
     await page.goto(path)
-    await expect(page.getByText(text).first()).toBeVisible()
+    await expect(page.getByRole('main').getByText(text).first()).toBeVisible()
   }
   await context.close()
 })

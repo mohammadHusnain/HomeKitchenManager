@@ -1,6 +1,5 @@
 import { useNavigate, useParams } from 'react-router'
 import { Button } from '../../components/Button.jsx'
-import { CategoryPicture } from '../../components/CategoryPicture.jsx'
 import { PageTitle } from '../../components/PageTitle.jsx'
 import { QueryView } from '../../components/QueryView.jsx'
 import { EmptyState } from '../../components/States.jsx'
@@ -27,7 +26,7 @@ export default function DishEditor() {
   const form = (saved) => (
     <QueryView query={ingredients} rows={6}>
       {(list) => (list.length === 0 && !saved ? (
-        <EmptyState picture={<CategoryPicture category="curry" className="size-24" />} title="Ingredients come first" action={<Button to="/app/ingredients">Add ingredients</Button>}>
+        <EmptyState plate="chana" title="Ingredients come first" action={<Button to="/app/ingredients">Add ingredients</Button>}>
           A dish is made from your ingredient list. Add what you buy, then come back.
         </EmptyState>
       ) : <DishForm key={id} dish={saved} ingredients={list} onSaved={afterSave} />)}

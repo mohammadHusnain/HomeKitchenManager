@@ -1,27 +1,19 @@
 @import 'tailwindcss';
 @import './theme.css';
 
+@import './motion.css';
+
+/* One file holds every weight from 100 to 1000. */
 @font-face {
-  font-family: 'Bricolage Grotesque';
-  src: url('../fonts/bricolage-grotesque-700.woff2') format('woff2');
-  font-weight: 700;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Source Sans 3';
-  src: url('../fonts/source-sans-3-400.woff2') format('woff2');
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Source Sans 3';
-  src: url('../fonts/source-sans-3-600.woff2') format('woff2');
-  font-weight: 600;
+  font-family: 'DM Sans';
+  src: url('../fonts/dm-sans.woff2') format('woff2');
+  font-weight: 100 1000;
   font-display: swap;
 }
 
 @layer base {
-  html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
+  html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; scroll-padding-top: 96px; scroll-behavior: smooth; }
+  html, body { overflow-x: clip; }
   html:has(dialog[open]) { overflow: hidden; }
   body {
     @apply bg-page font-body text-base text-ink;
@@ -29,7 +21,7 @@
   }
   /* Names and notes that people typed. A very long word may break anywhere, so it never makes the page wider. */
   [dir='auto'] { overflow-wrap: anywhere; }
-  h1, h2, h3 { @apply font-heading font-bold; text-wrap: balance; letter-spacing: -0.015em; }
+  h1, h2, h3 { @apply font-heading font-medium; text-wrap: balance; letter-spacing: -0.03em; }
   p { text-wrap: pretty; }
   button, select, label[for], summary { cursor: pointer; }
   button:disabled, select:disabled { cursor: not-allowed; }
@@ -39,6 +31,8 @@
   .focus-frame:has(input:focus-visible) { outline: 3px solid var(--color-primary); outline-offset: 2px; }
   .focus-frame input:focus-visible { outline: none; }
   .focus-frame button:focus-visible { outline-offset: -3px; }
+  /* The ring must also be seen on dark backgrounds. */
+  .on-dark :focus-visible { outline-color: var(--color-turmeric); }
   ::selection { background: var(--color-turmeric); color: var(--color-ink); }
 }
 
@@ -138,29 +132,24 @@
   .app-main { padding: 0; }
 }
 
-/* One reveal per section. Reveal.jsx sets data-reveal; without JavaScript nothing is hidden. */
-@layer components {
-  [data-reveal='waiting']:not(.reveal-days), .reveal-days[data-reveal='waiting'] li { opacity: 0; transform: translateY(16px); }
-  [data-reveal='shown']:not(.reveal-days), .reveal-days[data-reveal='shown'] li {
-    transition: opacity 400ms var(--ease-standard), transform 400ms var(--ease-standard);
-  }
-  /* The week builds itself, one day after the other. */
-  .reveal-days[data-reveal='shown'] li:nth-child(2) { transition-delay: 80ms; }
-  .reveal-days[data-reveal='shown'] li:nth-child(3) { transition-delay: 160ms; }
-  .reveal-days[data-reveal='shown'] li:nth-child(4) { transition-delay: 240ms; }
-  .reveal-days[data-reveal='shown'] li:nth-child(5) { transition-delay: 320ms; }
-  .reveal-days[data-reveal='shown'] li:nth-child(6) { transition-delay: 400ms; }
-  .reveal-days[data-reveal='shown'] li:nth-child(7) { transition-delay: 480ms; }
-}
-
 /* Questions that open and close */
 @layer components {
   details > summary { list-style: none; }
   details > summary::-webkit-details-marker { display: none; }
-  details[open] .turns { transform: rotate(180deg); }
+  details[open] .turns { transform: rotate(45deg); }
 }
 
 /* The text of the profit chart, drawn by Recharts. */
 .chart text { font-size: var(--text-sm); font-weight: var(--font-weight-semibold); }
 /* The edge in the card's color keeps the zero line from touching a name on a phone. */
 .chart .name { fill: var(--color-ink); stroke: var(--color-surface); stroke-width: 6px; paint-order: stroke; font-size: var(--text-base); font-weight: var(--font-weight-normal); }
+
+/* A kitchen ticket: round holes are cut out of its left and right edge. */
+@layer components {
+  .ticket {
+    border-radius: 12px;
+    mask: radial-gradient(circle 9px at 0 50%, transparent 98%, black) 0 0 / 51% 100% no-repeat, radial-gradient(circle 9px at 100% 50%, transparent 98%, black) 100% 0 / 51% 100% no-repeat;
+  }
+  /* A receipt: its lower edge is torn in small points. */
+  .receipt { padding-bottom: 32px; mask: conic-gradient(from -45deg at bottom, transparent, black 1deg 89deg, transparent 90deg) 50% 100% / 20px 100%; }
+}

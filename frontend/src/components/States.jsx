@@ -1,13 +1,14 @@
 import { RotateCw } from 'lucide-react'
 import { cx } from '../lib/cx.js'
 import { Button } from './Button.jsx'
+import { Plate } from './Photo.jsx'
 
-/** Shown when a list has nothing yet. It always says what to do next. */
-export function EmptyState({ picture, title, action, children }) {
+/** Shown when a list has nothing yet. It always says what to do next. `plate` is one of the bowls in photos/plates. */
+export function EmptyState({ plate, title, action, children }) {
   return (
     <div className="flex flex-col items-center gap-3 px-4 py-12 text-center">
-      {picture}
-      <h2 className="text-xl">{title}</h2>
+      {plate && <Plate name={plate} sizes="128px" className="mb-2 size-32" />}
+      <h2 className="text-2xl">{title}</h2>
       {children && <p className="max-w-form text-muted">{children}</p>}
       {action && <div className="mt-2">{action}</div>}
     </div>

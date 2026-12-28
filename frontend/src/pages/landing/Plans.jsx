@@ -1,15 +1,29 @@
-import { PlanTable } from '../../components/PlanTable.jsx'
-import { Reveal } from '../../components/Reveal.jsx'
+import { plans } from '@shared/plans.js'
+import { Button } from '../../components/Button.jsx'
+import { Money } from '../../components/Money.jsx'
+import { Headline, Reveal } from '../../components/Reveal.jsx'
 import { TextLink } from '../../components/TextLink.jsx'
+
+const free = [`${plans.free.dish_limit} active dishes`, `${plans.free.order_limit} orders a month`, 'Your own menu link', 'The weekly profit report']
+const pro = ['No limit on dishes or orders', 'Reports as a spreadsheet']
 
 export function Plans() {
   return (
-    <section aria-labelledby="plans-title" className="mx-auto max-w-page px-4 py-16 md:px-6 lg:py-24">
-      <Reveal>
-        <h2 id="plans-title" className="text-3xl">Free is enough to start</h2>
-        <p className="mt-2 mb-8 max-w-text text-lg text-muted">Pro is a demonstration. Nobody pays, and the website never asks for a card. <TextLink to="/pricing">Read about the plans</TextLink></p>
-        <PlanTable />
-      </Reveal>
+    <section aria-labelledby="plans-title" className="bg-turmeric">
+      <div className="mx-auto grid max-w-page gap-12 px-4 py-24 md:px-6 lg:grid-cols-12 lg:py-32">
+        <div className="lg:col-span-7">
+          <Headline id="plans-title" dot={false} className="text-6xl">Free is enough to start</Headline>
+          <Reveal as="ul" stagger className="mt-12 grid gap-x-8 sm:grid-cols-2">
+            {free.map((item) => <li key={item} className="border-t border-ink/30 py-4 text-xl font-medium">{item}</li>)}
+          </Reveal>
+        </div>
+        <Reveal className="self-end rounded-dialog bg-surface p-6 md:p-8 lg:col-span-5">
+          <h3 className="flex items-baseline justify-between gap-4 text-2xl"><span>Pro</span><span><Money paisa={plans.pro.price_paisa} /> <span className="text-base text-muted">a month</span></span></h3>
+          <ul className="mt-6">{pro.map((item) => <li key={item} className="border-t border-line py-3 text-lg">{item}</li>)}</ul>
+          <p className="border-t border-line pt-3 text-muted">Pro is a demonstration. Nobody pays, and the website never asks for a card. <TextLink to="/pricing">Read about the plans</TextLink></p>
+          <Button size="large" to="/signup" className="mt-6 w-full">Start free</Button>
+        </Reveal>
+      </div>
     </section>
   )
 }

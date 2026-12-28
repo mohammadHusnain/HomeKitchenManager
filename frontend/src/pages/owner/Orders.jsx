@@ -3,7 +3,6 @@ import { useSearchParams } from 'react-router'
 import { orderSteps, statusNames } from '@shared/order-status.js'
 import { Badge, StatusBadge } from '../../components/Badge.jsx'
 import { Button } from '../../components/Button.jsx'
-import { CategoryPicture } from '../../components/CategoryPicture.jsx'
 import { Field } from '../../components/Field.jsx'
 import { Input, Select } from '../../components/Inputs.jsx'
 import { Money } from '../../components/Money.jsx'
@@ -38,7 +37,7 @@ export default function Orders() {
   return (
     <>
       <PageTitle title="Orders">{filters.date ? `Orders for ${longDate(filters.date)}.` : 'Orders for today and later.'}</PageTitle>
-      <div className="mb-6 flex flex-wrap items-end gap-4">
+      <div className="mb-6 flex flex-wrap items-end gap-4 rounded-card bg-surface p-4">
         <Field label="Day" className="flex-1 sm:flex-none"><Input type="date" value={filters.date} onChange={(event) => update({ date: event.target.value })} /></Field>
         <Field label="Status" className="flex-1 sm:flex-none">
           <Select value={filters.status} onChange={(event) => update({ status: event.target.value })}>
@@ -55,9 +54,9 @@ export default function Orders() {
             {data.orders.length === 0 ? (
               isFiltered
                 ? <EmptyState title="No orders match" action={<Button look="quiet" onClick={() => update({ date: '', status: '' })}>Clear filters</Button>}>Choose another day or status.</EmptyState>
-                : <EmptyState picture={<CategoryPicture category="barbecue" className="size-24" />} title="No orders yet" action={<Button to="/app/menu">Open weekly menu</Button>}>Put dishes on your menu and share its link. New orders appear here by themselves.</EmptyState>
+                : <EmptyState plate="karahi" title="No orders yet" action={<Button to="/app/menu">Open weekly menu</Button>}>Put dishes on your menu and share its link. New orders appear here by themselves.</EmptyState>
             ) : (
-              <Table
+              <div className="rounded-card bg-surface px-4 py-2 md:p-6"><Table
                 caption="Orders"
                 rows={data.orders}
                 columns={[
@@ -78,7 +77,7 @@ export default function Orders() {
                     },
                   },
                 ]}
-              />
+              /></div>
             )}
           </>
         )}
@@ -92,12 +91,12 @@ export default function Orders() {
 function ToCook({ days }) {
   return (
     <section aria-labelledby="to-cook" className="mb-8">
-      <h2 id="to-cook" className="mb-3 text-xl">Portions to cook</h2>
-      <ul className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+      <h2 id="to-cook" className="mb-4 text-2xl">Portions to cook</h2>
+      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {days.map((day) => (
-          <li key={day.date} className="border-t border-control pt-2">
-            <p className="flex justify-between gap-4 font-semibold"><span>{dayName(day.date)}, {shortDate(day.date)}</span><span className="tabular-nums">{day.portions_to_cook}</span></p>
-            {day.dishes.map((dish) => <p key={dish.dish_name} className="flex justify-between gap-4 text-muted"><span dir="auto" className="min-w-0">{dish.dish_name}</span><span className="tabular-nums">{dish.portions}</span></p>)}
+          <li key={day.date} className="ticket bg-turmeric-tint py-4 pr-6 pl-8">
+            <p className="mb-2 flex items-baseline justify-between gap-4 text-lg font-semibold"><span>{dayName(day.date)}, {shortDate(day.date)}</span><span className="text-3xl font-medium tabular-nums">{day.portions_to_cook}</span></p>
+            {day.dishes.map((dish) => <p key={dish.dish_name} className="flex justify-between gap-4 border-t border-ink/10 py-1"><span dir="auto" className="min-w-0">{dish.dish_name}</span><span className="tabular-nums">{dish.portions}</span></p>)}
           </li>
         ))}
       </ul>

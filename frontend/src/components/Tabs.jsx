@@ -17,7 +17,7 @@ export function Tabs({ label, items, value, onChange, panelId, className }) {
     list.current.children[index].focus()
   }
   return (
-    <div ref={list} role="tablist" aria-label={label} onKeyDown={move} className={cx('flex gap-1 overflow-x-auto p-1', className)}>
+    <div ref={list} role="tablist" aria-label={label} onKeyDown={move} className={cx('flex gap-2 overflow-x-auto p-1', className)}>
       {items.map((item) => {
         const selected = item.value === value
         return (
@@ -30,12 +30,12 @@ export function Tabs({ label, items, value, onChange, panelId, className }) {
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(item.value)}
             className={cx(
-              'flex min-h-control shrink-0 flex-col items-center justify-center rounded-control border px-3 py-1 font-semibold transition-colors',
+              'flex min-h-control shrink-0 flex-col items-center justify-center rounded-card border px-4 py-2 font-semibold transition-colors',
               selected ? 'border-primary bg-primary text-surface' : 'border-line bg-surface hover:border-primary hover:bg-primary-tint',
               !selected && item.muted && 'text-muted',
             )}
           >
-            <span className={selected ? 'underline underline-offset-4' : undefined}>{item.label}</span>
+            <span className={selected ? 'underline decoration-2 underline-offset-4' : undefined}>{item.label}</span>
             {item.note && <span className="text-sm font-normal">{item.note}</span>}
           </button>
         )

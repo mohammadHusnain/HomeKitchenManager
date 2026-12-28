@@ -11,16 +11,18 @@ import {
 const Gallery = import.meta.env.DEV ? lazy(() => import('./pages/dev/Gallery.jsx')) : null
 
 /** A new page starts at the top, as it does on any website. */
-function ScrollToTop() {
-  const { pathname } = useLocation()
-  useEffect(() => { window.scrollTo(0, 0) }, [pathname])
+function ScrollToPlace() {
+  const { pathname, hash } = useLocation()
+  useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }) }, [pathname])
+  // A link such as /#dishes moves to that part of the page.
+  useEffect(() => { if (hash) document.getElementById(hash.slice(1))?.scrollIntoView() }, [hash])
   return null
 }
 
 export function App() {
   return (
     <ToastProvider>
-      <ScrollToTop />
+      <ScrollToPlace />
       <Routes>
         {Gallery && <Route path="/dev/components" element={<Suspense><Gallery /></Suspense>} />}
         <Route element={<PublicLayout />}>

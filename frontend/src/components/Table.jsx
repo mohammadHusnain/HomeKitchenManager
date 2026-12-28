@@ -6,14 +6,14 @@ import { cx } from '../lib/cx.js'
  * The roles are written out because phone styles would otherwise hide them from screen readers.
  */
 export function Table({ caption, columns, rows, rowKey = (row) => row.id, footer }) {
-  const cell = (column) => cx('md:py-3 md:pr-4 md:align-middle md:last:pr-0', column.number && 'tabular-nums md:text-right', column.lead && 'lead font-semibold')
+  const cell = (column) => cx('md:py-4 md:pr-4 md:align-middle md:last:pr-0', column.number && 'tabular-nums md:text-right', column.lead && 'lead font-semibold')
   return (
     <table role="table" className="stack-table w-full border-collapse text-left">
       <caption className="sr-only">{caption}</caption>
       <thead role="rowgroup">
         <tr role="row" className="border-b border-control">
           {columns.map((column) => (
-            <th key={column.key} role="columnheader" scope="col" className={cx('py-2 pr-4 text-sm font-semibold text-muted last:pr-0', column.number && 'text-right')}>{column.label}</th>
+            <th key={column.key} role="columnheader" scope="col" className={cx('pb-3 pr-4 text-sm font-medium text-muted last:pr-0', column.number && 'text-right')}>{column.label}</th>
           ))}
         </tr>
       </thead>
