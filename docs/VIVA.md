@@ -50,16 +50,16 @@ The code is in `shared/costing.js`. The test is in `tests/unit/costing.test.js`.
 
 | Time | Do | Say |
 | --- | --- | --- |
-| 0:00 | Open the front page. Change the selling price in the calculator to 200 | "Home cooks guess their prices. Here the cook sees at once that Rs 200 loses money." |
-| 0:40 | Log in as Ayesha. Open **Dishes** | "Every dish shows where the money goes. Raita sells for Rs 50 but costs Rs 65. The cook did not know." |
+| 0:00 | Open the front page and scroll to the dishes. They come from the backend. Then change the selling price in the calculator to 200 | "Home cooks guess their prices. Here the cook sees at once that Rs 200 loses money." |
+| 0:40 | Log in as Ayesha. Open **Dishes** | "Every dish shows where the money goes. Masala chai sells for Rs 50 but costs Rs 61.20. The cook did not know." |
 | 1:20 | Open **Chicken biryani**. Type 40 as the margin and press **Suggest a price** | "The cost is Rs 265. For a 40% margin the website suggests Rs 450. It is only advice, so I leave the page without saving." |
 | 2:00 | Open **Weekly menu**. Go two weeks forward and press **Copy last week** | "Planning a week takes one click. I limit the portions, so I cannot sell more than I can cook." |
 | 2:30 | Private window: open the menu link. Choose a day that is still open, 2 biryani, and order | "The customer needs no account. They get a private link to follow the order." |
 | 3:20 | Back to **Orders**. The order appears by itself within 15 seconds. Press **Accept**, then **Start cooking** | "The page asks for news by itself. The customer's page changes too." |
-| 4:00 | Open **Profit report** and go to last week | "Only delivered orders count. Raita is red, because it lost money." |
+| 4:00 | Open **Profit report** and go to last week | "Only delivered orders count. Masala chai is red, because it lost money." |
 | 4:40 | Return to the front page | "This is a student project on one computer. A public launch would also need hosting, backups and real payments." |
 
-**If something fails:** play the film on the front page. It shows the same journey.
+**If something fails:** play the film on the front page. It tells the same story in 30 seconds.
 
 ## 40 questions and answers
 

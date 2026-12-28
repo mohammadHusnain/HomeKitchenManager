@@ -52,9 +52,9 @@ A route receives a request, a service applies the business rules, and the databa
 ```text
 HomeKitchenManager-FYP/
   frontend/src/   pages, layouts, components, lib, styles, fonts, photos, film
-  frontend/scripts/  prerender.js writes the public pages as ready HTML; record-film.js recorded the film
+  frontend/scripts/  prerender.js writes the public pages as ready HTML
   backend/src/    routes, middleware, services, db, lib
-  shared/         costing.js, dates.js, order-status.js, plans.js, schemas.js
+  shared/         costing.js, dates.js, order-status.js, photos.js, plans.js, schemas.js
   tests/          unit, api and e2e (browser) tests
   data/           SQLite file and secrets, created on first run, ignored by Git
   docs/           PRD, blueprint, decisions, reports, learning notes
@@ -69,18 +69,18 @@ Every page is its own file. `lazy-pages.js` knows which files and data the first
 
 | No. | Page | Address | Who | Purpose | Main components | APIs |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Landing | `/` | Everyone | Explain the product and lead to sign up | PublicHeader, PriceBar, CategoryPicture, WeekGrid, PublicFooter | None |
+| 1 | Landing | `/` | Everyone | Show the dishes that are on sale, explain the product, lead to an order or to sign up | Photo, Plate, DishDialog, Reveal, PriceBar | `GET /public/dishes` |
 | 2 | How it works | `/how-it-works` | Everyone | Show the weekly routine | PublicHeader, PriceBar, OrderSteps | None |
 | 3 | Pricing | `/pricing` | Everyone | Compare Free and Pro | Card, Table, Button | None |
 | 4 | Contact and FAQ | `/contact` | Everyone | Answer questions, take a message | Field, Textarea, Alert | `POST /public/contact` |
 | 5 | Sign up | `/signup` | Everyone | Create an owner and a kitchen | Field, Input, Button | `POST /auth/signup` |
 | 6 | Login | `/login` | Everyone | Log in an owner or the admin | Field, Input, Alert | `POST /auth/login` |
-| 7 | Kitchen menu | `/k/:slug` | Everyone with the link | Pick a day, choose dishes, order | Tabs, CategoryPicture, NumberInput, Money, Drawer | `GET /public/kitchens/:slug/menu`, `POST /public/kitchens/:slug/orders` |
+| 7 | Kitchen menu | `/k/:slug` | Everyone with the link | Pick a day, choose dishes, order | Tabs, MenuDish, NumberInput, Money, Drawer | `GET /public/kitchens/:slug/menu`, `POST /public/kitchens/:slug/orders` |
 | 8 | Track order | `/track/:code` | Everyone with a code | Follow or cancel an order | OrderSteps, Money, ConfirmDialog | `GET /public/orders/:code`, `POST /public/orders/:code/cancel` |
 | 9 | Dashboard | `/app` | Owner | What to do today, then the week's profit | StatNumber, Card, StatusBadge | `GET /reports/dashboard` |
 | 10 | Ingredients | `/app/ingredients` | Owner | Keep ingredient prices | Table, Dialog, Money, EmptyState | `GET`, `POST /ingredients`; `PUT`, `DELETE /ingredients/:id` |
-| 11 | Dishes | `/app/dishes` | Owner | Compare cost, price, profit and margin | PriceBar, Table, Badge | `GET /dishes`; `DELETE /dishes/:id` |
-| 12 | Dish editor | `/app/dishes/:id` | Owner | Edit a recipe and see its cost live | Field, NumberInput, PriceBar, Alert | `POST /dishes`; `GET`, `PUT /dishes/:id`; `GET /dishes/:id/suggested-price`; `GET /ingredients` |
+| 11 | Dishes | `/app/dishes` | Owner | Compare cost, price, profit and margin | DishPhoto, PriceBar, Badge | `GET /dishes`; `DELETE /dishes/:id` |
+| 12 | Dish editor | `/app/dishes/:id` | Owner | Edit a recipe and see its cost live | Field, PhotoPicker, NumberInput, PriceBar, Alert | `POST /dishes`; `GET`, `PUT /dishes/:id`; `GET /dishes/:id/suggested-price`; `GET /ingredients` |
 | 13 | Weekly menu | `/app/menu` | Owner | Plan Monday to Sunday and share the link | WeekGrid, NumberInput, Toast | `GET`, `POST /menu`; `PUT`, `DELETE /menu/:id`; `POST /menu/copy-last-week`; `GET /dishes` |
 | 14 | Orders | `/app/orders` | Owner | Move orders through the statuses | Table, StatusBadge, Drawer, ConfirmDialog | `GET /orders`; `GET /orders/:id`; `PATCH /orders/:id/status`; `PATCH /orders/:id/payment` |
 | 15 | Profit report | `/app/reports` | Owner | See profit by dish for a week | StatNumber, PriceBar, Table, Recharts chart | `GET /reports/weekly`; `GET /reports/weekly.csv` |
@@ -180,7 +180,7 @@ T1 to T12 are the PRD's test cases. X1 to X12 are extra tests for "Done when" li
 | F9 Profit report | 9, 15 | `/reports/weekly`, `/reports/weekly.csv`, `/reports/dashboard` | orders, order_items, menu_items | T6, T10, X10 |
 | F10 Plans and admin | 3, 4, 16, 17, 18 | `/kitchen`, `/kitchen/demo-upgrade`, `/admin/overview`, `/admin/messages`, `/admin/kitchens`, `/admin/kitchens/:id/active`, `/public/contact` | kitchens, orders, contact_messages | T11, X11, X12 |
 
-Pages 1 (Landing) and 2 (How it works) explain the product. They belong to no single feature and call no API.
+Pages 1 (Landing) and 2 (How it works) explain the product. They belong to no single feature. Page 1 reads the dishes that are on sale with `GET /public/dishes` (`services/catalog.js`). Its cards open the kitchen's own menu at `/k/:slug?add=<menu dish>`, because every kitchen takes its own orders. Page 2 calls no API.
 
 ### Business rules
 
@@ -306,6 +306,7 @@ erDiagram
     int delivery_fee_paisa
     text closing_time
     text menu_theme
+    int is_demo
     text plan
     int is_active
   }
@@ -328,6 +329,7 @@ erDiagram
     int packaging_cost_paisa
     int other_cost_paisa
     int is_hidden
+    text photo
   }
   recipe_items {
     int id PK
@@ -400,6 +402,7 @@ CREATE TABLE kitchens (
   closing_time       TEXT NOT NULL DEFAULT '21:00' CHECK (closing_time GLOB '[0-2][0-9]:[0-5][0-9]'),
   menu_theme         TEXT NOT NULL DEFAULT 'aubergine'
                      CHECK (menu_theme IN ('aubergine', 'coriander', 'indigo', 'brick', 'teal', 'charcoal')),
+  is_demo            INTEGER NOT NULL DEFAULT 0 CHECK (is_demo IN (0, 1)),   -- fictional kitchen, said next to its dishes
   plan               TEXT NOT NULL DEFAULT 'free' CHECK (plan IN ('free', 'pro')),
   is_active          INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1))
 ) STRICT;
@@ -424,6 +427,7 @@ CREATE TABLE dishes (
   portions_per_batch   INTEGER NOT NULL CHECK (portions_per_batch > 0),
   packaging_cost_paisa INTEGER NOT NULL DEFAULT 0 CHECK (packaging_cost_paisa >= 0),
   other_cost_paisa     INTEGER NOT NULL DEFAULT 0 CHECK (other_cost_paisa >= 0),
+  photo                TEXT NOT NULL DEFAULT '',   -- a name from shared/photos.js
   is_hidden            INTEGER NOT NULL DEFAULT 0 CHECK (is_hidden IN (0, 1))
 ) STRICT;
 CREATE UNIQUE INDEX dishes_visible_name ON dishes (kitchen_id, name) WHERE is_hidden = 0;
