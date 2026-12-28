@@ -1,7 +1,7 @@
 import { cx } from '../lib/cx.js'
 import { Money } from './Money.jsx'
 
-const colors = { ingredients: 'bg-aubergine', cost: 'bg-aubergine', packaging: 'bg-turmeric', other: 'bg-control', profit: 'bg-coriander' }
+const colors = { ingredients: 'bg-coffee', cost: 'bg-coffee', packaging: 'bg-latte', other: 'bg-control', profit: 'bg-leaf' }
 
 /**
  * Splits a selling price into where the money goes.

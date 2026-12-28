@@ -78,7 +78,7 @@ function Report({ data }) {
   return (
     <div className="flex flex-col gap-6">
       <section aria-label="Totals of the week" className="flex flex-col gap-6">
-        <div className={cx('flex flex-wrap items-baseline justify-between gap-x-8 gap-y-4 rounded-dialog p-6 text-surface md:p-8 print:bg-surface print:p-0 print:text-ink', isLoss ? 'bg-danger' : 'bg-coriander')}>
+        <div className={cx('flex flex-wrap items-baseline justify-between gap-x-8 gap-y-4 rounded-dialog p-6 text-surface md:p-8 print:bg-surface print:p-0 print:text-ink', isLoss ? 'bg-danger' : 'bg-leaf')}>
           <p className="text-lg">{isLoss ? 'Loss this week' : 'Profit this week'}</p>
           <Money paisa={Math.abs(totals.profit_paisa)} className="text-3xl font-medium tracking-tight sm:text-5xl" />
         </div>

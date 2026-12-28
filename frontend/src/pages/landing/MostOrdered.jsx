@@ -14,7 +14,7 @@ export function MostOrdered({ forSale }) {
   const top = forSale.dishes.filter((dish) => dish.popularity !== null && dish.portions_left > 0).toSorted((a, b) => a.popularity - b.popularity).slice(0, 3)
   if (forSale.status !== 'loading' && top.length < 3) return null
   return (
-    <section aria-labelledby="popular-title" className="overflow-clip bg-aubergine text-surface">
+    <section aria-labelledby="popular-title" className="overflow-clip bg-coffee text-surface">
       <div className="mx-auto max-w-page px-4 py-24 md:px-6 lg:py-32">
         <Headline id="popular-title" className="max-w-text text-5xl">Ordered most in the last four weeks</Headline>
         {top.length === 3 ? (
@@ -32,8 +32,8 @@ function Place({ dish, index }) {
   return (
     <li className={cx('space', places[index])}>
       <article ref={card} className="tilt">
-        <p aria-hidden="true" className="near mb-2 text-6xl font-medium text-turmeric">{index + 1}</p>
-        <div className="curtain shine relative aspect-4/5 overflow-hidden rounded-card bg-aubergine-soft">
+        <p aria-hidden="true" className="near mb-2 text-6xl font-medium text-latte">{index + 1}</p>
+        <div className="curtain shine relative aspect-4/5 overflow-hidden rounded-card bg-coffee-soft">
           <DishPhoto dish={dish} sizes="(min-width: 82rem) 420px, (min-width: 48rem) 32vw, 94vw" />
         </div>
         <div className="near mt-4 flex items-end justify-between gap-4">

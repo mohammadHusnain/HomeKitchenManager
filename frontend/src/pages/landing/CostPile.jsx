@@ -1,6 +1,6 @@
 import { cx } from '../../lib/cx.js'
 
-const colors = { ingredients: 'bg-aubergine', packaging: 'bg-turmeric', other: 'bg-control', profit: 'bg-coriander' }
+const colors = { ingredients: 'bg-coffee', packaging: 'bg-latte', other: 'bg-control', profit: 'bg-leaf' }
 
 /**
  * The price of one portion as a solid pile. Every layer is a box of the same size that is stretched to its amount.

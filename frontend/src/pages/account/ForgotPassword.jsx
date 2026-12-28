@@ -15,7 +15,7 @@ export default function ForgotPassword() {
   const [isSent, setIsSent] = useState(false)
   const form = useForm({ schema: emailSchema, initial: { email: '' }, send: (values) => api.post('/auth/forgot-password', values), onDone: () => setIsSent(true) })
   return (
-    <AccountPage side="It happens to every cook" sideLook="bg-coriander text-surface" plate="karahi" title="Forgot your password?" text="We send you a link to choose a new one." after={<TextLink to="/login">Back to the login</TextLink>}>
+    <AccountPage side="It happens to every cook" sideLook="bg-coffee text-surface" plate="karahi" title="Forgot your password?" text="We send you a link to choose a new one." after={<TextLink to="/login">Back to the login</TextLink>}>
       {isSent ? (
         <div className="flex flex-col gap-4">
           <Alert tone="good" title="Please check your inbox">If there is an account with this email, a link is on its way. It works for one hour.</Alert>

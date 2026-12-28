@@ -6,13 +6,13 @@ import { Drawer } from './Dialog.jsx'
 import { Logo } from './Logo.jsx'
 
 const row = 'flex min-h-control w-full items-center gap-3 rounded-full px-4 text-left font-medium no-underline transition-colors'
-const darkRow = ({ isActive }) => cx(row, isActive ? 'bg-turmeric text-ink' : 'text-surface hover:bg-surface/10')
+const darkRow = ({ isActive }) => cx(row, isActive ? 'bg-latte text-ink' : 'text-surface hover:bg-surface/10')
 const lightRow = ({ isActive }) => cx(row, isActive ? 'bg-primary text-surface' : 'text-ink hover:bg-primary-tint')
 
 /** How many new things wait on a page. The words are for screen readers. */
 export function Count({ children, what = 'new', className }) {
   if (!children) return null
-  return <span className={cx('inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-turmeric px-1 text-sm font-semibold text-ink tabular-nums', className)}>{children > 99 ? '99+' : children}<span className="sr-only"> {what}</span></span>
+  return <span className={cx('inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-latte px-1 text-sm font-semibold text-ink tabular-nums', className)}>{children > 99 ? '99+' : children}<span className="sr-only"> {what}</span></span>
 }
 
 function NavRows({ links, onNavigate, dark = false }) {

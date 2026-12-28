@@ -17,7 +17,7 @@ function Toast({ tone, text, onClose }) {
   const Icon = tone === 'bad' ? CircleAlert : CircleCheck
   return (
     <div className="toast pointer-events-auto flex w-full items-center gap-3 rounded-card border border-line bg-surface py-1 pr-1 pl-4 shadow-float sm:max-w-form">
-      <Icon aria-hidden="true" className={tone === 'bad' ? 'size-icon shrink-0 text-danger' : 'size-icon shrink-0 text-coriander'} />
+      <Icon aria-hidden="true" className={tone === 'bad' ? 'size-icon shrink-0 text-danger' : 'size-icon shrink-0 text-leaf'} />
       <p className="min-w-0 flex-1 py-2">{text}</p>
       <IconButton label="Close message" icon={X} onClick={onClose} />
     </div>

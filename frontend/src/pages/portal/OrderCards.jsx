@@ -13,7 +13,7 @@ export function OpenOrder({ order }) {
   const now = orderSteps.indexOf(order.status)
   return (
     <li className="min-w-0">
-      <Link to={`/portal/orders/${order.reference}`} className="ticket group block h-full bg-turmeric px-8 py-6 text-ink no-underline">
+      <Link to={`/portal/orders/${order.reference}`} className="ticket group block h-full bg-latte px-8 py-6 text-ink no-underline">
         <p className="flex items-baseline justify-between gap-4"><span dir="auto" className="min-w-0 font-semibold">{order.kitchen.name}</span><span className="text-sm tabular-nums">{order.reference}</span></p>
         <p className="mt-4 text-3xl font-medium tracking-tight">{customerStatusNames[order.status]}</p>
         <p className="mt-1">For {dayName(order.delivery_date)}, {shortDate(order.delivery_date)}</p>

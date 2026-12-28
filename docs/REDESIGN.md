@@ -1,5 +1,7 @@
 # Redesign plan
 
+> **Changed on 28 December 2026 (D145, D146):** the colors are now coffee and cream with a little green, and the footer has only links. Color names below are the old ones. [DESIGN.md](../DESIGN.md) has the current ones.
+
 The owner of the project asked for a complete new look on 28 December 2026: the landing page first, then every other page. The visual reference is https://bugbutton.vercel.app/. Where this plan and section 6 of `BLUEPRINT.md` disagree about looks or motion, this plan wins. Rules about data, money, security and honesty do not change.
 
 ## What the reference does well

@@ -4,24 +4,25 @@
   "initial" removes Tailwind's own values, so nothing off the plan can slip in.
 */
 @theme {
-  /* One main color and two that support it */
+  /* Coffee and cream. The two greens are only for small signs and for good news, such as profit. */
   --color-*: initial;
-  --color-aubergine: #5a1e46;
-  --color-turmeric: #f2b12e;
-  --color-coriander: #2f6f4e;
+  --color-coffee: #5c3b29;
+  --color-latte: #e3c49a;
+  --color-leaf: #48703f;
+  --color-matcha: #8fae66;
   /* Extra menu colors that an owner can choose */
   --color-indigo: #2a4b8d;
   --color-brick: #9a3b26;
   --color-teal: #1f6a73;
   --color-charcoal: #3a3a40;
   /* Text, lines and backgrounds */
-  --color-night: #170c13;
-  --color-ink: #1c1219;
-  --color-muted: #665b62;
-  --color-control: #8a7f87;
-  --color-line: #e7e2e5;
-  --color-page: #f7f5f6;
-  --color-surface: #ffffff;
+  --color-night: #26160e;
+  --color-ink: #2a1a11;
+  --color-muted: #6b584b;
+  --color-control: #8b7665;
+  --color-line: #e9dccb;
+  --color-page: #f7eee2;
+  --color-surface: #fffcf7;
   --color-danger: #b3261e;
   --color-danger-strong: #8f1d17;
   /* Only for the mark on the button "Continue with Google" */
@@ -31,13 +32,13 @@
   --color-google-green: #34a853;
 
   /* Soft backgrounds, mixed from the colors above */
-  --color-turmeric-tint: color-mix(in srgb, var(--color-turmeric) 18%, white);
-  --color-coriander-tint: color-mix(in srgb, var(--color-coriander) 10%, white);
+  --color-latte-tint: color-mix(in srgb, var(--color-latte) 30%, white);
+  --color-leaf-tint: color-mix(in srgb, var(--color-leaf) 10%, white);
   --color-danger-tint: color-mix(in srgb, var(--color-danger) 8%, white);
-  --color-aubergine-soft: color-mix(in srgb, var(--color-aubergine) 82%, white);
+  --color-coffee-soft: color-mix(in srgb, var(--color-coffee) 82%, white);
 
   /* The main color. A kitchen's menu page replaces it with the owner's choice. */
-  --color-primary: var(--color-aubergine);
+  --color-primary: var(--color-coffee);
   --color-primary-strong: color-mix(in srgb, var(--color-primary) 82%, black);
   --color-primary-tint: color-mix(in srgb, var(--color-primary) 7%, white);
 
@@ -146,8 +147,8 @@
 }
 
 /* The six menu colors an owner can choose. White text is readable on all of them. */
-[data-theme='aubergine'] { --color-primary: var(--color-aubergine); }
-[data-theme='coriander'] { --color-primary: var(--color-coriander); }
+[data-theme='aubergine'] { --color-primary: var(--color-coffee); }
+[data-theme='coriander'] { --color-primary: var(--color-leaf); }
 [data-theme='indigo'] { --color-primary: var(--color-indigo); }
 [data-theme='brick'] { --color-primary: var(--color-brick); }
 [data-theme='teal'] { --color-primary: var(--color-teal); }

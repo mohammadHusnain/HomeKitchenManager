@@ -94,7 +94,7 @@ function DishCard({ dish, onRemove }) {
           <p className="text-muted">Sells at <Money paisa={dish.price_paisa} /></p>
         </div>
         <p className="flex flex-wrap items-baseline justify-between gap-x-4">
-          <Money paisa={costing.profit_paisa} className={cx('text-3xl font-medium', costing.is_loss ? 'text-danger' : 'text-coriander')} />
+          <Money paisa={costing.profit_paisa} className={cx('text-3xl font-medium', costing.is_loss ? 'text-danger' : 'text-leaf')} />
           <span className="text-muted">{costing.is_loss ? 'on each portion' : `profit, ${formatPercent(costing.margin_percent)} margin`}</span>
         </p>
         <PriceBar price={dish.price_paisa} ingredients={costing.ingredient_cost_paisa} packaging={dish.packaging_cost_paisa} other={dish.other_cost_paisa} />

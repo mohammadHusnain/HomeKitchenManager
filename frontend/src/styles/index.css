@@ -32,8 +32,8 @@
   .focus-frame input:focus-visible { outline: none; }
   .focus-frame button:focus-visible { outline-offset: -3px; }
   /* The ring must also be seen on dark backgrounds. */
-  .on-dark :focus-visible { outline-color: var(--color-turmeric); }
-  ::selection { background: var(--color-turmeric); color: var(--color-ink); }
+  .on-dark :focus-visible { outline-color: var(--color-latte); }
+  ::selection { background: var(--color-latte); color: var(--color-ink); }
 }
 
 /* The soft ring around the main button. Only its opacity changes. */

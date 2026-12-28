@@ -94,7 +94,7 @@ function ToCook({ days }) {
       <h2 id="to-cook" className="mb-4 text-2xl">Portions to cook</h2>
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {days.map((day) => (
-          <li key={day.date} className="ticket bg-turmeric-tint py-4 pr-6 pl-8">
+          <li key={day.date} className="ticket bg-latte-tint py-4 pr-6 pl-8">
             <p className="mb-2 flex items-baseline justify-between gap-4 text-lg font-semibold"><span>{dayName(day.date)}, {shortDate(day.date)}</span><span className="text-3xl font-medium tabular-nums">{day.portions_to_cook}</span></p>
             {day.dishes.map((dish) => <p key={dish.dish_name} className="flex justify-between gap-4 border-t border-ink/10 py-1"><span dir="auto" className="min-w-0">{dish.dish_name}</span><span className="tabular-nums">{dish.portions}</span></p>)}
           </li>

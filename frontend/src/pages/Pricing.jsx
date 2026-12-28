@@ -23,7 +23,7 @@ export default function Pricing() {
         <p className="mt-6 max-w-text text-lg text-muted md:text-xl">This is a final year project. Free is complete enough to run a small kitchen. Pro shows how a paid plan would work.</p>
 
         <div className="mt-12 grid gap-4 md:grid-cols-2 md:gap-6">
-          <section aria-labelledby="free" className="flex flex-col justify-between gap-12 rounded-dialog bg-turmeric p-6 md:p-12">
+          <section aria-labelledby="free" className="flex flex-col justify-between gap-12 rounded-dialog bg-latte p-6 md:p-12">
             <h2 id="free" className="text-3xl">{plans.free.name}</h2>
             <div>
               <Money paisa={plans.free.price_paisa} className="text-6xl font-medium tracking-tight" />
@@ -31,7 +31,7 @@ export default function Pricing() {
               <Button size="large" to="/signup">Start free</Button>
             </div>
           </section>
-          <section aria-labelledby="pro" className="on-dark flex flex-col justify-between gap-12 rounded-dialog bg-aubergine p-6 text-surface md:p-12">
+          <section aria-labelledby="pro" className="on-dark flex flex-col justify-between gap-12 rounded-dialog bg-coffee p-6 text-surface md:p-12">
             <h2 id="pro" className="flex items-center gap-3 text-3xl">{plans.pro.name} <Badge tone="attention">Demo</Badge></h2>
             <div>
               <p><Money paisa={plans.pro.price_paisa} className="text-6xl font-medium tracking-tight" /> <span className="text-lg">a month</span></p>

@@ -5,8 +5,8 @@ import { cx } from '../lib/cx.js'
 const tones = {
   plain: 'border-line bg-page text-ink',
   primary: 'border-primary bg-primary-tint text-primary',
-  good: 'border-coriander bg-coriander-tint text-coriander',
-  attention: 'border-turmeric bg-turmeric-tint text-ink',
+  good: 'border-leaf bg-leaf-tint text-leaf',
+  attention: 'border-latte bg-latte-tint text-ink',
   bad: 'border-danger bg-danger-tint text-danger',
 }
 

@@ -34,7 +34,7 @@ export function Photo({ name, alt = '', sizes, priority = false, className }) {
 export function DishPhoto({ dish, sizes, priority, className }) {
   if (dish.photo?.startsWith('upload-')) return <img src={`/uploads/${dish.photo}`} alt="" width="960" height="720" loading={priority ? undefined : 'lazy'} decoding="async" className={cx('size-full bg-line object-cover', className)} />
   if (dish.photo && dishFile(dish.photo, '960.webp')) return <Photo name={dish.photo} sizes={sizes} priority={priority} className={className} />
-  return <span className={cx('flex size-full items-center justify-center bg-turmeric-tint', className)}><CategoryPicture category={dish.category} className="size-1/2" /></span>
+  return <span className={cx('flex size-full items-center justify-center bg-latte-tint', className)}><CategoryPicture category={dish.category} className="size-1/2" /></span>
 }
 
 /** A round bowl seen from above, cut out of its photo. */

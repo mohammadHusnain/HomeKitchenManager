@@ -93,7 +93,7 @@ export default function Gallery() {
             columns={[
               { key: 'name', label: 'Dish', lead: true, render: (dish) => <span dir="auto">{dish.name}</span> },
               { key: 'price', label: 'Price', number: true, render: (dish) => <Money paisa={dish.price} /> },
-              { key: 'profit', label: 'Profit', number: true, render: (dish) => <Money paisa={dish.profit} className={dish.profit < 0 ? 'font-semibold text-danger' : 'font-semibold text-coriander'} /> },
+              { key: 'profit', label: 'Profit', number: true, render: (dish) => <Money paisa={dish.profit} className={dish.profit < 0 ? 'font-semibold text-danger' : 'font-semibold text-leaf'} /> },
               { key: 'actions', label: 'Actions', hideLabel: true, render: () => <IconButton label="Edit" icon={Pencil} /> },
             ]}
           />

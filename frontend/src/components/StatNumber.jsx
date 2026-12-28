@@ -1,6 +1,6 @@
 import { cx } from '../lib/cx.js'
 
-const tones = { inherit: '', plain: 'text-ink', good: 'text-coriander', bad: 'text-danger' }
+const tones = { inherit: '', plain: 'text-ink', good: 'text-leaf', bad: 'text-danger' }
 
 /** Numbers next to each other. One that does not fit moves to the next line, so long amounts never touch. */
 export function StatRow({ children }) {

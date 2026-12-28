@@ -8,7 +8,7 @@ Start it with `npm run dev`, then open `http://localhost:5180/dev/components` to
 
 ## How it works
 
-- **One theme file.** `theme.css` gives each color a name, such as `coriander`. A button says "use coriander", not "use #2F6F4E". Change the value once and the whole site changes.
+- **One theme file.** `theme.css` gives each color a name, such as `leaf`. A price says "use leaf", not "use #48703F". Change the value once and the whole site changes.
 - **A component** is a piece of the page with its own file. `Button.jsx` is the only button in the project.
 - **The price bar** gets a price and three costs. It works out the profit and draws each part as wide as its share of the price. Rs 100 of Rs 400 is a quarter of the bar.
 - **Two programs run together.** Vite shows the frontend on port 5180. Express runs the backend on port 3000. Vite passes every address that starts with `/api` to Express.
@@ -23,4 +23,4 @@ Start it with `npm run dev`, then open `http://localhost:5180/dev/components` to
 
 ## One small change to try
 
-Open `frontend/src/styles/theme.css`, find `--color-coriander` and change its value to `#1F6A73`. Save and look at the gallery: every "profit" becomes teal. Then change it back.
+Open `frontend/src/styles/theme.css`, find `--color-leaf` and change its value to `#1F6A73`. Save and look at the gallery: every "profit" becomes teal. Then change it back.

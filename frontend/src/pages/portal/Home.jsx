@@ -46,7 +46,7 @@ function Content({ data }) {
           <ul className="grid grid-cols-3 gap-3 sm:grid-cols-6">
             {data.categories.map((row) => (
               <li key={row.name}>
-                <Link to={`/portal/menu?category=${row.name}`} className="flex h-full flex-col items-center gap-2 rounded-card bg-surface p-3 text-center font-semibold text-ink no-underline transition-colors hover:bg-turmeric-tint">
+                <Link to={`/portal/menu?category=${row.name}`} className="flex h-full flex-col items-center gap-2 rounded-card bg-surface p-3 text-center font-semibold text-ink no-underline transition-colors hover:bg-latte-tint">
                   <CategoryPicture category={row.name} className="size-16" />
                   <span>{categories.find((category) => category.value === row.name).label}<span className="block text-sm font-normal text-muted">{row.dishes} {row.dishes === 1 ? 'dish' : 'dishes'}</span></span>
                 </Link>
@@ -64,7 +64,7 @@ function Content({ data }) {
       {data.popular.length > 0 && <Section id="popular" title="Ordered most" more={['/portal/menu?sort=popular', 'See more']}><DishGrid dishes={data.popular} /></Section>}
       {data.newest.length > 0 && <Section id="newest" title="New dishes" more={['/portal/menu?sort=newest', 'See more']}><DishGrid dishes={data.newest} /></Section>}
       {data.last_orders.length > 0 && <Section id="last-orders" title="Your last orders" more={['/portal/orders?state=finished', 'See all']}><OrderList orders={data.last_orders} /></Section>}
-      <section aria-labelledby="help" className="flex flex-wrap items-center justify-between gap-6 rounded-dialog bg-coriander p-6 text-surface md:p-8">
+      <section aria-labelledby="help" className="flex flex-wrap items-center justify-between gap-6 rounded-dialog bg-coffee p-6 text-surface md:p-8">
         <div><h2 id="help" className="text-2xl">Do you need help?</h2><p className="mt-1">Write to us. You see the answer here at once.</p></div>
         <div className="flex flex-wrap gap-2"><SupportButton look="light" icon={LifeBuoy} /><Button look="light" to="/portal/messages">Your messages</Button></div>
       </section>

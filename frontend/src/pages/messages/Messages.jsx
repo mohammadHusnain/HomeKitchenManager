@@ -61,8 +61,8 @@ export default function Messages() {
 }
 
 const connections = {
-  open: ['bg-coriander', 'Live. New messages appear at once.'],
-  connecting: ['bg-turmeric', 'Connecting…'],
+  open: ['bg-leaf', 'Live. New messages appear at once.'],
+  connecting: ['bg-latte', 'Connecting…'],
   lost: ['bg-danger', 'Not live. New messages appear every 15 seconds.'],
 }
 function Connection() {

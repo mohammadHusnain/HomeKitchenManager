@@ -7,5 +7,5 @@ export function Avatar({ person, className = 'size-control' }) {
   const box = cx('shrink-0 rounded-full', className)
   if (person.picture_url && !hasFailed) return <img src={person.picture_url} alt="" referrerPolicy="no-referrer" className={cx(box, 'object-cover')} onError={() => setHasFailed(true)} />
   const letters = person.name.split(/\s+/).slice(0, 2).map((word) => [...word][0]).join('').toUpperCase()
-  return <span aria-hidden="true" className={cx(box, 'inline-flex items-center justify-center bg-turmeric font-semibold text-ink')}>{letters}</span>
+  return <span aria-hidden="true" className={cx(box, 'inline-flex items-center justify-center bg-latte font-semibold text-ink')}>{letters}</span>
 }

@@ -4,8 +4,8 @@ import { cx } from '../lib/cx.js'
 const looks = {
   main: 'glow bg-primary text-surface hover:bg-primary-strong',
   // On dark or colored backgrounds.
-  light: 'glow bg-surface text-ink hover:bg-turmeric',
-  accent: 'glow bg-turmeric text-ink hover:bg-surface',
+  light: 'glow bg-surface text-ink hover:bg-latte',
+  accent: 'glow bg-latte text-ink hover:bg-surface',
   quiet: 'border border-control/50 bg-surface text-ink hover:border-primary hover:bg-primary-tint hover:text-primary',
   danger: 'bg-danger text-surface hover:bg-danger-strong',
 }

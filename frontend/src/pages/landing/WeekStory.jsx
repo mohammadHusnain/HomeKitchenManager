@@ -58,7 +58,7 @@ const steps = [
           {earned.map(([name, profit, share]) => (
             <li key={name}>
               <span className="flex justify-between gap-4"><span>{name}</span><Money paisa={profit} className="font-semibold" /></span>
-              <span className="mt-1 block h-2 origin-left rounded-full bg-coriander" style={{ transform: `scaleX(${share})` }} />
+              <span className="mt-1 block h-2 origin-left rounded-full bg-leaf" style={{ transform: `scaleX(${share})` }} />
             </li>
           ))}
         </ul>
@@ -83,12 +83,12 @@ export function WeekStory() {
   }, [])
 
   return (
-    <section aria-labelledby="week-title" className="bg-coriander text-surface">
+    <section aria-labelledby="week-title" className="bg-coffee text-surface">
       <div className="mx-auto max-w-page px-4 py-24 md:px-6 lg:pt-32 lg:pb-0">
         <Headline id="week-title" className="max-w-menu text-5xl">A calmer week in your kitchen</Headline>
         <div className="mt-12 grid gap-12 lg:mt-0 lg:grid-cols-2 lg:gap-24">
           <div className="relative min-w-0">
-            <div aria-hidden="true" className="absolute inset-y-0 left-0 hidden w-1 rounded-full bg-surface/20 lg:block"><div className="fill size-full rounded-full bg-turmeric" /></div>
+            <div aria-hidden="true" className="absolute inset-y-0 left-0 hidden w-1 rounded-full bg-surface/20 lg:block"><div className="fill size-full rounded-full bg-latte" /></div>
             <ol ref={list} className="flex flex-col gap-16 lg:gap-0">
               {steps.map((step) => (
                 <li key={step.title} className="week-step flex min-w-0 flex-col justify-center gap-6 lg:pl-12">
