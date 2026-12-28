@@ -9,7 +9,7 @@ z.config({ jitless: true })
 
 export const units = ['kg', 'gram', 'litre', 'ml', 'piece', 'dozen', 'pack']
 export const categoryNames = ['rice', 'curry', 'barbecue', 'bread', 'sweets', 'drinks']
-export const themeNames = ['aubergine', 'coriander', 'indigo', 'brick', 'teal', 'charcoal']
+const themeNames = ['aubergine', 'coriander', 'indigo', 'brick', 'teal', 'charcoal']
 const HIGHEST_AMOUNT = 100_000_000
 
 // Some characters cannot be seen, such as a pasted zero-width space. A name needs at least one that can.
@@ -85,12 +85,15 @@ const recipeRow = z.object({
   quantity: z.number({ error: quantityMessage }).min(0.001, quantityMessage).max(100_000, 'Enter 100,000 or less.')
     .refine((value) => Math.abs(value * 1000 - Math.round(value * 1000)) < 1e-6, 'Use at most 3 decimal places.'),
 })
+const libraryPhotos = new Set(['', ...dishPhotos.map((photo) => photo.name)])
+// The name that the backend gave to an uploaded photo.
+const uploadedPhoto = /^upload-\d{1,15}-[\w-]{20,64}\.(webp|jpg|png)$/
 export const dishSchema = z.object({
   name: name('Enter the dish.'),
   category: oneOf(categoryNames, 'Choose a category.'),
   description: optionalText(300),
   // An empty name means no photo. The page then shows the drawing of the category.
-  photo: oneOf(['', ...dishPhotos.map((photo) => photo.name)], 'Choose a photo from the list.').default(''),
+  photo: z.string({ error: 'Choose a photo from the list.' }).refine((value) => libraryPhotos.has(value) || uploadedPhoto.test(value), 'Choose a photo from the list.').default(''),
   price_paisa: money.min(1, 'Enter a price above 0.'),
   portions_per_batch: wholeNumber(1, 1000, 'Enter a whole number from 1 to 1,000.'),
   packaging_cost_paisa: money,
@@ -108,7 +111,7 @@ export const menuItemSchema = z.object({ dish_id: id('Choose a dish.'), menu_dat
 export const limitSchema = z.object({ portion_limit: wholeNumber(0, 1000, 'Enter a whole number from 0 to 1,000.') })
 
 // Orders
-export const customerSchema = z.object({
+const customerSchema = z.object({
   customer_name: name('Enter your name.'),
   phone,
   address: z.string({ error: 'Enter your address.' }).trim().min(5, 'Enter your full address.').max(300, 'Use 300 characters or fewer.'),
@@ -140,21 +143,23 @@ export const addressSchema = z.object({ label: text(40, 'Give this address a nam
 export const cartItemSchema = z.object({ menu_item_id: id('Choose a dish.'), quantity: wholeNumber(1, 100, 'Enter 1 to 100 portions.') })
 export const cartSchema = z.object({ quantity: wholeNumber(1, 100, 'Enter 1 to 100 portions.') })
 export const checkoutSchema = customerSchema.extend({ instructions: optionalText(300).default(''), seen_total_paisa: wholeNumber(0, Number.MAX_SAFE_INTEGER, 'The total is missing.'), save_address: yesOrNo.default(false) })
-export const dishOrders = ['soonest', 'popular', 'newest', 'cheapest', 'dearest']
+const dishOrders = ['soonest', 'popular', 'newest', 'cheapest', 'dearest']
 // Everything in an address is text, so numbers are read from it.
 const pageNumber = (message) => z.string().regex(/^\d{1,9}$/, message).transform(Number).pipe(z.int().min(1, message))
 export const browseSchema = z.object({
   search: optionalText(80).default(''), category: oneOf(categoryNames, 'Choose a category.').optional(), date: date.optional(),
-  sort: oneOf(dishOrders, 'Choose an order.').default('soonest'), page: pageNumber('Choose a page.').default(1),
+  kitchen: z.string().max(100).optional(), sort: oneOf(dishOrders, 'Choose an order.').default('soonest'), page: pageNumber('Choose a page.').default(1),
 })
 export const beforeSchema = z.object({ before: pageNumber('Choose a place in the list.').optional() })
 export const customerOrdersSchema = beforeSchema.extend({ state: oneOf(['open', 'finished'], 'Choose open or finished.').optional() })
 
 // Messages
+export const kitchensSchema = z.object({ search: optionalText(80).default(''), page: pageNumber('Choose a page.').default(1) })
 export const conversationSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('support') }),
+  z.object({ kind: z.literal('kitchen'), kitchen_slug: z.string({ error: 'Choose a kitchen.' }).max(100, 'Choose a kitchen.') }),
   z.object({ kind: z.literal('order'), order_reference: z.string({ error: 'Choose an order.' }).max(20, 'Choose an order.') }),
-], { error: 'Choose support or an order.' })
+], { error: 'Choose support, a kitchen or an order.' })
 export const messageSchema = z.object({
   body: text(2000, 'Write a message.'),
   client_id: z.string({ error: 'The message has no id.' }).regex(/^[\w-]{8,64}$/, 'The message has no id.'),

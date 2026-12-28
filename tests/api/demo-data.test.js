@@ -37,7 +37,10 @@ test('demo data: two demo kitchens, twenty dishes with a photo, four weeks of or
   await hina.post('/api/auth/login').send({ email: 'hina@example.com', password: passwords['hina@example.com'] })
   const home = (await hina.get('/api/customer/home')).body
   expect([home.open_orders.length > 0, home.last_orders.length]).toEqual([true, 3])
-  expect((await hina.get('/api/conversations')).body).toMatchObject({ unread_count: 1, conversations: [{ kind: 'support' }, { kind: 'order' }] })
+  expect((await hina.get('/api/conversations')).body).toMatchObject({ conversations: [{ kind: 'support' }, { kind: 'order' }] })
+  expect((await hina.get('/api/notifications/counts')).body.messages).toBe(1)
+  // The kitchen has one new order and one new message.
+  expect((await ayesha.get('/api/notifications/counts')).body).toMatchObject({ notifications: 2, messages: 0 })
 
   const before = count('orders')
   expect(await createDemoData()).toBe(false)

@@ -3,6 +3,7 @@ import { all, one, run } from './connection.js'
 export const findKitchen = (id) => one('SELECT * FROM kitchens WHERE id = ?', id)
 export const findKitchenOfOwner = (ownerId) => one('SELECT * FROM kitchens WHERE owner_id = ?', ownerId)
 export const findKitchenBySlug = (slug) => one('SELECT * FROM kitchens WHERE slug = ?', slug)
+export const listOpenKitchens = () => all('SELECT * FROM kitchens WHERE is_active = 1 ORDER BY name COLLATE NOCASE')
 
 export const insertKitchen = (ownerId, name, slug) => run('INSERT INTO kitchens (owner_id, name, slug) VALUES (?, ?, ?)', ownerId, name, slug)
 
@@ -10,6 +11,11 @@ export const updateKitchen = (id, values) => run(
   'UPDATE kitchens SET name = ?, phone = ?, area = ?, delivery_fee_paisa = ?, closing_time = ?, menu_theme = ? WHERE id = ?',
   values.name, values.phone, values.area, values.delivery_fee_paisa, values.closing_time, values.menu_theme, id,
 )
+/** What a new kitchen has already done. */
+export const findFirstSteps = (id) => one(`
+  SELECT EXISTS (SELECT 1 FROM ingredients WHERE kitchen_id = k.id AND is_hidden = 0) AS ingredients, EXISTS (SELECT 1 FROM dishes WHERE kitchen_id = k.id AND is_hidden = 0) AS dish,
+    k.phone <> '' AS details, EXISTS (SELECT 1 FROM menu_items WHERE kitchen_id = k.id) AS menu
+  FROM kitchens k WHERE k.id = ?`, id)
 export const setPlan = (id, plan) => run('UPDATE kitchens SET plan = ? WHERE id = ?', plan, id)
 export const setActive = (id, isActive) => run('UPDATE kitchens SET is_active = ? WHERE id = ?', isActive ? 1 : 0, id)
 /** Its dishes and prices are examples, and the website says so. */

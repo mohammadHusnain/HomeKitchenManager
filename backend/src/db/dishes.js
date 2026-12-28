@@ -4,6 +4,7 @@ export const listDishes = (kitchenId) => all('SELECT * FROM dishes WHERE kitchen
 export const findDish = (kitchenId, id) => one('SELECT * FROM dishes WHERE kitchen_id = ? AND id = ?', kitchenId, id)
 export const findDishByName = (kitchenId, name) => one('SELECT id FROM dishes WHERE kitchen_id = ? AND name = ? AND is_hidden = 0', kitchenId, name)
 export const countActiveDishes = (kitchenId) => one('SELECT COUNT(*) AS count FROM dishes WHERE kitchen_id = ? AND is_hidden = 0', kitchenId).count
+export const listPhotoNames = (kitchenId) => all("SELECT photo FROM dishes WHERE kitchen_id = ? AND photo <> ''", kitchenId).map((row) => row.photo)
 
 const recipeRows = `
   SELECT r.dish_id, r.ingredient_id, i.name AS ingredient_name, i.unit, i.unit_price_paisa, r.quantity, i.is_hidden

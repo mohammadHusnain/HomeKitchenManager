@@ -181,6 +181,8 @@ export async function createDemoData() {
       const account = createCustomer(hashes.at(-1))
       const made = kitchens.map((plan, index) => createKitchen(plan, hashes[index]))
       made.forEach((row, index) => fillKitchen(row, account, kitchens[index], now))
+      // The kitchens have seen everything before this evening.
+      for (const { kitchen } of made) readAll({ id: kitchen.owner_id })
       addTalks(made[0], account, now)
       clock.now = at(addDays(now, -1), '19:02')
       receiveMessage({ name: 'Sana Malik', email: 'sana@example.com', message: 'Can I use this for my home bakery? I sell cakes by order.' })

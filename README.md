@@ -1,10 +1,10 @@
 # Home Kitchen Manager
 
-A website for people who cook at home and sell their food. The cook enters recipes and ingredient prices, and sees what each portion costs and earns. They plan a weekly menu, send customers one link, and answer the orders that come in. A report shows the profit of every week.
+A website for people who cook at home and sell their food. The cook enters dishes with their own photos, recipes and ingredient prices, and sees what each portion costs and earns. They plan a weekly menu, send customers one link, and answer the orders that come in. A report shows the profit of every week.
 
 This is a final year project. It runs on one computer. It never takes real payments, and all demo data is fictional.
 
-Customers can order as a guest with the link of a kitchen. Or they make an account and use the **customer portal**: all kitchens in one menu, one cart, live tracking, and messages with the cook and the support team.
+Customers can order as a guest with the link of a kitchen. Or they make an account and use the **customer portal**: all kitchens in one menu, one cart, live tracking, and messages with any cook, before or after an order, and the support team.
 
 ## What you need
 

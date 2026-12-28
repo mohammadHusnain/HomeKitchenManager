@@ -1,7 +1,7 @@
-// Messages between a customer and the staff: the kitchen's owner for an order, the admin for support.
+// Messages between a customer and the staff: the kitchen's owner, or the admin for support.
 import { afterSaving, transaction } from '../db/connection.js'
-import { countUnread, findChatMessage, findConversation, findOrderConversation, findSupportConversation, insertChatMessage, insertConversation, listChatMessages, listConversations, setRead } from '../db/conversations.js'
-import { findKitchenOfOwner } from '../db/kitchens.js'
+import { findChatMessage, findConversation, findKitchenConversation, findOrderConversation, findSupportConversation, insertChatMessage, insertConversation, listChatMessages, listConversations, setRead } from '../db/conversations.js'
+import { findKitchenBySlug, findKitchenOfOwner } from '../db/kitchens.js'
 import { markConversationRead } from '../db/notifications.js'
 import { findOrderByReference } from '../db/orders.js'
 import { listUserIds } from '../db/users.js'
@@ -19,7 +19,7 @@ const allowMessage = createLimiter(20, 10_000)
 /** Which side of a conversation this person is on. null means that it is none of their business. */
 function sideOf(user, conversation) {
   if (user.role === 'customer') return conversation.customer_id === user.id ? 'customer' : null
-  if (user.role === 'owner') return conversation.kind === 'order' && conversation.owner_id === user.id ? 'staff' : null
+  if (user.role === 'owner') return conversation.owner_id === user.id ? 'staff' : null
   return conversation.kind === 'support' ? 'staff' : null
 }
 
@@ -31,7 +31,7 @@ function open(user, id) {
   return { conversation, side }
 }
 
-const staffOf = (conversation) => (conversation.kind === 'order' ? [conversation.owner_id] : listUserIds('admin'))
+const staffOf = (conversation) => (conversation.kind === 'support' ? listUserIds('admin') : [conversation.owner_id])
 const everyoneIn = (conversation) => [conversation.customer_id, ...staffOf(conversation)]
 
 const messageView = ({ id, conversation_id, side, client_id, body, created_at }) => ({ id, conversation_id, side, client_id, body, created_at })
@@ -42,6 +42,7 @@ function view(row, side) {
   return {
     id: row.id, kind: row.kind, my_side: side,
     contact: isCustomer ? { name: row.kitchen_name ?? supportTeam, picture_url: '' } : { name: row.customer_name, picture_url: row.customer_picture },
+    kitchen_slug: row.kitchen_slug,
     order: row.kind === 'order' ? { id: row.order_id, reference: row.order_reference, status: row.order_status, delivery_date: row.delivery_date } : null,
     last_message: row.last_body === null ? null : { id: row.last_message_id, body: row.last_body.slice(0, 120), side: row.last_side, created_at: row.last_at },
     // The other side has read up to here.
@@ -55,15 +56,21 @@ export function list(user, before = NEWEST) {
   const rows = listConversations(user, before, CONVERSATIONS + 1)
   const page = rows.slice(0, CONVERSATIONS)
   const side = user.role === 'customer' ? 'customer' : 'staff'
-  return { conversations: page.map((row) => view(row, side)), unread_count: countUnread(user), next_before: rows.length > CONVERSATIONS ? page.at(-1).last_message_id : null }
+  return { conversations: page.map((row) => view(row, side)), next_before: rows.length > CONVERSATIONS ? page.at(-1).last_message_id : null }
 }
 
-/** Finds the conversation about support or about one order, or makes it. */
-export const start = (user, { kind, order_reference }) => transaction(() => {
+/** Finds the conversation with support, with a kitchen or about one order, or makes it. */
+export const start = (user, { kind, kitchen_slug, order_reference }) => transaction(() => {
+  if (kind !== 'order' && user.role !== 'customer') throw new AppError(403, 'NOT_ALLOWED', 'Your account cannot open this page.')
   if (kind === 'support') {
-    if (user.role !== 'customer') throw new AppError(403, 'NOT_ALLOWED', 'Your account cannot open this page.')
     const known = findSupportConversation(user.id)
     return view(known ?? findConversation(insertConversation({ kind, customer_id: user.id })), 'customer')
+  }
+  if (kind === 'kitchen') {
+    const kitchen = findKitchenBySlug(kitchen_slug)
+    if (!kitchen?.is_active) throw notFound('kitchen')
+    const known = findKitchenConversation(user.id, kitchen.id)
+    return view(known ?? findConversation(insertConversation({ kind, customer_id: user.id, kitchen_id: kitchen.id })), 'customer')
   }
   const order = findOrderByReference(order_reference)
   const isMine = order && (user.role === 'customer' ? order.customer_id === user.id : user.role === 'owner' && order.kitchen_id === findKitchenOfOwner(user.id).id)
@@ -92,17 +99,16 @@ export const send = (user, id, { body, client_id }) => transaction(() => {
   if (!allowMessage(user.id)) throw new AppError(429, 'TOO_MANY_ATTEMPTS', 'Too many attempts. Please wait and try again.')
   const message = messageView(insertChatMessage({ conversation_id: conversation.id, sender_id: user.id, side, client_id, body, created_at: clock.now().toISOString() }))
   afterSaving(() => tell(everyoneIn(conversation), 'message:new', { message }))
-  if (side === 'staff') {
-    const text = conversation.kind === 'order' ? `${conversation.kitchen_name} wrote to you about order ${conversation.order_reference}.` : 'The support team wrote to you.'
-    notify(conversation.customer_id, text, { conversation_id: conversation.id })
-  }
+  const from = side === 'customer' ? conversation.customer_name : conversation.kitchen_name ?? 'The support team'
+  const about = conversation.kind === 'order' ? ` about order ${conversation.order_reference}` : ''
+  for (const receiver of side === 'customer' ? staffOf(conversation) : [conversation.customer_id]) notify(receiver, `${from} wrote to you${about}.`, { conversation_id: conversation.id })
   return message
 })
 
 export const markRead = (user, id, messageId) => transaction(() => {
   const { conversation, side } = open(user, id)
   setRead(conversation.id, side, messageId)
-  if (side === 'customer') markConversationRead(user.id, conversation.id)
+  markConversationRead(user.id, conversation.id)
   const now = findConversation(conversation.id)
   afterSaving(() => tell(everyoneIn(conversation), 'message:read', { conversation_id: conversation.id, side, message_id: side === 'customer' ? now.customer_read_id : now.staff_read_id }))
 })

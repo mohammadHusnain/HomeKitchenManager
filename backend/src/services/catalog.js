@@ -1,13 +1,17 @@
 // The dishes of all kitchens together, for the landing page and the customer portal.
 import { categoryNames } from '../../../shared/schemas.js'
 import { addDays, closesAt, isClosed } from '../../../shared/dates.js'
-import { findKitchen } from '../db/kitchens.js'
+import { findKitchen, findKitchenBySlug, listOpenKitchens } from '../db/kitchens.js'
 import { listMenusOfOpenKitchens, listMostOrdered } from '../db/menu.js'
 import { clock, today } from '../lib/clock.js'
+import { notFound } from '../lib/errors.js'
 import { isMonthFull } from './kitchens.js'
 
 const LONGEST_LIST = 60
 const PAGE = 12
+
+/** What customers see of a kitchen. */
+const kitchenView = ({ name, slug, area, delivery_fee_paisa, is_demo }) => ({ name, slug, area, delivery_fee_paisa, is_demo: Boolean(is_demo) })
 
 /**
  * Every dish that a customer can order in the next seven days, once, with all its open days.
@@ -33,7 +37,7 @@ function openDishes() {
     if (!dishes.has(item.dish_id)) dishes.set(item.dish_id, {
       dish_id: item.dish_id, dish_name: item.dish_name, category: item.category, description: item.description, photo: item.photo,
       price_paisa: item.price_paisa, popularity: place.get(item.dish_id) ?? null,
-      kitchen: { name: kitchen.name, slug: kitchen.slug, area: kitchen.area, delivery_fee_paisa: kitchen.delivery_fee_paisa, is_demo: Boolean(kitchen.is_demo) },
+      kitchen: kitchenView(kitchen),
       days: [],
     })
     dishes.get(item.dish_id).days.push({
@@ -60,20 +64,39 @@ const orders = {
 /** Whatever the order is, sold out dishes come last. */
 const sorted = (dishes, order) => dishes.toSorted((a, b) => (a.portions_left === 0) - (b.portions_left === 0) || orders[order](a, b) || a.dish_id - b.dish_id)
 
-/** One page of the portal's menu. With a day, each dish shows that day. */
-export function browse({ search, category, date, sort, page }) {
+/** Every typed word must be somewhere in the text. */
+const finder = (search) => {
   const words = search.toLowerCase().split(/\s+/).filter(Boolean)
+  return (...texts) => words.every((word) => texts.join(' ').toLowerCase().includes(word))
+}
+const pageOf = (rows, page) => ({ rows: rows.slice((page - 1) * PAGE, page * PAGE), count: { total: rows.length, page, pages: Math.max(1, Math.ceil(rows.length / PAGE)) } })
+
+/** One page of the portal's menu, of all kitchens or of one. With a day, each dish shows that day. */
+export function browse({ search, category, date, kitchen: slug, sort, page }) {
+  const kitchen = slug === undefined ? null : findKitchenBySlug(slug)
+  if (kitchen !== null && !kitchen?.is_active) throw notFound('kitchen')
+  const fits = finder(search)
   const found = openDishes()
-    .filter((dish) => {
-      const text = `${dish.dish_name} ${dish.description} ${dish.kitchen.name} ${dish.kitchen.area}`.toLowerCase()
-      return (!category || dish.category === category) && words.every((word) => text.includes(word))
-    })
+    .filter((dish) => (!kitchen || dish.kitchen.slug === kitchen.slug) && (!category || dish.category === category) && fits(dish.dish_name, dish.description, dish.kitchen.name, dish.kitchen.area))
     .flatMap((dish) => {
       if (!date) return [dish]
       const days = dish.days.filter((day) => day.date === date)
       return days.length > 0 ? [{ ...dish, ...days[0] }] : []
     })
-  return { dishes: sorted(found, sort).slice((page - 1) * PAGE, page * PAGE), total: found.length, page, pages: Math.max(1, Math.ceil(found.length / PAGE)) }
+  const { rows, count } = pageOf(sorted(found, sort), page)
+  return { kitchen: kitchen && kitchenView(kitchen), dishes: rows, ...count }
+}
+
+/** Every kitchen that is switched on, those with dishes to order first. */
+export function listKitchens({ search, page }) {
+  const fits = finder(search)
+  const dishes = Map.groupBy(openDishes(), (dish) => dish.kitchen.slug)
+  const kitchens = listOpenKitchens().filter((kitchen) => fits(kitchen.name, kitchen.area)).map((kitchen) => {
+    const own = dishes.get(kitchen.slug) ?? []
+    return { ...kitchenView(kitchen), dish_count: own.length, dishes: own.slice(0, 3).map(({ dish_name, category, photo }) => ({ dish_name, category, photo })) }
+  })
+  const { rows, count } = pageOf(kitchens.toSorted((a, b) => (b.dish_count > 0) - (a.dish_count > 0)), page)
+  return { kitchens: rows, ...count }
 }
 
 /** The dish lists of the portal's first page. */

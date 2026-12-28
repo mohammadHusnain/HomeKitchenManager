@@ -90,7 +90,7 @@ test('the dishes, prices and photos are the ones of the backend', async ({ page 
   await expect(cards.first()).toBeVisible()
   expect(dishes.length).toBeGreaterThanOrEqual(20)
   await expect(cards).toHaveCount(dishes.length)
-  const shown = await cards.evaluateAll((list) => list.map((card) => [card.querySelector('h3').textContent, card.textContent.match(/Rs [\d,.]*\d/)[0], card.querySelector('img')?.src.match(/assets\/(.+?)-960/)[1] ?? '']))
+  const shown = await cards.evaluateAll((list) => list.map((card) => [card.querySelector('h3').textContent, card.textContent.match(/Rs [\d,.]*\d/)[0], card.querySelector('img')?.src.match(/assets\/.+?(?=-960)|uploads\/.+/)[0].replace(/^\w+\//, '') ?? '']))
   const saved = dishes.map((dish) => [dish.dish_name, `Rs ${(dish.price_paisa / 100).toLocaleString('en-US')}`, dish.photo])
   expect(shown.map(String).sort()).toEqual(saved.map(String).sort())
   // The prices of demo kitchens are never shown as real ones.

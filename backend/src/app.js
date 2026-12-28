@@ -13,8 +13,10 @@ import { adminRoutes } from './routes/admin.js'
 import { auth } from './routes/auth.js'
 import { conversationRoutes } from './routes/conversations.js'
 import { customerRoutes } from './routes/customer.js'
+import { notificationRoutes } from './routes/notifications.js'
 import { dishRoutes, ingredientRoutes, kitchenRoutes, menuRoutes, orderRoutes, reportRoutes } from './routes/owner.js'
 import { open } from './routes/public.js'
+import { uploads } from './services/photos.js'
 
 /** Which files, scripts and pages the browser may use: only our own. */
 const securityHeaders = helmet({
@@ -65,8 +67,11 @@ export function createApp({ hasLimits = true } = {}) {
   app.use('/api/admin', requireAdmin, adminRoutes)
   app.use('/api/customer', requireCustomer, customerRoutes)
   app.use('/api/conversations', requireLogin, conversationRoutes)
+  app.use('/api/notifications', requireLogin, notificationRoutes)
   app.use('/api', () => { throw new AppError(404, 'NOT_FOUND', 'This address does not exist.') })
 
+  // A photo never changes, because every upload gets a new name.
+  app.use('/uploads', express.static(uploads, { index: false, immutable: true, maxAge: '1y' }))
   serveFrontend(app)
   app.use(handleErrors)
   return app

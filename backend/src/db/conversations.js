@@ -1,7 +1,7 @@
 import { all, one, run } from './connection.js'
 
 const rows = `
-  SELECT c.*, u.name AS customer_name, u.picture_url AS customer_picture, k.name AS kitchen_name, k.owner_id,
+  SELECT c.*, u.name AS customer_name, u.picture_url AS customer_picture, k.name AS kitchen_name, k.slug AS kitchen_slug, k.owner_id,
     o.reference AS order_reference, o.status AS order_status, o.delivery_date,
     m.body AS last_body, m.side AS last_side, m.created_at AS last_at
   FROM conversations c JOIN users u ON u.id = c.customer_id
@@ -9,6 +9,7 @@ const rows = `
 
 export const findConversation = (id) => one(`${rows} WHERE c.id = ?`, id)
 export const findSupportConversation = (customerId) => one(`${rows} WHERE c.customer_id = ? AND c.kind = 'support'`, customerId)
+export const findKitchenConversation = (customerId, kitchenId) => one(`${rows} WHERE c.customer_id = ? AND c.kitchen_id = ? AND c.kind = 'kitchen'`, customerId, kitchenId)
 export const findOrderConversation = (orderId) => one(`${rows} WHERE c.order_id = ?`, orderId)
 
 export const insertConversation = ({ kind, customer_id, kitchen_id = null, order_id = null }) => Number(
@@ -18,7 +19,7 @@ export const insertConversation = ({ kind, customer_id, kitchen_id = null, order
 // Which conversations a person sees in the list. One without messages is not shown.
 const seenBy = {
   customer: 'c.last_message_id > 0 AND c.customer_id = ?',
-  owner: "c.kind = 'order' AND c.last_message_id > 0 AND c.kitchen_id = (SELECT id FROM kitchens WHERE owner_id = ?)",
+  owner: 'c.last_message_id > 0 AND c.kitchen_id = (SELECT id FROM kitchens WHERE owner_id = ?)',
   // The admin's own id is only here so that all three have one value.
   admin: "c.kind = 'support' AND c.last_message_id > 0 AND ? > 0",
 }

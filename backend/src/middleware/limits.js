@@ -26,6 +26,7 @@ export function addLimits(app) {
   app.put('/api/customer/password', limit(10, 15, (status) => status === 400))
   app.post('/api/customer/orders', limit(20, 15, (status) => status === 201))
   app.post('/api/public/kitchens/:slug/orders', limit(20, 15, (status) => status === 201))
+  app.post('/api/dishes/photo', limit(60, 15, (status) => status === 201))
   app.use('/api/public/orders/:code', limit(20, 15, (status) => status === 404))
   app.post('/api/public/contact', limit(5, 60, (status) => status === 201))
 }

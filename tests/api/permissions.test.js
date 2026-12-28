@@ -4,7 +4,7 @@ import { addDish, addIngredient, addToMenu, address, dishOf, expectError, newAdm
 
 const ownerApis = [
   ['get', '/ingredients'], ['post', '/ingredients'], ['put', '/ingredients/1'], ['delete', '/ingredients/1'],
-  ['get', '/dishes'], ['post', '/dishes'], ['get', '/dishes/1'], ['put', '/dishes/1'], ['delete', '/dishes/1'], ['get', '/dishes/1/suggested-price?margin=40'],
+  ['get', '/dishes'], ['post', '/dishes'], ['post', '/dishes/photo'], ['get', '/dishes/1'], ['put', '/dishes/1'], ['delete', '/dishes/1'], ['get', '/dishes/1/suggested-price?margin=40'],
   ['get', '/menu'], ['post', '/menu'], ['put', '/menu/1'], ['delete', '/menu/1'], ['post', '/menu/copy-last-week'],
   ['get', '/orders'], ['get', '/orders/1'], ['patch', '/orders/1/status'], ['patch', '/orders/1/payment'],
   ['get', '/reports/dashboard'], ['get', '/reports/weekly'], ['get', '/reports/weekly.csv'],
@@ -12,13 +12,12 @@ const ownerApis = [
 ]
 const adminApis = [['get', '/admin/overview'], ['get', '/admin/messages'], ['get', '/admin/kitchens'], ['patch', '/admin/kitchens/1/active']]
 const customerApis = [
-  ['get', '/customer/home'], ['get', '/customer/dishes'], ['get', '/customer/cart'], ['post', '/customer/cart'], ['delete', '/customer/cart'], ['put', '/customer/cart/1'], ['delete', '/customer/cart/1'],
+  ['get', '/customer/home'], ['get', '/customer/dishes'], ['get', '/customer/kitchens'], ['get', '/customer/cart'], ['post', '/customer/cart'], ['delete', '/customer/cart'], ['put', '/customer/cart/1'], ['delete', '/customer/cart/1'],
   ['get', '/customer/orders'], ['post', '/customer/orders'], ['get', '/customer/orders/HK-1'], ['post', '/customer/orders/HK-1/cancel'],
   ['get', '/customer/profile'], ['put', '/customer/profile'], ['post', '/customer/addresses'], ['put', '/customer/addresses/1'], ['delete', '/customer/addresses/1'], ['put', '/customer/password'],
-  ['get', '/customer/notifications'], ['post', '/customer/notifications/read'],
 ]
 const messageApis = [['get', '/conversations'], ['post', '/conversations'], ['get', '/conversations/1/messages'], ['post', '/conversations/1/messages'], ['post', '/conversations/1/read']]
-const loggedInApis = [['post', '/auth/logout'], ['get', '/auth/me'], ...messageApis]
+const loggedInApis = [['post', '/auth/logout'], ['get', '/auth/me'], ['get', '/notifications'], ['get', '/notifications/counts'], ['post', '/notifications/read'], ...messageApis]
 const publicApis = [
   ['post', '/auth/signup'], ['post', '/auth/login'], ['post', '/auth/register'], ['post', '/auth/resend-verification'], ['post', '/auth/verify-email'], ['post', '/auth/forgot-password'], ['post', '/auth/reset-password'],
   ['get', '/auth/options'], ['get', '/auth/google'], ['get', '/auth/google/callback'],
@@ -32,7 +31,7 @@ beforeAll(async () => {
   [owner, other, admin, customer] = [await newOwner(), await newOwner(), await newAdmin(), await newCustomer()]
 })
 
-test('the list above holds all 71 operations of the contract', () => expect(all).toHaveLength(71))
+test('the list above holds all 74 operations of the contract', () => expect(all).toHaveLength(74))
 
 test.each([...ownerApis, ...adminApis, ...customerApis, ...loggedInApis])('T12: %s %s needs a login', async (method, path) => {
   expectError(await newBrowser()[method](`/api${path}`), 401, 'NOT_LOGGED_IN')

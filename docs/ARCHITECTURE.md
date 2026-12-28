@@ -59,7 +59,7 @@ HomeKitchenManager-FYP/
   backend/src/    routes, middleware, services, live, db, lib
   shared/         costing.js, dates.js, order-status.js, photos.js, plans.js, schemas.js
   tests/          unit, api and e2e (browser) tests
-  data/           SQLite file, secrets and saved emails, created on first run, ignored by Git
+  data/           SQLite file, uploaded photos, secrets and saved emails, created on first run, ignored by Git
   docs/           PRD, blueprint, decisions, reports, learning notes
   DESIGN.md       design rules (Stage 2)
 ```
@@ -83,7 +83,7 @@ Every page is its own file. `lazy-pages.js` knows which files and data the first
 | 9 | Dashboard | `/app` | Owner | What to do today, then the week's profit | StatNumber, Card, StatusBadge | `GET /reports/dashboard` |
 | 10 | Ingredients | `/app/ingredients` | Owner | Keep ingredient prices | Table, Dialog, Money, EmptyState | `GET`, `POST /ingredients`; `PUT`, `DELETE /ingredients/:id` |
 | 11 | Dishes | `/app/dishes` | Owner | Compare cost, price, profit and margin | DishPhoto, PriceBar, Badge | `GET /dishes`; `DELETE /dishes/:id` |
-| 12 | Dish editor | `/app/dishes/:id` | Owner | Edit a recipe and see its cost live | Field, PhotoPicker, NumberInput, PriceBar, Alert | `POST /dishes`; `GET`, `PUT /dishes/:id`; `GET /dishes/:id/suggested-price`; `GET /ingredients` |
+| 12 | Dish editor | `/app/dishes/:id` | Owner | Edit a recipe and see its cost live | Field, PhotoPicker, NumberInput, PriceBar, Alert | `POST /dishes`; `GET`, `PUT /dishes/:id`; `GET /dishes/:id/suggested-price`; `GET /ingredients`; `POST /dishes/photo` |
 | 13 | Weekly menu | `/app/menu` | Owner | Plan Monday to Sunday and share the link | WeekGrid, NumberInput, Toast | `GET`, `POST /menu`; `PUT`, `DELETE /menu/:id`; `POST /menu/copy-last-week`; `GET /dishes` |
 | 14 | Orders | `/app/orders` | Owner | Move orders through the statuses | Table, StatusBadge, Drawer, ConfirmDialog | `GET /orders`; `GET /orders/:id`; `PATCH /orders/:id/status`; `PATCH /orders/:id/payment` |
 | 15 | Profit report | `/app/reports` | Owner | See profit by dish for a week | StatNumber, PriceBar, Table, Recharts chart | `GET /reports/weekly`; `GET /reports/weekly.csv` |
@@ -96,15 +96,17 @@ The customer portal (D117) has five pages in its menu. Cart, checkout and one or
 | No. | Page | Address | Who | Purpose | Main components | APIs |
 | --- | --- | --- | --- | --- | --- | --- |
 | 19 | Home | `/portal` | Customer | Current orders, dishes for the next days, last orders | OrderCards, DishGrid | `GET /customer/home` |
-| 20 | Menu | `/portal/menu` | Customer | Search and filter all dishes, add to the cart | DishGrid, Tabs, Input, Select | `GET /customer/dishes`; `POST /customer/cart` |
+| 20 | Menu | `/portal/menu`, `/portal/menu/kitchens`, `/portal/menu/kitchens/:slug` | Customer | Search all dishes, see every kitchen and the menu of one, ask its cook, add to the cart | DishGrid, SearchInput, Select | `GET /customer/dishes`; `GET /customer/kitchens`; `POST /customer/cart`; `POST /conversations` |
 | 21 | Orders | `/portal/orders`, `/portal/orders/cart`, `/portal/orders/checkout`, `/portal/orders/:reference` | Customer | Cart, checkout, history, live tracking | OrderCards, OrderSteps, TotalRows, ConfirmDialog | `/customer/cart`, `/customer/orders` and what is below them |
-| 22 | Messages | `/portal/messages`; owner `/app/messages`; admin `/admin/support` | Customer, owner, admin | Write with the kitchen or with support. One page for all three | Conversation, Avatar | `/conversations` and what is below it, `/live` |
+| 22 | Messages | `/portal/messages`; owner `/app/messages`; admin `/admin/support` | Customer, owner, admin | Write with a kitchen, before or after an order, or with support. One page for all three | Conversation, Avatar | `/conversations` and what is below it, `/live` |
 | 23 | Profile | `/portal/profile` | Customer | Name, phone, addresses, password, log out | Field, Dialog, Avatar | `/customer/profile`, `/customer/addresses`, `/customer/password` |
 
-Around it are the small pages for accounts: `/join`, `/verify-email`, `/forgot-password` and `/reset-password`. The bell is in the bar of every portal page and uses `/customer/notifications`.
+Around it are the small pages for accounts: `/join`, `/verify-email`, `/forgot-password` and `/reset-password`. The bell is in the bar of every page after a login, for all three roles. Its list is loaded from `/notifications` when it is opened.
+
+**One question for each need.** Every page after a login asks two small things for its frame: `GET /auth/me` and `GET /notifications/counts`. The page itself then asks for its own data, once. `tests/e2e/requests.spec.js` counts the requests of all these pages and fails when there is one more.
 
 - A new dish uses the dish editor at `/app/dishes/new`, so it is not a 19th page.
-- The app and admin layouts also use `GET /auth/me` and `POST /auth/logout` on every page.
+- The layouts after a login also use `GET /auth/me`, `GET /notifications/counts` and `POST /auth/logout`.
 - A "not found" page and the developer-only `/dev/components` gallery exist, but are not counted.
 
 ## 4. User journeys
@@ -209,7 +211,8 @@ T1 to T12 are the PRD's test cases. X1 to X12 are extra tests for "Done when" li
 | F10 Plans and admin | 3, 4, 16, 17, 18 | `/kitchen`, `/kitchen/demo-upgrade`, `/admin/overview`, `/admin/messages`, `/admin/kitchens`, `/admin/kitchens/:id/active`, `/public/contact` | kitchens, orders, contact_messages | T11, X11, X12 |
 | F11 Customer accounts | 6, 23 | `/auth/register`, `/auth/verify-email`, `/auth/reset-password`, `/auth/google`, `/customer/profile`, `/customer/addresses` | users, sessions, email_tokens, customer_addresses | `api/customer-accounts`, `e2e/portal` |
 | F12 Portal orders | 19, 20, 21 | `/customer/home`, `/customer/dishes`, `/customer/cart`, `/customer/orders` | cart_items, orders, order_items, order_status_history | `api/customer-orders`, `e2e/portal` |
-| F13 Messages and notifications | 22 | `/conversations`, `/customer/notifications`, `/live` | conversations, chat_messages, notifications | `api/live`, `e2e/portal` |
+| F13 Messages and notifications | 22 | `/conversations`, `/notifications`, `/live` | conversations, chat_messages, notifications | `api/live`, `e2e/portal` |
+| F14 Kitchens and own photos | 12, 20, 22 | `/customer/kitchens`, `/dishes/photo`, `/conversations` | kitchens, dishes, conversations; files in `data/uploads` | `api/marketplace`, `e2e/portal` |
 
 Pages 1 (Landing) and 2 (How it works) explain the product. They belong to no single feature. Page 1 reads the dishes that are on sale with `GET /public/dishes` (`services/catalog.js`). Its cards open the kitchen's own menu at `/k/:slug?add=<menu dish>`, because every kitchen takes its own orders. Page 2 calls no API.
 
@@ -296,13 +299,16 @@ Pages 1 (Landing) and 2 (How it works) explain the product. They belong to no si
 | 62 | `PUT /customer/addresses/:id` | 401 | Yes | 403 | 403 |
 | 63 | `DELETE /customer/addresses/:id` | 401 | Yes | 403 | 403 |
 | 64 | `PUT /customer/password` | 401 | Yes | 403 | 403 |
-| 65 | `GET /customer/notifications` | 401 | Yes | 403 | 403 |
-| 66 | `POST /customer/notifications/read` | 401 | Yes | 403 | 403 |
-| 67 | `GET /conversations` | 401 | Own | Own orders | Support only |
-| 68 | `POST /conversations` | 401 | Own | Own orders | Support only |
-| 69 | `GET /conversations/:id/messages` | 401 | Own | Own orders | Support only |
-| 70 | `POST /conversations/:id/messages` | 401 | Own | Own orders | Support only |
-| 71 | `POST /conversations/:id/read` | 401 | Own | Own orders | Support only |
+| 65 | `GET /notifications` | 401 | Yes | Yes | Yes |
+| 66 | `POST /notifications/read` | 401 | Yes | Yes | Yes |
+| 67 | `GET /conversations` | 401 | Own | Own kitchen | Support only |
+| 68 | `POST /conversations` | 401 | Own | Own kitchen | Support only |
+| 69 | `GET /conversations/:id/messages` | 401 | Own | Own kitchen | Support only |
+| 70 | `POST /conversations/:id/messages` | 401 | Own | Own kitchen | Support only |
+| 71 | `POST /conversations/:id/read` | 401 | Own | Own kitchen | Support only |
+| 72 | `POST /dishes/photo` | 401 | 403 | Yes | 403 |
+| 73 | `GET /customer/kitchens` | 401 | Yes | 403 | 403 |
+| 74 | `GET /notifications/counts` | 401 | Yes | Yes | Yes |
 
 - A customer only ever reaches their own cart, orders, addresses and notifications. Something of another customer gives 404.
 - A conversation gives 404 to everybody who is not one of its two sides. Another kitchen's owner and the admin are strangers to a conversation about an order.
@@ -695,7 +701,7 @@ CREATE INDEX cart_items_menu_item ON cart_items (menu_item_id);
 -- Every conversation has two sides: the customer and the staff. The staff is the kitchen's owner for an order, and the admin for support.
 CREATE TABLE conversations (
   id               INTEGER PRIMARY KEY,
-  kind             TEXT NOT NULL CHECK (kind IN ('support', 'order')),
+  kind             TEXT NOT NULL CHECK (kind IN ('support', 'kitchen', 'order')),
   customer_id      INTEGER NOT NULL REFERENCES users(id),
   kitchen_id       INTEGER REFERENCES kitchens(id),
   order_id         INTEGER UNIQUE REFERENCES orders(id),
@@ -703,9 +709,10 @@ CREATE TABLE conversations (
   customer_read_id INTEGER NOT NULL DEFAULT 0,
   staff_read_id    INTEGER NOT NULL DEFAULT 0,
   last_message_id  INTEGER NOT NULL DEFAULT 0,
-  CHECK ((kind = 'order') = (order_id IS NOT NULL AND kitchen_id IS NOT NULL))
+  CHECK ((kind <> 'support') = (kitchen_id IS NOT NULL) AND (kind = 'order') = (order_id IS NOT NULL))
 ) STRICT;
 CREATE UNIQUE INDEX conversations_support ON conversations (customer_id) WHERE kind = 'support';
+CREATE UNIQUE INDEX conversations_with_kitchen ON conversations (customer_id, kitchen_id) WHERE kind = 'kitchen';
 CREATE INDEX conversations_customer ON conversations (customer_id, last_message_id);
 CREATE INDEX conversations_kitchen ON conversations (kitchen_id, last_message_id);
 

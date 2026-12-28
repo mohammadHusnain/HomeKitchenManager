@@ -162,7 +162,7 @@ CREATE INDEX IF NOT EXISTS cart_items_menu_item ON cart_items (menu_item_id);
 -- Every conversation has two sides: the customer and the staff. The staff is the kitchen's owner for an order, and the admin for support.
 CREATE TABLE IF NOT EXISTS conversations (
   id               INTEGER PRIMARY KEY,
-  kind             TEXT NOT NULL CHECK (kind IN ('support', 'order')),
+  kind             TEXT NOT NULL CHECK (kind IN ('support', 'kitchen', 'order')),
   customer_id      INTEGER NOT NULL REFERENCES users(id),
   kitchen_id       INTEGER REFERENCES kitchens(id),
   order_id         INTEGER UNIQUE REFERENCES orders(id),
@@ -170,9 +170,10 @@ CREATE TABLE IF NOT EXISTS conversations (
   customer_read_id INTEGER NOT NULL DEFAULT 0,
   staff_read_id    INTEGER NOT NULL DEFAULT 0,
   last_message_id  INTEGER NOT NULL DEFAULT 0,
-  CHECK ((kind = 'order') = (order_id IS NOT NULL AND kitchen_id IS NOT NULL))
+  CHECK ((kind <> 'support') = (kitchen_id IS NOT NULL) AND (kind = 'order') = (order_id IS NOT NULL))
 ) STRICT;
 CREATE UNIQUE INDEX IF NOT EXISTS conversations_support ON conversations (customer_id) WHERE kind = 'support';
+CREATE UNIQUE INDEX IF NOT EXISTS conversations_with_kitchen ON conversations (customer_id, kitchen_id) WHERE kind = 'kitchen';
 CREATE INDEX IF NOT EXISTS conversations_customer ON conversations (customer_id, last_message_id);
 CREATE INDEX IF NOT EXISTS conversations_kitchen ON conversations (kitchen_id, last_message_id);
 

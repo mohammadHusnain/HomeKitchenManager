@@ -4,10 +4,9 @@ import * as rules from '../../../shared/schemas.js'
 import { check } from '../lib/check.js'
 import { startSession } from '../middleware/session.js'
 import * as cart from '../services/cart.js'
-import { browse } from '../services/catalog.js'
+import { browse, listKitchens } from '../services/catalog.js'
 import { changePassword } from '../services/customer-accounts.js'
 import * as orders from '../services/customer-orders.js'
-import * as notifications from '../services/notifications.js'
 import * as profile from '../services/profile.js'
 
 const idOf = (request) => Number(request.params.id)
@@ -15,6 +14,7 @@ const idOf = (request) => Number(request.params.id)
 export const customerRoutes = Router()
   .get('/home', (request, response) => response.json(orders.home(request.user)))
   .get('/dishes', (request, response) => response.json(browse(check(rules.browseSchema, request.query))))
+  .get('/kitchens', (request, response) => response.json(listKitchens(check(rules.kitchensSchema, request.query))))
 
   .get('/cart', (request, response) => response.json({ cart: cart.getCart(request.user) }))
   .post('/cart', (request, response) => response.json({ cart: cart.add(request.user, check(rules.cartItemSchema, request.body)) }))
@@ -36,10 +36,4 @@ export const customerRoutes = Router()
     await changePassword(request.user, check(rules.passwordSchema, request.body))
     startSession(response, request.user)
     response.json({ result: 'changed' })
-  })
-
-  .get('/notifications', (request, response) => response.json(notifications.list(request.user, check(rules.beforeSchema, request.query).before)))
-  .post('/notifications/read', (request, response) => {
-    notifications.readAll(request.user)
-    response.json({ result: 'read' })
   })
