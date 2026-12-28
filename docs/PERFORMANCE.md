@@ -31,6 +31,18 @@ What made the portal faster:
 
 The live connection uses the WebSocket that every browser has, so it added no package to the pages.
 
+**Requests.** After these measurements, the requests of the pages after a login were counted and reduced (D143, D144). The pages load the same scripts and pictures as before, so the table above was **not measured again**.
+
+| Page | Before | Now |
+| --- | --- | --- |
+| Owner's dashboard | 7 requests, two of them the same | 3 |
+| Every other page of an owner | 3, and the numbers in the menu came from a whole list | 3, with one small request for the numbers |
+| Every page of the portal | 4 or 5, with the whole cart, bell and message lists | 3 |
+| One click on an order | The list twice | The list once |
+| The open list of orders or dashboard, each minute | 4 | 0, while the live connection works |
+
+Two of the three are always the same: who is logged in, and the numbers in the menu. `tests/e2e/requests.spec.js` fails when a page asks for more.
+
 **Database.** Tried with 20,120 orders, 80,512 steps, 60,003 messages, 6,002 conversations and 20,080 notifications, 15 requests each:
 
 | Address | Middle (ms) | Slowest (ms) |
