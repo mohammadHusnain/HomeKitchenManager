@@ -107,6 +107,9 @@ A color never carries a meaning alone. A word, an icon or a number always says t
 | Reveal, Headline, Dot | `<Headline className="text-6xl">Sell what you cook</Headline>` arrives word by word |
 | DishDialog | The details of a dish on the landing page |
 | MenuDish | One dish on the public menu, with plus and minus |
+| Avatar | `<Avatar person={user} />`. Without a picture it shows the first letters |
+| GoogleButton | The only place with the colors of Google, because their rules ask for it |
+| DishGrid | Dish cards in the portal. On phones the photo is small and stands beside the text |
 | CategoryPicture | `<CategoryPicture category="rice" className="size-16" />` |
 | PublicHeader, PublicFooter, Sidebar, BottomBar | Used only by the layouts |
 | PageTitle | `<PageTitle title="Dishes" action={<Button>Add dish</Button>} />`. It also names the browser tab |
@@ -118,3 +121,4 @@ A color never carries a meaning alone. A word, an icon or a number always says t
 | `PublicLayout` | Website, login, sign up | Header and footer |
 | `OwnerLayout` | `/app` | 272 px dark sidebar from 1024 px. Below that a bottom bar: Dashboard, Menu, Orders, Dishes, More |
 | `AdminLayout` | `/admin` | The same frame with the admin links |
+| `PortalLayout` | `/portal` | The same frame with the five links of the customer, and a small bar on top with the bell and the cart |

@@ -17,7 +17,7 @@ function loadSecrets() {
   return JSON.parse(readFileSync(secretsFile, 'utf8'))
 }
 
-/** Signs the login tokens. It never leaves this computer, and Git ignores its folder. */
+/** Signs the note of a login with Google. It never leaves this computer, and Git ignores its folder. */
 export const loginSecret = loadSecrets().login_secret
 
 export const newPassword = () => randomBytes(9).toString('base64url')

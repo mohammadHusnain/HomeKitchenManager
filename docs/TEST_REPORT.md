@@ -20,6 +20,59 @@ Two tests are skipped where they make no sense: cards that lean toward the mouse
 
 After the two large browser runs, one thing changed: the dish names in the chart of the report moved up by 4 px. Then lint, all 240 tests, the build and the 10 browser tests about reports ran again and passed.
 
+### The customer portal of 28 December 2026
+
+The portal changed the login, the orders and the database, so all automatic tests ran again afterwards. The results are in the table above. Sections 2, 5 and 6 describe scripts from **before** the portal, except where a row says otherwise. The same rights are now also tested automatically for all 71 APIs and four kinds of people (`api/permissions`).
+
+**Accounts**
+
+| No. | What was tried | Actual | Status | Evidence |
+| --- | --- | --- | --- | --- |
+| K1 | Register, log in before the email was confirmed, open the link, log in | Refused first, then allowed. The link works once and for 24 hours | Pass | `api/customer-accounts`, `e2e/portal` |
+| K2 | Wrong email, short password, two different passwords, an email that is taken | A message beside the field | Pass | `api/customer-accounts`, `e2e/portal` |
+| K3 | Send `role: admin` or "already confirmed" with the registration | Ignored | Pass | `api/customer-accounts` |
+| K4 | Forgot the password | New password by link, for one hour. Every open login ends | Pass | the same |
+| K5 | Log out, then use a copy of the cookie | 401. The live connection is closed too | Pass | `api/customer-accounts`, `api/live` |
+| K6 | Login with Google: new, known and existing customer | One account for each person | Pass, **with a stand-in for Google** | `api/customer-accounts` |
+| K7 | Google notes with a wrong signature, receiver, sender, time, nonce or state, or an unconfirmed email | All refused | Pass, with the stand-in | the same |
+| K8 | Google with the email of an owner or the admin | Refused. The account is not opened | Pass, with the stand-in | the same |
+| K9 | A real login at Google | | **Not run** | Section 9 |
+| K10 | A real email that arrives in a mailbox | | **Not run** | Section 9 |
+
+**Cart and orders**
+
+| No. | What was tried | Actual | Status | Evidence |
+| --- | --- | --- | --- | --- |
+| L1 | Search, category, day, five ways to sort, pages | Only dishes that can be ordered, with today's price | Pass | `api/customer-orders`, `e2e/portal` |
+| L2 | Cart on another device, after a new login, and another customer's cart | The same cart; never the other one | Pass | `api/customer-orders` |
+| L3 | The owner hides a dish, sells out, or raises a price while it is in a cart | The cart says so. Nothing is ordered before the customer has seen the new total | Pass | the same |
+| L4 | One cart with two kitchens and two days | One order each. If one is impossible, none is made | Pass | the same |
+| L5 | A false price or total from the browser | Never used | Pass | the same |
+| L6 | Pressing the button twice; two customers and the last portion | One order; one winner | Pass | the same |
+| L7 | From the menu to "Delivered", with two browsers side by side | Every step shows at once on the customer's page, with its time | Pass | `e2e/portal` |
+| L8 | Open or cancel an order of another customer | 404 | Pass | `api/customer-orders` |
+
+**Messages**
+
+| No. | What was tried | Actual | Status | Evidence |
+| --- | --- | --- | --- | --- |
+| M1 | Customer and cook, customer and admin, with two browsers | Messages, "is typing", "Sent" and "Read" arrive at once, without loading the page | Pass | `api/live`, `e2e/portal` |
+| M2 | Load the page again | The whole history is there | Pass | the same |
+| M3 | The same message twice, also on two ways | Saved and shown once | Pass | `api/live` |
+| M4 | No live connection | The page says so, and messages go through the normal API | Pass | `e2e/portal` |
+| M5 | Sending fails | The message stays, "Try again" sends it once | Pass | `e2e/portal` |
+| M6 | Connect without a login, from another website, or to another address | 401, 403, 404 | Pass | `api/live` |
+| M7 | Read or write in a conversation of other people, as every role | 404. No event reaches them | Pass | `api/live` |
+| M8 | HTML in a message; more than 20 messages in 10 seconds; broken events | Shown as text; refused; answered with an error | Pass | `api/live` |
+
+**Database**
+
+| No. | What was tried | Actual | Status | Evidence |
+| --- | --- | --- | --- | --- |
+| U1 | Change a database from before the portal | Every row stays, a copy of the old file is kept | Pass | `api/upgrade` |
+| U2 | An error in the middle of the change | The old database stays as it was | Pass | `api/upgrade` |
+| U3 | 20,120 orders, 60,003 messages and 20,080 notifications | Middle answer at most 21 ms, slowest 41 ms | Pass | Script, see PERFORMANCE.md |
+
 ### What the redesign of 28 December 2026 repeated
 
 The redesign changed every page. All automatic tests above ran again afterwards. Sections 2, 5 (as a script), 6 (rows with "Script" or "Command", except `npm audit`) and the numbers for a really slow connection come from **before** the redesign and were not repeated. The backend changed only in what is listed here:
@@ -75,7 +128,7 @@ T1 to T12 come from the PRD. X1 to X12 are listed in [ROADMAP.md](ROADMAP.md).
 | X11 | The 50th and 51st order of a month; CSV on Free | Accepted; refused; refused | 201; 409; 403 | Pass | `api/plans-admin`, `api/orders` |
 | X12 | Switch a kitchen off | Menu hidden, owner can log in | The same | Pass | `api/plans-admin`, `e2e/journeys` |
 
-### The 18 pages
+### The 23 pages
 
 Each page was opened with real data at 1280, 768 and 360 px. Each has one main heading, no accessibility problem found by axe, no sideways scrolling and no words outside their box.
 
@@ -99,6 +152,11 @@ Each page was opened with real data at 1280, 768 and 360 px. Each has one main h
 | P16 | Settings and plan | `/app/settings` | Failure and recovery, new kitchen | Pass | `e2e/app`, `e2e/states` |
 | P17 | Admin overview | `/admin` | Failure and recovery | Pass | `e2e/app`, `e2e/states` |
 | P18 | Admin kitchens | `/admin/kitchens` | Failure and recovery | Pass | `e2e/app`, `e2e/states` |
+| P19 | Portal home | `/portal` | No orders yet, dishes of demo kitchens | Pass | `e2e/portal` |
+| P20 | Portal menu | `/portal/menu` | Nothing found | Pass | `e2e/portal` |
+| P21 | Portal orders, cart, checkout, one order | `/portal/orders` and below | Empty cart, changed price | Pass | `e2e/portal` |
+| P22 | Messages, for three roles | `/portal/messages`, `/app/messages`, `/admin/support` | Connection lost, sending failed | Pass | `e2e/portal` |
+| P23 | Portal profile | `/portal/profile` | Wrong password | Pass | `e2e/portal` |
 
 ### The four journeys
 
@@ -181,7 +239,7 @@ Each operation was called with correct values: by a visitor, by the owner of the
 | A38 | `PATCH /admin/kitchens/:id/active` | 401 | 403 | 403 | 200 | Pass |
 | A39 | `GET /public/dishes` | 200 | 200 | 200 | 200 | Pass |
 
-Notes: A17 and A15 were sent with an ingredient of the other owner's own kitchen. A24 answers 409 because the other kitchen has no last week to copy. Whoever knows a tracking code may follow and cancel that order (A7, A8), because customers have no account.
+Notes: A17 and A15 were sent with an ingredient of the other owner's own kitchen. A24 answers 409 because the other kitchen has no last week to copy. Whoever knows a tracking code may follow and cancel that order (A7, A8), because guests have no account. A40 to A71 came with the customer portal and are tested in `api/permissions`, `api/customer-accounts`, `api/customer-orders` and `api/live`.
 
 ## 6. Security
 
@@ -211,6 +269,10 @@ Only this project on this computer was attacked.
 | S20 | Files outside the website | `../package.json`, `/data/kitchen.db`, `/.git/config` | Never delivered | Pass | Script |
 | S21 | Packages | `npm audit`, and a search for unused ones | 0 problems, none unused | Pass | Command |
 | S22 | File uploads | The product has none |  | Not applicable |  |
+| S23 | WebSocket from another website | Connect with my cookie and a foreign Origin | 403 | Pass | `api/live` |
+| S24 | Using a login after its end | Log out with an open connection, then send | Closed, nothing saved | Pass | `api/live` |
+| S25 | Guessing or flooding the new addresses | Registrations, emails, links, passwords, messages | Stopped after 10, 10, 20, 10 and 20 | Pass | `api/limits`, `api/live` |
+| S26 | Being sent to another website after Google | `to=https://evil.example` and similar | Ignored, the portal opens | Pass | `api/customer-accounts` |
 
 ## 7. Access and devices
 
@@ -246,28 +308,42 @@ For each high one, a failing test was written first.
 | B9 | Low | The minus of a negative margin looked different in the calculator | It did not use the shared function | It does now | `e2e/public` |
 | B10 | Medium | A customer could pay more than the page had shown, without a word | The backend uses today's price, which is right, but the next page did not compare the two totals | The tracking page names both totals and says that the order can still be cancelled | E19 |
 
+Found while testing the customer portal. All are repaired, and the tests ran again.
+
+| No. | Severity | Problem | Repair | Proof |
+| --- | --- | --- | --- | --- |
+| B11 | Medium | The bar with bell and cart was outside every landmark, so a screen reader could jump past it | It is a named section now | axe in `e2e/portal` |
+| B12 | Medium | On a phone, an open conversation squeezed the hidden page title into one pixel, and its words ran out | A separate heading for this case | `e2e/portal` |
+| B13 | Low | The spoken names of the photo button and the cart button did not contain the words that are visible | The names begin with the visible words, and the label of the category stands beside the button | axe in `e2e/portal` |
+| B14 | Low | The date and the portions ran out of a narrow dish card | They may go to the next line | `e2e/portal` |
+| B15 | Low | The menu page jumped from the first heading level to the third | The dish names are on the second level there | axe in `e2e/portal` |
+| B16 | Low | One API said "0 unread" where it had not counted | The field is only in the list, where it is counted | `api/contract` |
+| B17 | Medium | On a phone, every dish showed a photo as wide as the screen. The first page needed 3.3 s and 509 KB | A small photo beside the text, and the data is asked for earlier | [PERFORMANCE.md](PERFORMANCE.md) |
+
 ## 9. Not run, and how you can do it
 
 | What | Why not | How to do it |
 | --- | --- | --- |
 | Firefox and WebKit | Windows Smart App Control on this computer blocks the test versions of both, because they are not signed. This protection was left on. The code was read for features that these browsers lack, and none was found without a fallback. That is not a test | On a computer without Smart App Control: `npx playwright install`, then `npm run test:browsers`. Or install the normal Firefox, and go through the demo in VIVA.md. For Safari use an iPhone, as in the next row |
+| A real email | It needs a mail account, and its password belongs to nobody but you. Until then every email is a file in `data/outbox`, and the tests read it there | Fill in the `SMTP` lines in `.env` as described in the README. Register with your own address and open the link |
+| A real login with Google | It needs a client ID from your Google account. The tests use a small stand-in that signs its answers in the same way | Fill in the `GOOGLE` lines in `.env`. Press "Continue with Google" |
 | A real phone | None was available | Start the website. Find the computer's address with `ipconfig` (IPv4). With the phone in the same Wi-Fi, open `http://` + address + `:3000`. If it does not open, Windows Firewall has to allow Node.js in private networks. Place an order and look at every page |
 | A screen reader | It needs a person who listens | Press Windows + Ctrl + Enter to start Narrator. Log in, add a dish and place an order without looking at the screen |
 | Real users | Not part of the plan | Let a home cook try it, and write down where they stop |
 
 ## 10. Open issues
 
-None of them is critical or high.
+None of them is critical or high. O3 (a copied login) and O4 (a forgotten password) are solved by the customer portal.
 
 | No. | Severity | Issue | Why it stays |
 | --- | --- | --- | --- |
 | O1 | Medium | On a really slow connection the private pages needed about 4.4 s, and the menu 3.8 s, before the redesign. The menu has photos now, so expect more | Halved in Stage 6. More needs a different architecture |
 | O2 | Medium | The chart of the report keeps a slow phone busy for about 0.4 s | Recharts draws it in one piece. The numbers are visible before |
-| O3 | Medium | A copied login token works until its 7 days end, also after logging out | Needs a list of ended logins in the database (D68) |
-| O4 | Medium | A forgotten password cannot be reset | Sending email is outside the plan |
 | O5 | Low | An unknown address shows "not found", but with status 200 | Only search engines notice |
 | O6 | Low | The login page causes one 401 in the browser's console | It is the correct answer to "who is logged in?" (D88) |
 | O7 | Low | The limits against guessing start again when the server restarts | They are kept in memory. Enough for one computer |
+| O9 | Low | Live events reach only pages of the same running program | Enough for one computer. Pages read the truth from the API anyway (D128) |
+| O10 | Low | Registering says when an email is already taken | It helps honest people, and is limited to 10 tries an hour (D122) |
 | O8 | Low | Numbers typed into the calculator of the landing page in its first moment are reset | Nothing is saved there |
 
 A public launch would also need hosting, HTTPS, backups, a privacy policy and real payments. This is a project for one computer.

@@ -33,7 +33,7 @@ Read from the npm registry on 28 December 2026. All accept Node 24.14.1. `packag
 | --- | --- |
 | Frontend | react 19.3.1, react-router 8.5.5, vite 8.4.6, tailwindcss 4.3.5, lucide-react 1.96.0, @tanstack/react-query 5.109.0, recharts 3.11.3 |
 | Shared | zod 4.6.7 |
-| Backend | express 5.3.0, bcryptjs 3.0.3, jsonwebtoken 9.0.3, cookie-parser 1.4.7, helmet 9.0.0, express-rate-limit 8.7.6, compression 1.8.2 (added in Stage 6, D91) |
+| Backend | express 5.3.0, bcryptjs 3.0.3, jsonwebtoken 9.0.3, cookie-parser 1.4.7, helmet 9.0.0, express-rate-limit 8.7.6, compression 1.8.2 (added in Stage 6, D91), ws 8.23.4 and nodemailer 11.4.1 (customer portal, D133) |
 | Development | vitest 5.1.2, supertest 7.3.2, @playwright/test 1.66.1, @axe-core/playwright 4.14.1, eslint 10.17.0, concurrently 10.1.0, sharp 0.35.6 |
 
 ## 2. How the parts fit
@@ -41,22 +41,25 @@ Read from the npm registry on 28 December 2026. All accept Node 24.14.1. `packag
 ```mermaid
 flowchart LR
   B[Browser: React pages] -->|/api requests| R[Route]
+  B <-->|/api/live, a WebSocket| L[Live connection]
+  L --> S
+  S -->|after saving| L
   R --> S[Service: business rules]
   S --> C[shared/costing.js]
   S --> D[Database files]
   D --> F[(One SQLite file)]
 ```
 
-A route receives a request, a service applies the business rules, and the database files store the result.
+A route receives a request, a service applies the business rules, and the database files store the result. The live connection uses the same login and the same services. After something was saved, it tells the open pages of the people it concerns (section 11).
 
 ```text
 HomeKitchenManager-FYP/
   frontend/src/   pages, layouts, components, lib, styles, fonts, photos, film
   frontend/scripts/  prerender.js writes the public pages as ready HTML
-  backend/src/    routes, middleware, services, db, lib
+  backend/src/    routes, middleware, services, live, db, lib
   shared/         costing.js, dates.js, order-status.js, photos.js, plans.js, schemas.js
   tests/          unit, api and e2e (browser) tests
-  data/           SQLite file and secrets, created on first run, ignored by Git
+  data/           SQLite file, secrets and saved emails, created on first run, ignored by Git
   docs/           PRD, blueprint, decisions, reports, learning notes
   DESIGN.md       design rules (Stage 2)
 ```
@@ -74,7 +77,7 @@ Every page is its own file. `lazy-pages.js` knows which files and data the first
 | 3 | Pricing | `/pricing` | Everyone | Compare Free and Pro | Card, Table, Button | None |
 | 4 | Contact and FAQ | `/contact` | Everyone | Answer questions, take a message | Field, Textarea, Alert | `POST /public/contact` |
 | 5 | Sign up | `/signup` | Everyone | Create an owner and a kitchen | Field, Input, Button | `POST /auth/signup` |
-| 6 | Login | `/login` | Everyone | Log in an owner or the admin | Field, Input, Alert | `POST /auth/login` |
+| 6 | Login | `/login` | Everyone | Log in a customer, an owner or the admin | Field, Input, Alert, GoogleButton | `POST /auth/login`; `GET /auth/options`, `GET /auth/google` |
 | 7 | Kitchen menu | `/k/:slug` | Everyone with the link | Pick a day, choose dishes, order | Tabs, MenuDish, NumberInput, Money, Drawer | `GET /public/kitchens/:slug/menu`, `POST /public/kitchens/:slug/orders` |
 | 8 | Track order | `/track/:code` | Everyone with a code | Follow or cancel an order | OrderSteps, Money, ConfirmDialog | `GET /public/orders/:code`, `POST /public/orders/:code/cancel` |
 | 9 | Dashboard | `/app` | Owner | What to do today, then the week's profit | StatNumber, Card, StatusBadge | `GET /reports/dashboard` |
@@ -88,6 +91,18 @@ Every page is its own file. `lazy-pages.js` knows which files and data the first
 | 17 | Admin overview | `/admin` | Admin | Totals and contact messages | StatNumber, Table | `GET /admin/overview`; `GET /admin/messages` |
 | 18 | Admin kitchens | `/admin/kitchens` | Admin | Find a kitchen, switch it on or off | Input, Table, Switch, ConfirmDialog | `GET /admin/kitchens`; `PATCH /admin/kitchens/:id/active` |
 
+The customer portal (D117) has five pages in its menu. Cart, checkout and one order belong to page 21.
+
+| No. | Page | Address | Who | Purpose | Main components | APIs |
+| --- | --- | --- | --- | --- | --- | --- |
+| 19 | Home | `/portal` | Customer | Current orders, dishes for the next days, last orders | OrderCards, DishGrid | `GET /customer/home` |
+| 20 | Menu | `/portal/menu` | Customer | Search and filter all dishes, add to the cart | DishGrid, Tabs, Input, Select | `GET /customer/dishes`; `POST /customer/cart` |
+| 21 | Orders | `/portal/orders`, `/portal/orders/cart`, `/portal/orders/checkout`, `/portal/orders/:reference` | Customer | Cart, checkout, history, live tracking | OrderCards, OrderSteps, TotalRows, ConfirmDialog | `/customer/cart`, `/customer/orders` and what is below them |
+| 22 | Messages | `/portal/messages`; owner `/app/messages`; admin `/admin/support` | Customer, owner, admin | Write with the kitchen or with support. One page for all three | Conversation, Avatar | `/conversations` and what is below it, `/live` |
+| 23 | Profile | `/portal/profile` | Customer | Name, phone, addresses, password, log out | Field, Dialog, Avatar | `/customer/profile`, `/customer/addresses`, `/customer/password` |
+
+Around it are the small pages for accounts: `/join`, `/verify-email`, `/forgot-password` and `/reset-password`. The bell is in the bar of every portal page and uses `/customer/notifications`.
+
 - A new dish uses the dish editor at `/app/dishes/new`, so it is not a 19th page.
 - The app and admin layouts also use `GET /auth/me` and `POST /auth/logout` on every page.
 - A "not found" page and the developer-only `/dev/components` gallery exist, but are not counted.
@@ -100,6 +115,7 @@ Every page is its own file. `lazy-pages.js` knows which files and data the first
 flowchart LR
   visitor([Visitor])
   customer([Customer with a link])
+  account([Customer with an account])
   owner([Kitchen owner])
   admin([Admin])
 
@@ -120,16 +136,20 @@ flowchart LR
     settings(Change the kitchen and try the plans)
     totals(See totals and messages)
     switch(Switch a kitchen on or off)
+    portal(Use one cart for all kitchens, see old orders, keep addresses)
+    write(Write with the kitchen of an order)
+    support(Write with the support team)
   end
 
   visitor --- read & calculator & contact & signup
   customer --- order & track
-  owner --- login & costs & price & menu & answer & report & settings
+  account --- login & order & track & portal & write & support
+  owner --- login & costs & price & menu & answer & report & settings & write
   report -.-> csv
-  admin --- login & totals & switch
+  admin --- login & totals & switch & support
 ```
 
-The owner and the admin must log in before anything else in their list. A customer never has an account.
+The owner and the admin must log in before anything else in their list. A customer needs no account to order. With one, they can use the customer portal.
 
 **J1. Owner's first setup**
 
@@ -163,6 +183,14 @@ The owner and the admin must log in before anything else in their list. A custom
 3. Turns the switch off and confirms.
 4. The kitchen's public menu says it is not available, and new orders are refused. The owner can still log in.
 
+**J5. Customer with an account**
+
+1. Presses "Make a customer account", fills in the form and opens the link in the email. Or presses "Continue with Google".
+2. Searches the menu, adds dishes of two kitchens and opens the cart.
+3. Checks the address and the total, and orders. Two orders are made, one for each kitchen.
+4. Opens one order. It changes by itself when the cook accepts it.
+5. Writes "Could you make it less spicy?". The cook sees it at once and answers.
+
 ## 5. Features, pages, APIs, tables and tests
 
 T1 to T12 are the PRD's test cases. X1 to X12 are extra tests for "Done when" lines that no PRD case covers; they are listed in [ROADMAP.md](ROADMAP.md). The results are in [TEST_REPORT.md](TEST_REPORT.md).
@@ -179,6 +207,9 @@ T1 to T12 are the PRD's test cases. X1 to X12 are extra tests for "Done when" li
 | F8 Order management | 9, 14 | `/orders`, `/orders/:id`, `/orders/:id/status`, `/orders/:id/payment`, `/reports/dashboard` | orders, order_items | T7, T8, T9, X9 |
 | F9 Profit report | 9, 15 | `/reports/weekly`, `/reports/weekly.csv`, `/reports/dashboard` | orders, order_items, menu_items | T6, T10, X10 |
 | F10 Plans and admin | 3, 4, 16, 17, 18 | `/kitchen`, `/kitchen/demo-upgrade`, `/admin/overview`, `/admin/messages`, `/admin/kitchens`, `/admin/kitchens/:id/active`, `/public/contact` | kitchens, orders, contact_messages | T11, X11, X12 |
+| F11 Customer accounts | 6, 23 | `/auth/register`, `/auth/verify-email`, `/auth/reset-password`, `/auth/google`, `/customer/profile`, `/customer/addresses` | users, sessions, email_tokens, customer_addresses | `api/customer-accounts`, `e2e/portal` |
+| F12 Portal orders | 19, 20, 21 | `/customer/home`, `/customer/dishes`, `/customer/cart`, `/customer/orders` | cart_items, orders, order_items, order_status_history | `api/customer-orders`, `e2e/portal` |
+| F13 Messages and notifications | 22 | `/conversations`, `/customer/notifications`, `/live` | conversations, chat_messages, notifications | `api/live`, `e2e/portal` |
 
 Pages 1 (Landing) and 2 (How it works) explain the product. They belong to no single feature. Page 1 reads the dishes that are on sale with `GET /public/dishes` (`services/catalog.js`). Its cards open the kitchen's own menu at `/k/:slug?add=<menu dish>`, because every kitchen takes its own orders. Page 2 calls no API.
 
@@ -199,46 +230,83 @@ Pages 1 (Landing) and 2 (How it works) explain the product. They belong to no si
 
 "Yes" means the request is allowed. A number is the error status. An owner only ever reaches her own kitchen's records; another kitchen's record gives 404.
 
-| No. | API | Visitor | Owner | Admin |
-| --- | --- | --- | --- | --- |
-| 1 | `POST /auth/signup` | Yes | Yes | Yes |
-| 2 | `POST /auth/login` | Yes | Yes | Yes |
-| 3 | `POST /auth/logout` | 401 | Yes | Yes |
-| 4 | `GET /auth/me` | 401 | Yes | Yes |
-| 5 | `GET /public/kitchens/:slug/menu` | Yes | Yes | Yes |
-| 6 | `POST /public/kitchens/:slug/orders` | Yes | Yes | Yes |
-| 7 | `GET /public/orders/:code` | Yes | Yes | Yes |
-| 8 | `POST /public/orders/:code/cancel` | Yes | Yes | Yes |
-| 9 | `POST /public/contact` | Yes | Yes | Yes |
-| 10 | `GET /ingredients` | 401 | Yes | 403 |
-| 11 | `POST /ingredients` | 401 | Yes | 403 |
-| 12 | `PUT /ingredients/:id` | 401 | Yes | 403 |
-| 13 | `DELETE /ingredients/:id` | 401 | Yes | 403 |
-| 14 | `GET /dishes` | 401 | Yes | 403 |
-| 15 | `POST /dishes` | 401 | Yes | 403 |
-| 16 | `GET /dishes/:id` | 401 | Yes | 403 |
-| 17 | `PUT /dishes/:id` | 401 | Yes | 403 |
-| 18 | `DELETE /dishes/:id` | 401 | Yes | 403 |
-| 19 | `GET /dishes/:id/suggested-price` | 401 | Yes | 403 |
-| 20 | `GET /menu` | 401 | Yes | 403 |
-| 21 | `POST /menu` | 401 | Yes | 403 |
-| 22 | `PUT /menu/:id` | 401 | Yes | 403 |
-| 23 | `DELETE /menu/:id` | 401 | Yes | 403 |
-| 24 | `POST /menu/copy-last-week` | 401 | Yes | 403 |
-| 25 | `GET /orders` | 401 | Yes | 403 |
-| 26 | `GET /orders/:id` | 401 | Yes | 403 |
-| 27 | `PATCH /orders/:id/status` | 401 | Yes | 403 |
-| 28 | `PATCH /orders/:id/payment` | 401 | Yes | 403 |
-| 29 | `GET /reports/dashboard` | 401 | Yes | 403 |
-| 30 | `GET /reports/weekly` | 401 | Yes | 403 |
-| 31 | `GET /reports/weekly.csv` | 401 | Pro only, else 403 | 403 |
-| 32 | `GET /kitchen` | 401 | Yes | 403 |
-| 33 | `PUT /kitchen` | 401 | Yes | 403 |
-| 34 | `POST /kitchen/demo-upgrade` | 401 | Yes | 403 |
-| 35 | `GET /admin/overview` | 401 | 403 | Yes |
-| 36 | `GET /admin/messages` | 401 | 403 | Yes |
-| 37 | `GET /admin/kitchens` | 401 | 403 | Yes |
-| 38 | `PATCH /admin/kitchens/:id/active` | 401 | 403 | Yes |
+| No. | API | Visitor | Customer | Owner | Admin |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `POST /auth/signup` | Yes | Yes | Yes | Yes |
+| 2 | `POST /auth/login` | Yes | Yes | Yes | Yes |
+| 3 | `POST /auth/logout` | 401 | Yes | Yes | Yes |
+| 4 | `GET /auth/me` | 401 | Yes | Yes | Yes |
+| 5 | `GET /public/kitchens/:slug/menu` | Yes | Yes | Yes | Yes |
+| 6 | `POST /public/kitchens/:slug/orders` | Yes | Yes | Yes | Yes |
+| 7 | `GET /public/orders/:code` | Yes | Yes | Yes | Yes |
+| 8 | `POST /public/orders/:code/cancel` | Yes | Yes | Yes | Yes |
+| 9 | `POST /public/contact` | Yes | Yes | Yes | Yes |
+| 10 | `GET /ingredients` | 401 | 403 | Yes | 403 |
+| 11 | `POST /ingredients` | 401 | 403 | Yes | 403 |
+| 12 | `PUT /ingredients/:id` | 401 | 403 | Yes | 403 |
+| 13 | `DELETE /ingredients/:id` | 401 | 403 | Yes | 403 |
+| 14 | `GET /dishes` | 401 | 403 | Yes | 403 |
+| 15 | `POST /dishes` | 401 | 403 | Yes | 403 |
+| 16 | `GET /dishes/:id` | 401 | 403 | Yes | 403 |
+| 17 | `PUT /dishes/:id` | 401 | 403 | Yes | 403 |
+| 18 | `DELETE /dishes/:id` | 401 | 403 | Yes | 403 |
+| 19 | `GET /dishes/:id/suggested-price` | 401 | 403 | Yes | 403 |
+| 20 | `GET /menu` | 401 | 403 | Yes | 403 |
+| 21 | `POST /menu` | 401 | 403 | Yes | 403 |
+| 22 | `PUT /menu/:id` | 401 | 403 | Yes | 403 |
+| 23 | `DELETE /menu/:id` | 401 | 403 | Yes | 403 |
+| 24 | `POST /menu/copy-last-week` | 401 | 403 | Yes | 403 |
+| 25 | `GET /orders` | 401 | 403 | Yes | 403 |
+| 26 | `GET /orders/:id` | 401 | 403 | Yes | 403 |
+| 27 | `PATCH /orders/:id/status` | 401 | 403 | Yes | 403 |
+| 28 | `PATCH /orders/:id/payment` | 401 | 403 | Yes | 403 |
+| 29 | `GET /reports/dashboard` | 401 | 403 | Yes | 403 |
+| 30 | `GET /reports/weekly` | 401 | 403 | Yes | 403 |
+| 31 | `GET /reports/weekly.csv` | 401 | 403 | Pro only, else 403 | 403 |
+| 32 | `GET /kitchen` | 401 | 403 | Yes | 403 |
+| 33 | `PUT /kitchen` | 401 | 403 | Yes | 403 |
+| 34 | `POST /kitchen/demo-upgrade` | 401 | 403 | Yes | 403 |
+| 35 | `GET /admin/overview` | 401 | 403 | 403 | Yes |
+| 36 | `GET /admin/messages` | 401 | 403 | 403 | Yes |
+| 37 | `GET /admin/kitchens` | 401 | 403 | 403 | Yes |
+| 38 | `PATCH /admin/kitchens/:id/active` | 401 | 403 | 403 | Yes |
+| 39 | `GET /public/dishes` | Yes | Yes | Yes | Yes |
+| 40 | `POST /auth/register` | Yes | Yes | Yes | Yes |
+| 41 | `POST /auth/resend-verification` | Yes | Yes | Yes | Yes |
+| 42 | `POST /auth/verify-email` | Yes | Yes | Yes | Yes |
+| 43 | `POST /auth/forgot-password` | Yes | Yes | Yes | Yes |
+| 44 | `POST /auth/reset-password` | Yes | Yes | Yes | Yes |
+| 45 | `GET /auth/options` | Yes | Yes | Yes | Yes |
+| 46 | `GET /auth/google` | Yes | Yes | Yes | Yes |
+| 47 | `GET /auth/google/callback` | Yes | Yes | Yes | Yes |
+| 48 | `GET /customer/home` | 401 | Yes | 403 | 403 |
+| 49 | `GET /customer/dishes` | 401 | Yes | 403 | 403 |
+| 50 | `GET /customer/cart` | 401 | Yes | 403 | 403 |
+| 51 | `POST /customer/cart` | 401 | Yes | 403 | 403 |
+| 52 | `PUT /customer/cart/:id` | 401 | Yes | 403 | 403 |
+| 53 | `DELETE /customer/cart/:id` | 401 | Yes | 403 | 403 |
+| 54 | `DELETE /customer/cart` | 401 | Yes | 403 | 403 |
+| 55 | `POST /customer/orders` | 401 | Yes | 403 | 403 |
+| 56 | `GET /customer/orders` | 401 | Yes | 403 | 403 |
+| 57 | `GET /customer/orders/:reference` | 401 | Yes | 403 | 403 |
+| 58 | `POST /customer/orders/:reference/cancel` | 401 | Yes | 403 | 403 |
+| 59 | `GET /customer/profile` | 401 | Yes | 403 | 403 |
+| 60 | `PUT /customer/profile` | 401 | Yes | 403 | 403 |
+| 61 | `POST /customer/addresses` | 401 | Yes | 403 | 403 |
+| 62 | `PUT /customer/addresses/:id` | 401 | Yes | 403 | 403 |
+| 63 | `DELETE /customer/addresses/:id` | 401 | Yes | 403 | 403 |
+| 64 | `PUT /customer/password` | 401 | Yes | 403 | 403 |
+| 65 | `GET /customer/notifications` | 401 | Yes | 403 | 403 |
+| 66 | `POST /customer/notifications/read` | 401 | Yes | 403 | 403 |
+| 67 | `GET /conversations` | 401 | Own | Own orders | Support only |
+| 68 | `POST /conversations` | 401 | Own | Own orders | Support only |
+| 69 | `GET /conversations/:id/messages` | 401 | Own | Own orders | Support only |
+| 70 | `POST /conversations/:id/messages` | 401 | Own | Own orders | Support only |
+| 71 | `POST /conversations/:id/read` | 401 | Own | Own orders | Support only |
+
+- A customer only ever reaches their own cart, orders, addresses and notifications. Something of another customer gives 404.
+- A conversation gives 404 to everybody who is not one of its two sides. Another kitchen's owner and the admin are strangers to a conversation about an order.
+- The live connection follows the same rules: 401 without a login, 403 from another website. Events go only to the people of that order or conversation.
 
 ## 7. Reusable components
 
@@ -272,10 +340,11 @@ Built in Stage 2. Page numbers are from section 3.
 | Special | OrderSteps | 2, 8, 14 |
 | Special | ThemePicker | 16 |
 | Special | CategoryPicture | 1, 7, 11, 12, 13 |
+| Special | Avatar | 22, 23 |
 
 ## 8. Database
 
-Nine tables. Money columns end in `_paisa` (D15). `STRICT` makes SQLite check types.
+Seventeen tables. Money columns end in `_paisa` (D15). `STRICT` makes SQLite check types.
 
 ```mermaid
 erDiagram
@@ -288,13 +357,30 @@ erDiagram
   ingredients ||--o{ recipe_items : "is used in"
   dishes ||--o{ menu_items : "appears as"
   orders ||--|{ order_items : contains
+  users ||--o{ sessions : "is logged in with"
+  users ||--o{ email_tokens : "gets links from"
+  users ||--o{ customer_addresses : saves
+  users ||--o{ orders : "places, with an account"
+  users ||--o{ cart_items : "has in the cart"
+  menu_items ||--o{ cart_items : "is chosen as"
+  orders ||--|{ order_status_history : "went through"
+  users ||--o{ conversations : "is the customer of"
+  kitchens ||--o{ conversations : "answers in"
+  orders ||--o| conversations : "is talked about in"
+  conversations ||--o{ chat_messages : holds
+  users ||--o{ notifications : receives
   menu_items ||--o{ order_items : "is ordered as"
   users {
     int id PK
     text name
     text email UK
-    text password_hash
+    text password_hash "missing with Google only"
     text role
+    text email_verified_at
+    text google_id UK
+    text picture_url
+    text phone
+    text created_at
   }
   kitchens {
     int id PK
@@ -347,10 +433,13 @@ erDiagram
   orders {
     int id PK
     int kitchen_id FK
+    int customer_id FK "missing for guests"
+    text reference UK
     text tracking_code UK
     text customer_name
     text phone
     text address
+    text instructions
     text delivery_date
     text status
     text payment_status
@@ -367,6 +456,67 @@ erDiagram
     int saved_price_paisa
     int saved_cost_paisa
   }
+  sessions {
+    int id PK
+    int user_id FK
+    text token_hash UK
+    text created_at
+    text expires_at
+  }
+  email_tokens {
+    int id PK
+    int user_id FK
+    text purpose
+    text token_hash UK
+    text created_at
+    text expires_at
+  }
+  customer_addresses {
+    int id PK
+    int user_id FK
+    text label
+    text address
+    int is_default
+  }
+  cart_items {
+    int user_id PK, FK
+    int menu_item_id PK, FK
+    int quantity
+  }
+  order_status_history {
+    int id PK
+    int order_id FK
+    text status
+    text created_at
+  }
+  conversations {
+    int id PK
+    text kind
+    int customer_id FK
+    int kitchen_id FK
+    int order_id FK
+    int customer_read_id
+    int staff_read_id
+    int last_message_id
+  }
+  chat_messages {
+    int id PK
+    int conversation_id FK
+    int sender_id FK
+    text side
+    text client_id
+    text body
+    text created_at
+  }
+  notifications {
+    int id PK
+    int user_id FK
+    text text
+    int order_id FK
+    int conversation_id FK
+    text created_at
+    int is_read
+  }
   contact_messages {
     int id PK
     text name
@@ -380,16 +530,53 @@ erDiagram
 
 ### Full design
 
-`backend/src/db/schema.sql` creates these tables. Every column is required (`NOT NULL`). Phone and area may be empty text until the owner fills them in.
+`backend/src/db/schema.sql` creates these tables. Nearly every column is required (`NOT NULL`). The few that may be missing say why. Phone and area may be empty text until the owner fills them in.
 
 ```sql
 CREATE TABLE users (
-  id            INTEGER PRIMARY KEY,
-  name          TEXT NOT NULL,
-  email         TEXT NOT NULL COLLATE NOCASE UNIQUE,
-  password_hash TEXT NOT NULL,
-  role          TEXT NOT NULL CHECK (role IN ('owner', 'admin'))
+  id                INTEGER PRIMARY KEY,
+  name              TEXT NOT NULL,
+  email             TEXT NOT NULL COLLATE NOCASE UNIQUE,
+  -- Missing when a customer only uses Google.
+  password_hash     TEXT,
+  role              TEXT NOT NULL CHECK (role IN ('owner', 'admin', 'customer')),
+  -- Customers cannot log in before this is set.
+  email_verified_at TEXT,
+  google_id         TEXT UNIQUE,
+  picture_url       TEXT NOT NULL DEFAULT '',
+  phone             TEXT NOT NULL DEFAULT '',
+  created_at        TEXT
 ) STRICT;
+
+-- One row for each login. The cookie holds the token, this table only its hash.
+CREATE TABLE sessions (
+  id         INTEGER PRIMARY KEY,
+  user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  token_hash TEXT NOT NULL UNIQUE,
+  created_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL
+) STRICT;
+CREATE INDEX sessions_user ON sessions (user_id);
+
+-- Links in emails: "verify" confirms the address, "reset" sets a new password. A used link is deleted.
+CREATE TABLE email_tokens (
+  id         INTEGER PRIMARY KEY,
+  user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  purpose    TEXT NOT NULL CHECK (purpose IN ('verify', 'reset')),
+  token_hash TEXT NOT NULL UNIQUE,
+  created_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  UNIQUE (user_id, purpose)
+) STRICT;
+
+CREATE TABLE customer_addresses (
+  id         INTEGER PRIMARY KEY,
+  user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  label      TEXT NOT NULL,
+  address    TEXT NOT NULL,
+  is_default INTEGER NOT NULL DEFAULT 0 CHECK (is_default IN (0, 1))
+) STRICT;
+CREATE INDEX customer_addresses_user ON customer_addresses (user_id);
 
 CREATE TABLE kitchens (
   id                 INTEGER PRIMARY KEY,
@@ -402,9 +589,9 @@ CREATE TABLE kitchens (
   closing_time       TEXT NOT NULL DEFAULT '21:00' CHECK (closing_time GLOB '[0-2][0-9]:[0-5][0-9]'),
   menu_theme         TEXT NOT NULL DEFAULT 'aubergine'
                      CHECK (menu_theme IN ('aubergine', 'coriander', 'indigo', 'brick', 'teal', 'charcoal')),
-  is_demo            INTEGER NOT NULL DEFAULT 0 CHECK (is_demo IN (0, 1)),   -- fictional kitchen, said next to its dishes
   plan               TEXT NOT NULL DEFAULT 'free' CHECK (plan IN ('free', 'pro')),
-  is_active          INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1))
+  is_active          INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+  is_demo            INTEGER NOT NULL DEFAULT 0 CHECK (is_demo IN (0, 1))
 ) STRICT;
 
 CREATE TABLE ingredients (
@@ -423,11 +610,11 @@ CREATE TABLE dishes (
   name                 TEXT NOT NULL COLLATE NOCASE,
   category             TEXT NOT NULL CHECK (category IN ('rice', 'curry', 'barbecue', 'bread', 'sweets', 'drinks')),
   description          TEXT NOT NULL DEFAULT '',
+  photo                TEXT NOT NULL DEFAULT '',
   price_paisa          INTEGER NOT NULL CHECK (price_paisa > 0),
   portions_per_batch   INTEGER NOT NULL CHECK (portions_per_batch > 0),
   packaging_cost_paisa INTEGER NOT NULL DEFAULT 0 CHECK (packaging_cost_paisa >= 0),
   other_cost_paisa     INTEGER NOT NULL DEFAULT 0 CHECK (other_cost_paisa >= 0),
-  photo                TEXT NOT NULL DEFAULT '',   -- a name from shared/photos.js
   is_hidden            INTEGER NOT NULL DEFAULT 0 CHECK (is_hidden IN (0, 1))
 ) STRICT;
 CREATE UNIQUE INDEX dishes_visible_name ON dishes (kitchen_id, name) WHERE is_hidden = 0;
@@ -458,14 +645,20 @@ CREATE TABLE orders (
   customer_name      TEXT NOT NULL,
   phone              TEXT NOT NULL,
   address            TEXT NOT NULL,
+  instructions       TEXT NOT NULL DEFAULT '',
   delivery_date      TEXT NOT NULL CHECK (delivery_date IS date(delivery_date)),
   status             TEXT NOT NULL DEFAULT 'new'
-                     CHECK (status IN ('new', 'accepted', 'cooking', 'ready', 'delivered', 'rejected', 'cancelled')),
+                     CHECK (status IN ('new', 'accepted', 'cooking', 'ready', 'on_the_way', 'delivered', 'rejected', 'cancelled')),
   payment_status     TEXT NOT NULL DEFAULT 'unpaid' CHECK (payment_status IN ('unpaid', 'paid')),
   delivery_fee_paisa INTEGER NOT NULL CHECK (delivery_fee_paisa >= 0),
   total_paisa        INTEGER NOT NULL CHECK (total_paisa >= 0),
-  created_at         TEXT NOT NULL
+  created_at         TEXT NOT NULL,
+  -- Short and readable, for people. The tracking code stays secret.
+  reference          TEXT NOT NULL UNIQUE,
+  -- Missing when a guest ordered without an account.
+  customer_id        INTEGER REFERENCES users(id)
 ) STRICT;
+CREATE INDEX orders_customer ON orders (customer_id, id);
 CREATE INDEX orders_kitchen_delivery ON orders (kitchen_id, delivery_date);
 CREATE INDEX orders_kitchen_created ON orders (kitchen_id, created_at);
 
@@ -480,6 +673,65 @@ CREATE TABLE order_items (
   UNIQUE (order_id, menu_item_id)
 ) STRICT;
 CREATE INDEX order_items_menu_item ON order_items (menu_item_id);
+
+-- When an order reached each step.
+CREATE TABLE order_status_history (
+  id         INTEGER PRIMARY KEY,
+  order_id   INTEGER NOT NULL REFERENCES orders(id),
+  status     TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  UNIQUE (order_id, status)
+) STRICT;
+
+-- The cart holds no prices. They are looked up every time.
+CREATE TABLE cart_items (
+  user_id      INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  menu_item_id INTEGER NOT NULL REFERENCES menu_items(id) ON DELETE CASCADE,
+  quantity     INTEGER NOT NULL CHECK (quantity > 0),
+  PRIMARY KEY (user_id, menu_item_id)
+) STRICT, WITHOUT ROWID;
+CREATE INDEX cart_items_menu_item ON cart_items (menu_item_id);
+
+-- Every conversation has two sides: the customer and the staff. The staff is the kitchen's owner for an order, and the admin for support.
+CREATE TABLE conversations (
+  id               INTEGER PRIMARY KEY,
+  kind             TEXT NOT NULL CHECK (kind IN ('support', 'order')),
+  customer_id      INTEGER NOT NULL REFERENCES users(id),
+  kitchen_id       INTEGER REFERENCES kitchens(id),
+  order_id         INTEGER UNIQUE REFERENCES orders(id),
+  -- Each side has read everything up to this message.
+  customer_read_id INTEGER NOT NULL DEFAULT 0,
+  staff_read_id    INTEGER NOT NULL DEFAULT 0,
+  last_message_id  INTEGER NOT NULL DEFAULT 0,
+  CHECK ((kind = 'order') = (order_id IS NOT NULL AND kitchen_id IS NOT NULL))
+) STRICT;
+CREATE UNIQUE INDEX conversations_support ON conversations (customer_id) WHERE kind = 'support';
+CREATE INDEX conversations_customer ON conversations (customer_id, last_message_id);
+CREATE INDEX conversations_kitchen ON conversations (kitchen_id, last_message_id);
+
+CREATE TABLE chat_messages (
+  id              INTEGER PRIMARY KEY,
+  conversation_id INTEGER NOT NULL REFERENCES conversations(id),
+  sender_id       INTEGER NOT NULL REFERENCES users(id),
+  side            TEXT NOT NULL CHECK (side IN ('customer', 'staff')),
+  -- Made by the browser. Sending the same message twice saves it once.
+  client_id       TEXT NOT NULL,
+  body            TEXT NOT NULL,
+  created_at      TEXT NOT NULL,
+  UNIQUE (sender_id, client_id)
+) STRICT;
+CREATE INDEX chat_messages_conversation ON chat_messages (conversation_id, id);
+
+CREATE TABLE notifications (
+  id              INTEGER PRIMARY KEY,
+  user_id         INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  text            TEXT NOT NULL,
+  order_id        INTEGER REFERENCES orders(id),
+  conversation_id INTEGER REFERENCES conversations(id),
+  created_at      TEXT NOT NULL,
+  is_read         INTEGER NOT NULL DEFAULT 0 CHECK (is_read IN (0, 1))
+) STRICT;
+CREATE INDEX notifications_user ON notifications (user_id, id);
 
 CREATE TABLE contact_messages (
   id         INTEGER PRIMARY KEY,
@@ -512,19 +764,22 @@ stateDiagram-v2
   accepted --> cooking: owner
   accepted --> cancelled: owner
   cooking --> ready: owner
+  ready --> on_the_way: owner
   ready --> delivered: owner
+  on_the_way --> delivered: owner
   delivered --> [*]
   rejected --> [*]
   cancelled --> [*]
 ```
 
-Only `delivered` counts as profit. `rejected` and `cancelled` give their portions back.
+Only `delivered` counts as profit. `rejected` and `cancelled` give their portions back. Every step is written into `order_status_history` with its time, and the customer gets a notification.
 
 ## 10. What happens when a customer orders
 
 ```mermaid
 sequenceDiagram
   actor C as Customer
+  actor O as Kitchen owner
   participant R as Route
   participant S as Order service
   participant D as SQLite
@@ -538,17 +793,63 @@ sequenceDiagram
     S->>D: Save the order with today's price and cost
     S->>D: COMMIT
     S-->>C: 201 with a tracking code
+    S-->>O: order:new, live
   else Any check fails
     S->>D: ROLLBACK
     S-->>C: 409 with a clear reason
   end
 ```
 
-## 11. Risks in this plan
+A checkout in the portal uses the same function (`createOrder` in `services/ordering.js`), once for each kitchen and day, inside one transaction.
+
+## 11. Logins and live messages
+
+**Logins.** After the right password, the backend makes a random text. The cookie `session` holds it, and the table `sessions` holds its SHA-256 fingerprint. Every request looks up the fingerprint. Logging out deletes the row. A new password deletes all rows of that user and closes their live connections.
+
+**Login with Google** (OpenID Connect with a code and PKCE):
+
+```mermaid
+sequenceDiagram
+  actor C as Customer
+  participant B as Backend
+  participant G as Google
+  C->>B: Opens /api/auth/google
+  B-->>C: Go to Google, with state, nonce and a challenge
+  C->>G: Logs in there
+  G-->>C: Back to /api/auth/google/callback with a code
+  C->>B: The code and the state
+  B->>G: Changes the code into a signed note
+  B->>B: Checks signature, sender, receiver, time and nonce
+  B-->>C: Logged in, goes to the portal
+```
+
+**A message:**
+
+```mermaid
+sequenceDiagram
+  actor C as Customer
+  participant B as Backend
+  participant D as SQLite
+  actor K as Kitchen owner
+  C->>B: message:send with its own number
+  B->>B: Is the login still valid? Is this one of the two sides?
+  B->>D: Save the message and the notification
+  D-->>B: Saved
+  B-->>C: message:saved
+  B-->>K: message:new
+  K->>B: message:read, when it is on the screen
+  B-->>C: message:read, "Sent" becomes "Read"
+```
+
+While the connection is lost, the page sends messages through the normal API and asks for news every 15 seconds. It tries to connect again after 1, 2, 4 and up to 30 seconds. After that it reads everything again, so nothing is missing.
+
+## 12. Risks in this plan
 
 | Risk | Plan |
 | --- | --- |
 | `node:sqlite` is still marked experimental on Node 24.14.1 | One file uses it, so it can be swapped (D2) |
 | Vite's development address differs from Express's, which could trip the `Origin` check | The check compares the `Origin` header with the address that the request was sent to, so it works on every address without a setting (D63) |
 | Clocks: the laptop may not be set to Pakistan time | One date helper always converts to `Asia/Karachi`. Tests pass in a fixed "now" |
+| Live events work inside one running program only | Enough for one computer. Pages read the truth from the API anyway (D127, D128) |
+| Real emails and Google need accounts of the student | Both are settings in `.env`. Without them, emails are files and the Google button is hidden (D121) |
 | The public menu could leak costs | Public APIs never return a cost or profit field. A test checks this |

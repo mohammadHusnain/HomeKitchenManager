@@ -12,6 +12,8 @@ Home Kitchen Manager does three things:
 2. It gives the cook one link with the weekly menu. Customers order there without an account.
 3. It counts the profit of every week, from delivered orders only.
 
+Customers who like can also make an account. Then they order from all kitchens with one cart, follow every order live, and write with the cook.
+
 ## The example to know by heart
 
 Chicken biryani, 10 portions from one pot:
@@ -38,6 +40,7 @@ The code is in `shared/costing.js`. The test is in `tests/unit/costing.test.js`.
 | Routes | Receive a request and check the form values | `backend/src/routes/` |
 | Services | The business rules, such as closing time and portions | `backend/src/services/` |
 | Database files | The only place with SQL | `backend/src/db/` |
+| Live connection | Tells open pages about new messages and orders at once | `backend/src/live/`, `frontend/src/lib/live.js` |
 | Middleware | Runs before the routes: login check, limits, errors | `backend/src/middleware/` |
 | Shared rules | Costing, dates, form checks, order steps, plans | `shared/` |
 | Tests | Programs that check the other programs | `tests/` |
@@ -55,13 +58,15 @@ The code is in `shared/costing.js`. The test is in `tests/unit/costing.test.js`.
 | 1:20 | Open **Chicken biryani**. Type 40 as the margin and press **Suggest a price** | "The cost is Rs 265. For a 40% margin the website suggests Rs 450. It is only advice, so I leave the page without saving." |
 | 2:00 | Open **Weekly menu**. Go two weeks forward and press **Copy last week** | "Planning a week takes one click. I limit the portions, so I cannot sell more than I can cook." |
 | 2:30 | Private window: open the menu link. Choose a day that is still open, 2 biryani, and order | "The customer needs no account. They get a private link to follow the order." |
-| 3:20 | Back to **Orders**. The order appears by itself within 15 seconds. Press **Accept**, then **Start cooking** | "The page asks for news by itself. The customer's page changes too." |
+| 3:20 | Back to **Orders**. The order appears by itself. Press **Accept**, then **Start cooking** | "The backend tells the page at once. The customer's page changes too." |
 | 4:00 | Open **Profit report** and go to last week | "Only delivered orders count. Masala chai is red, because it lost money." |
 | 4:40 | Return to the front page | "This is a student project on one computer. A public launch would also need hosting, backups and real payments." |
 
+**With more time, show the customer portal.** Log in as Hina in the private window and open one of her orders. Press **Write to the kitchen** and write something. In Ayesha's window, open **Messages**. The message is already there. Answer it, and watch "Sent" change to "Read".
+
 **If something fails:** play the film on the front page. It tells the same story in 30 seconds.
 
-## 40 questions and answers
+## 52 questions and answers
 
 ### The idea
 
@@ -69,13 +74,13 @@ The code is in `shared/costing.js`. The test is in `tests/unit/costing.test.js`.
 Home cooks do not know their real cost. They also lose orders in chats. The website calculates the cost, collects the orders and counts the profit.
 
 **2. Who uses it?**
-Three kinds of people. The owner runs a kitchen. The customer orders with a link and has no account. The admin can switch a kitchen off.
+Three kinds of people. The owner runs a kitchen. The customer orders, with a link or with an account. The admin can switch a kitchen off and answers support messages.
 
 **3. Why not a food delivery app?**
 Those apps bring customers and take a share. This one is for a cook who already has customers, and needs planning and costing.
 
 **4. What did you leave out, and why?**
-Real payments, delivery drivers, photo uploads and a password reset by email. They need outside services, and they are not needed to show the main idea.
+Real payments, delivery drivers and photo uploads. They need outside services, and they are not needed to show the main idea.
 
 **5. What is the Pro plan?**
 A demonstration. Free allows 10 active dishes and 50 orders a month. Pro has no limits, and has a spreadsheet download. Nobody pays.
@@ -135,7 +140,7 @@ The customer can cancel while it is new. The owner can reject a new order, or ca
 It is one file. Nothing has to be installed, and it is fast enough for many small kitchens. A big website with several servers would need PostgreSQL.
 
 **22. Which tables are there?**
-Nine: users, kitchens, ingredients, dishes, recipe_items, menu_items, orders, order_items and contact_messages.
+Seventeen. Nine are for the kitchens: users, kitchens, ingredients, dishes, recipe_items, menu_items, orders, order_items and contact_messages. Eight came with the customer portal: sessions, email_tokens, customer_addresses, cart_items, order_status_history, conversations, chat_messages and notifications.
 
 **23. What is a foreign key?**
 A column that points to a row in another table. The database refuses an order for a kitchen that does not exist.
@@ -152,7 +157,7 @@ It is hidden, not deleted, because old reports need it. A dish that was never on
 Only as a bcrypt hash. It cannot be turned back into the password. It is slow on purpose, so guessing takes long.
 
 **27. How does the login work?**
-After a correct password, the browser gets a cookie with a signed token. The token holds only the user's id. JavaScript cannot read the cookie. See `backend/src/middleware/session.js`.
+After a correct password, the browser gets a cookie with a long random text. The table `sessions` says which user it belongs to and when it ends. The table holds only a fingerprint of the text, so a stolen database opens no account. JavaScript cannot read the cookie. See `backend/src/middleware/session.js`.
 
 **28. How do you stop one owner from seeing another kitchen?**
 Every query contains the kitchen of the logged-in user. Another kitchen's order gives "not found". A test tries this for every address.
@@ -173,7 +178,7 @@ Another website sends a request with your cookie. Every change must come from ou
 After 10 wrong attempts in 15 minutes, that internet address must wait. The message never says whether the email exists.
 
 **34. What is a weakness you know about?**
-Logging out removes the cookie. A copied token would still work until its seven days end. Fixing this needs a list of ended logins in the database.
+The live events only work inside one running program. With two servers, a message would be saved, but the other server would not tell its pages at once. They would see it after 15 seconds. A message service between the servers would fix that.
 
 ### Frontend
 
@@ -184,7 +189,7 @@ The page is built from small parts that are used again. When a number changes, o
 In the browser for a quick answer, and in the backend for safety. Anyone can skip the browser. Both use the same rules from `shared/schemas.js`.
 
 **37. How does a new order appear without loading the page?**
-The page asks the backend again after a short time. TanStack Query does this. It is simpler than an open connection, and good enough here.
+The backend tells the page through a WebSocket. The page then reads the orders again. If the connection is lost, the page asks every 15 seconds. Guests who follow an order have no login, so their page always asks.
 
 **38. How did you make it fast?**
 I measured first. Then: fewer and smaller files, photographs in the right size, and pages that load only their own code. The numbers are in [PERFORMANCE.md](PERFORMANCE.md).
@@ -192,9 +197,47 @@ I measured first. Then: fewer and smaller files, photographs in the right size, 
 **39. What did you do for people with a disability?**
 Everything works with the keyboard. Every field has a label. A color never carries a meaning alone. Movement stops when the system asks for it.
 
+### Customer portal
+
+**40. What is a WebSocket?**
+A connection that stays open, so the backend can speak first. With normal requests only the browser can start. Ours is at `/api/live`. See `backend/src/live/server.js`.
+
+**41. How do you know who is on the other end of it?**
+The browser sends the login cookie when it connects. Without a login the answer is 401. A page of another website gets 403. When someone logs out, their connection is closed.
+
+**42. Can a customer read the messages of another one?**
+No. For every message, the backend looks up who belongs to the conversation. Everybody else gets "not found". See `sideOf` in `backend/src/services/conversations.js`.
+
+**43. What happens to a message when the connection is lost?**
+The page sends it through the normal API. If that fails too, the message stays on the page with "Try again". Every message has its own number, so it is saved only once.
+
+**44. How do you know that an email address is real?**
+We send a link to it. The account works only after the link was opened. The link has a random code, works once and ends after 24 hours.
+
+**45. How does the login with Google work?**
+Our page sends the person to Google. Google sends back a code. The backend changes the code into a signed note and checks the signature. So the password of Google never reaches us. See `backend/src/services/google.js`.
+
+**46. Why can Google not open an owner's account?**
+An owner never confirmed the email. Someone else could own that address. So owners always need their password.
+
+**47. Why does one cart become several orders?**
+Every kitchen cooks and delivers by itself. The customer presses once. The backend makes one order for each kitchen and day, all in one transaction.
+
+**48. The price changes while the customer is at the checkout. What happens?**
+The page sends the total that the customer saw. The backend compares it with its own total. If they differ, nothing is ordered and the new total is shown.
+
+**49. How do the customer and the cook see the same status?**
+There is only one row for the order. Every step is also written into `order_status_history` with its time.
+
+**50. What happens to an old database?**
+When the backend starts, it saves a copy and then changes the tables. If something fails, the old file stays as it was. See `backend/src/db/upgrade.js`.
+
+**51. Can the admin read everything?**
+No. The admin reads support messages only. What a customer writes to a cook stays between them.
+
 ### Working method
 
-**40. Did you use AI?**
+**52. Did you use AI?**
 Yes. See [AI_USE.md](AI_USE.md). Say honestly what it did and what you did. Then show a part that you changed yourself, and explain it.
 
 ## Small changes to practice

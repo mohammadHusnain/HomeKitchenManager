@@ -107,7 +107,7 @@ These come from blueprint section 4, not from the PRD.
 | D65 | Limits per internet address: 10 failed logins, 20 orders and 20 wrong tracking codes in 15 minutes; 10 sign ups and 5 contact messages in an hour. | PRD: limit repeated attempts. |
 | D66 | Only wrong tracking codes are counted, not every visit. | The tracking page refreshes 60 times in 15 minutes by itself (D11). Counting those would block honest customers. |
 | D67 | Unknown fields in a request, such as `role`, `plan` or `kitchen_id`, are ignored. | Nobody can give themselves more rights. |
-| D68 | Logging out removes the cookie. A copied token would still work until its 7 days end. | Fixing this needs a tenth table. It is an honest limit to mention in the viva. |
+| D68 | Replaced by D119. Logging out only removed the cookie, and a copied one worked until its 7 days ended. | |
 
 ## 7b. Decisions made while building
 
@@ -155,12 +155,31 @@ These come from blueprint section 4, not from the PRD.
 | D108 | If the price changed while a customer was ordering, the tracking page names both totals. The order is not refused. | The backend's price is the right one (D33), but a customer must not pay more by surprise. The order can still be cancelled. |
 | D109 | The complete look was redesigned on 28 December 2026. The plan is in `REDESIGN.md`. | The owner of the project asked for it and named a reference website. It replaces the looks of blueprint section 6, not its rules about data, money and honesty. |
 | D110 | `GET /api/public/dishes` lists every dish that can be ordered now. The landing page shows only these. | Names, prices and portions on the front page are always the saved ones. The answer has no cost, profit or number of orders. |
-| D111 | There is no cart across kitchens. "Order" opens the kitchen's own menu with one portion chosen (`?add=`). | Each kitchen cooks, delivers and is paid by itself, so one order belongs to one kitchen. |
+| D111 | Replaced by D118 for customers with an account. Guests still order from one kitchen's own menu, one day at a time. | Each kitchen cooks, delivers and is paid by itself. |
 | D112 | The film is an advertisement of 30 seconds: stock clips of cooking, then drawn scenes with example numbers. It plays without sound when it comes near. | It should tell the story, not show screens. With reduced motion it waits for a click. |
 | D113 | Dishes use photos from a library of twenty (`shared/photos.js`). There is still no upload. | The PRD leaves uploads out. A library gives every kitchen good, licensed pictures without storing files of strangers. |
 | D114 | `kitchens.is_demo` marks the fictional kitchens. The website says so beside their dishes. | Example prices must never look like real ones. |
 | D115 | Customer quotes and special offers were asked for "where they exist". They do not exist, so there are none. | Nothing is invented. |
 | D116 | An older database gets the two new columns when the backend starts (`addColumn` in `db/connection.js`). | Nobody loses saved work because of an update. |
+| D117 | Customers got their own portal on 28 December 2026. The plan is in [CUSTOMER_PORTAL.md](CUSTOMER_PORTAL.md). Ordering without an account still works. | The owner of the project asked for it. It goes further than the PRD, which has no customer accounts. |
+| D118 | One cart may hold dishes of several kitchens and days. Checkout makes one order for each kitchen and day, all or none. | The customer orders once, and every kitchen still gets its own order. All rules for orders stay in one function. |
+| D119 | Logins are rows in the table `sessions`. The cookie holds a random text and the database only its fingerprint. | Logging out and a new password end a login at once, on every device. A signed token cannot do that. |
+| D120 | There are no separate access and refresh tokens. One cookie lasts 7 days and is replaced every day. | JavaScript never sees it, so there is nothing more to protect. Two tokens would add code and no safety here. |
+| D121 | A new customer must open the link in an email before the first login. Without mail settings, the email becomes a file in `data/outbox`. | An address that looks right is no proof that it exists. The step is never skipped, also not on a student's computer. |
+| D122 | Asking for a link always gives the same answer. Making an account says when the email is taken. | The first must not tell strangers who has an account. The second must help honest people, and is limited to 10 an hour. |
+| D123 | A login with Google may join a customer account with the same email. It never opens an owner or admin account. If that customer account was never confirmed, its password is removed. | Google has checked the email. Owners and the admin have more rights and never confirmed theirs. Without the last rule, a stranger could prepare an account and wait. |
+| D124 | The admin is the support team. The owner answers for her own orders. The admin cannot read conversations about orders. | These people already exist in the system. Private messages stay between the two who need them. |
+| D125 | Every message carries a number made by the browser. The database accepts it once. | A lost answer or a second try can never show or save a message twice. |
+| D126 | A message or an order is saved first. The live event leaves after the database has finished. | Nobody is told about something that is then lost. |
+| D127 | Live events are only hints. Pages still read the truth from the API, every 15 seconds while the connection is lost. | One way to read data. A missed event does no harm. |
+| D128 | Live events reach pages that are connected to the same running backend. | The project runs as one program. Several programs would need a message service such as Redis between them. |
+| D129 | A new step "On the way" between Ready and Delivered. The owner may skip it. | Customers want to know it. A kitchen where people collect their food does not need it. |
+| D130 | The customer's total is only compared. If a price changed, nothing is ordered and the page shows the new total. | Prices always come from the backend, and nobody pays more by surprise. |
+| D131 | The profile picture comes from Google, or shows the first letters of the name. There is no upload. | The PRD leaves uploads out. |
+| D132 | No offers and no ratings are shown. | There are none in the data. "Most ordered" and "New" are counted from real rows. |
+| D133 | Two new packages in the backend: `ws` for the WebSocket and `nodemailer` for emails. The browser needed none. | Both jobs are easy to get wrong by hand. The login with Google uses only what Node.js already has. |
+| D134 | An old database is changed when the backend starts, in one transaction. A copy is saved beside it first. | SQLite cannot change the rules of a column, so three tables are built again. If anything fails, the old file stays as it was. |
+| D135 | The browser tests hash passwords quickly. | They make many accounts at the same moment. The real strength is used everywhere else. |
 
 ## 8. Where the PRD and the blueprint disagree
 

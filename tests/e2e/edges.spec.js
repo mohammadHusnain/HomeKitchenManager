@@ -183,4 +183,12 @@ test('every page works at 200% zoom and keeps still with reduced motion', async 
     await expectGoodPage(page)
     expect(await page.evaluate(() => document.getAnimations().length), address).toBe(0)
   }
+  await page.context().clearCookies()
+  await page.goto('/pricing')
+  await logIn(page, 'customer')
+  for (const address of ['/portal', '/portal/menu', '/portal/orders', '/portal/orders/cart', '/portal/messages/1', '/portal/profile']) {
+    await page.goto(address)
+    await expectGoodPage(page)
+    expect(await page.evaluate(() => document.getAnimations().length), address).toBe(0)
+  }
 })
