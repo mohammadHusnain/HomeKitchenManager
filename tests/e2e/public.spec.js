@@ -41,6 +41,7 @@ test('the cost demo shows the biryani example, a change and a loss', async ({ pa
   await demo.getByLabel('Selling price', { exact: true }).fill('200')
   await expect(demo.getByText('Loss on one portion')).toBeVisible()
   await expect(demo.getByText('−Rs 65')).toBeVisible()
+  await expect(demo.getByText('−32.5%')).toBeVisible()
 
   await demo.getByLabel('Selling price', { exact: true }).fill('abc')
   await expect(demo.getByText('Enter a number, such as 250.')).toBeVisible()
@@ -120,4 +121,21 @@ test('the contact form explains what is missing and moves to the first problem',
   await page.getByRole('button', { name: 'Send message' }).click()
   await expect(page.getByText('Write a message.').or(page.getByText('Write at least 10 characters.'))).toBeVisible()
   await expect(page.getByLabel('Your name')).toBeFocused()
+})
+
+test('the contact form waits for its script, so nothing typed is lost or put into the address', async ({ page }) => {
+  let release
+  const held = new Promise((done) => { release = done })
+  await page.route('**/assets/*.js', async (route) => { await held; await route.continue() })
+  await page.goto('/contact', { waitUntil: 'commit' })
+  const name = page.getByLabel('Your name')
+  await expect(name).toBeDisabled()
+  await page.getByRole('button', { name: 'Send message' }).click({ force: true })
+  release()
+  // fill() waits until the field can be used.
+  await name.fill('Sana Malik')
+  await page.getByRole('button', { name: 'Send message' }).click()
+  await expect(page.getByText('Enter your email.')).toBeVisible()
+  await expect(name).toHaveValue('Sana Malik')
+  await expect(page).toHaveURL(/\/contact$/)
 })

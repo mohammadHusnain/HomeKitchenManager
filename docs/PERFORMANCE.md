@@ -6,47 +6,50 @@ LCP is when the main content is visible. CLS is how much the page jumps. TBT is 
 
 ## Lighthouse, normal phone mode
 
-Lighthouse loads the page fast and then estimates a slow phone.
+Lighthouse loads the page fast and then estimates a slow phone. "After" is the final run, at the end of Stage 7.
 
 | Page | Speed score | LCP (s) | CLS | TBT (ms) | Scripts (KB) | Everything (KB) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Landing | 99 → 100 | 2.18 → 1.85 | 0.002 → 0.002 | 36 → 24 | 383 → 109 | 604 → 252 |
-| Kitchen menu | 81 → 100 | 4.90 → 0.77 | 0.006 → 0.000 | 118 → 52 | 493 → 120 | 594 → 185 |
-| Dashboard | 82 → 100 | 4.75 → 0.77 | 0.000 → 0.000 | 96 → 82 | 404 → 122 | 511 → 192 |
-| Orders | 84 → 100 | 4.62 → 0.77 | 0.000 → 0.000 | 64 → 47 | 420 → 123 | 521 → 189 |
-| Profit report | 74 → 90 | 6.98 → 0.77 | 0.007 → 0.001 | 166 → **430** | 810 → 217 | 909 → 282 |
+| Landing | 99 → 100 | 2.18 → 1.74 | 0.002 → 0.002 | 36 → 33 | 383 → 109 | 604 → 252 |
+| Kitchen menu | 81 → 98 | 4.90 → 2.36 | 0.006 → 0.000 | 118 → 43 | 493 → 120 | 594 → 185 |
+| Dashboard | 82 → 99 | 4.75 → 0.76 | 0.000 → 0.000 | 96 → 113 | 404 → 122 | 511 → 192 |
+| Orders | 84 → 97 | 4.62 → **2.51** | 0.000 → 0.000 | 64 → 78 | 420 → 123 | 521 → 189 |
+| Profit report | 74 → 96 | 6.98 → 2.48 | 0.007 → 0.007 | 166 → 141 | 810 → 217 | 909 → 282 |
 
-**The 0.77 s is too good to be true.** It comes from how Lighthouse estimates. Read the next table for these four pages.
+Two of these numbers are not steady:
+
+- **0.76 s for the dashboard is too good to be true.** Lighthouse sometimes takes the first gray shapes for the content. In an earlier run it did so on four pages. Expect about 2.5 s.
+- **TBT on the report was 430 ms in an earlier run.** Drawing the chart is one long piece of work, and only sometimes does it fall into the time that Lighthouse counts.
 
 Accessibility is 100 on all five pages, before and after.
 
 ## Lighthouse with the slowness really applied
 
-Here the network and the processor were really slowed down (1.6 Mbps, 150 ms delay, processor four times slower). The old and the new build were measured in turns, so that a busy computer affects both.
+Here the network and the processor were really slowed down (1.6 Mbps, 150 ms delay, processor four times slower). The old and the new build were first measured in turns, so that a busy computer affects both. The last column is the final run.
 
-| Page | Speed score | LCP (s) | TBT (ms) |
-| --- | --- | --- | --- |
-| Landing | 88 → 92 | 2.74 → 2.76 | 263 → 148 |
-| Kitchen menu | 61 → 81 | 8.18 → 3.86 | 201 → 126 |
-| Dashboard | 60 → 77 | 8.27 → 4.47 | 184 → 87 |
-| Orders | 63 → 77 | 8.92 → 4.44 | 130 → 106 |
-| Profit report | 47 → 62 | 8.76 → 4.38 | 656 → 642 |
+| Page | Speed score | LCP (s) | TBT (ms) | Final run: score, LCP, TBT |
+| --- | --- | --- | --- | --- |
+| Landing | 88 → 92 | 2.74 → 2.76 | 263 → 148 | 89, 2.71 s, 253 ms |
+| Kitchen menu | 61 → 81 | 8.18 → 3.86 | 201 → 126 | 82, 3.74 s, 136 ms |
+| Dashboard | 60 → 77 | 8.27 → 4.47 | 184 → 87 | 76, 4.47 s, 112 ms |
+| Orders | 63 → 77 | 8.92 → 4.44 | 130 → 106 | 77, 4.37 s, 80 ms |
+| Profit report | 47 → 62 | 8.76 → 4.38 | 656 → 642 | 60, 4.45 s, 673 ms |
 
 ## Targets
 
 | Target | Result |
 | --- | --- |
-| LCP 2.5 s or less | Met in the normal mode on all five pages. **Missed with real slowness**: landing 2.76 s, menu 3.86 s, private pages about 4.4 s |
-| CLS 0.1 or less | Met: 0.002 at most |
-| TBT 200 ms or less | Met on four pages. **Missed on the profit report: 430 ms** |
+| LCP 2.5 s or less | Normal mode: met on four pages, and **missed on Orders by 0.01 s**. With real slowness it is **missed on all five**: landing 2.7 s, menu 3.7 s, private pages about 4.4 s |
+| CLS 0.1 or less | Met: 0.008 at most |
+| TBT 200 ms or less | Normal mode: met in the final run, but the report can reach 430 ms. With real slowness the **report misses it with 673 ms**, and the landing page with 253 ms |
 | Landing page scripts 150 KB or less | Met: 109 KB |
 | Main photograph on a phone 120 KB or less | Met: 73 KB |
 | Lighthouse accessibility 95 or more | Met: 100 |
 
-Why two were missed:
+Why some were missed:
 
 - **Profit report.** Drawing the chart with Recharts is one piece of work of about 435 ms on a slow phone. The numbers are already on the screen by then, because the chart starts after them. A hand-made chart would be faster, but the PRD names Recharts.
-- **Private pages with real slowness.** The page needs its scripts, then the login check and the data. On a connection of 1.6 Mbps the 185 KB alone need about one second. The time was halved. Building the pages on the server would help more, but that is a different architecture.
+- **Private pages with real slowness.** The page needs its scripts, then the login check and the data. On a connection of 1.6 Mbps the 190 KB alone need about one second. The time was halved. Building the pages on the server would help more, but that is a different architecture.
 
 ## What made the difference
 

@@ -54,6 +54,7 @@ function Menu({ data, slug }) {
   const afterOrder = (order) => {
     client.setQueryData(['tracking', order.tracking_code], order)
     client.invalidateQueries({ queryKey: ['public-menu', slug] })
+    // Someone who goes back while the next page is still downloading must not order the same again.
     setPortions({})
     setIsOrdering(false)
     navigate(`/track/${order.tracking_code}`)

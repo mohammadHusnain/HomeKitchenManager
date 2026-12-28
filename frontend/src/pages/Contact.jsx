@@ -8,6 +8,7 @@ import { Input, Textarea } from '../components/Inputs.jsx'
 import { PageHead } from '../components/PageHead.jsx'
 import { api } from '../lib/api.js'
 import { useForm } from '../lib/useForm.js'
+import { useIsReady } from '../lib/useIsReady.js'
 
 const questions = [
   ['Does it cost anything?', 'No. The Free plan costs nothing, and the Pro plan is a demonstration that takes no money.'],
@@ -36,6 +37,7 @@ const moveFocusHere = (box) => box?.focus()
 
 export default function Contact() {
   const [isSent, setIsSent] = useState(false)
+  const isReady = useIsReady()
   const form = useForm({
     schema: contactSchema,
     initial: empty,
@@ -61,12 +63,14 @@ export default function Contact() {
                 </Alert>
               </div>
             ) : (
-              <form onSubmit={form.submit} noValidate className="flex flex-col gap-4">
-                {form.failure && <Alert tone="bad">{form.failure}</Alert>}
-                <Field label="Your name" error={form.errors.name}><Input autoComplete="name" {...form.field('name')} /></Field>
-                <Field label="Email" help="Only used to answer you." error={form.errors.email}><Input type="email" autoComplete="email" {...form.field('email')} /></Field>
-                <Field label="Message" error={form.errors.message}><Textarea rows={5} {...form.field('message')} /></Field>
-                <Button type="submit" loading={form.isSending} loadingText="Sending…" className="self-start">Send message</Button>
+              <form onSubmit={form.submit} noValidate>
+                <fieldset disabled={!isReady} className="flex min-w-0 flex-col gap-4">
+                  {form.failure && <Alert tone="bad">{form.failure}</Alert>}
+                  <Field label="Your name" error={form.errors.name}><Input autoComplete="name" {...form.field('name')} /></Field>
+                  <Field label="Email" help="Only used to answer you." error={form.errors.email}><Input type="email" autoComplete="email" {...form.field('email')} /></Field>
+                  <Field label="Message" error={form.errors.message}><Textarea rows={5} {...form.field('message')} /></Field>
+                  <Button type="submit" loading={form.isSending} loadingText="Sending…" className="self-start">Send message</Button>
+                </fieldset>
               </form>
             )}
           </div>

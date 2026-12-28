@@ -94,6 +94,43 @@ Every page is its own file. `lazy-pages.js` knows which files and data the first
 
 ## 4. User journeys
 
+### Who can do what (use case diagram)
+
+```mermaid
+flowchart LR
+  visitor([Visitor])
+  customer([Customer with a link])
+  owner([Kitchen owner])
+  admin([Admin])
+
+  subgraph website[Home Kitchen Manager]
+    read(Read about the product)
+    calculator(Try the price calculator)
+    contact(Send a message)
+    signup(Sign up)
+    order(Order from a kitchen menu)
+    track(Follow or cancel an order)
+    login(Log in)
+    costs(Keep ingredients and recipes, see cost and profit)
+    price(Get a suggested price)
+    menu(Plan the weekly menu and share its link)
+    answer(Answer and cook orders, mark them paid)
+    report(Read the profit report)
+    csv(Download the report, Pro plan only)
+    settings(Change the kitchen and try the plans)
+    totals(See totals and messages)
+    switch(Switch a kitchen on or off)
+  end
+
+  visitor --- read & calculator & contact & signup
+  customer --- order & track
+  owner --- login & costs & price & menu & answer & report & settings
+  report -.-> csv
+  admin --- login & totals & switch
+```
+
+The owner and the admin must log in before anything else in their list. A customer never has an account.
+
 **J1. Owner's first setup**
 
 1. Opens `/` and presses "Start free".
@@ -128,7 +165,7 @@ Every page is its own file. `lazy-pages.js` knows which files and data the first
 
 ## 5. Features, pages, APIs, tables and tests
 
-T1 to T12 are the PRD's test cases. X1 to X12 are extra tests for "Done when" lines that no PRD case covers; they are listed in [ROADMAP.md](ROADMAP.md).
+T1 to T12 are the PRD's test cases. X1 to X12 are extra tests for "Done when" lines that no PRD case covers; they are listed in [ROADMAP.md](ROADMAP.md). The results are in [TEST_REPORT.md](TEST_REPORT.md).
 
 | Feature | Pages | APIs | Tables | Tests |
 | --- | --- | --- | --- | --- |

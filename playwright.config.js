@@ -5,11 +5,9 @@ import { defineConfig, devices } from '@playwright/test'
 
 // Every run gets new databases with demo data, so the real one is never touched.
 process.env.E2E_DATA_DIR ??= mkdtempSync(join(tmpdir(), 'kitchen-e2e-'))
-// Set CHROMIUM_PATH to use a Chromium that is already on the computer.
-const chromium = process.env.CHROMIUM_PATH ? { launchOptions: { executablePath: process.env.CHROMIUM_PATH } } : {}
 
-export const computer = { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 }, ...chromium }
-export const phone = { ...devices['Pixel 7'], viewport: { width: 360, height: 740 }, ...chromium }
+export const computer = { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } }
+export const phone = { ...devices['Pixel 7'], viewport: { width: 360, height: 740 } }
 
 /** Each screen has its own server and database, so they can run at the same time. */
 export const configFor = (screens) => defineConfig({

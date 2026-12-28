@@ -5,7 +5,7 @@ import { NumberInput } from '../../components/Inputs.jsx'
 import { Money } from '../../components/Money.jsx'
 import { PriceBar } from '../../components/PriceBar.jsx'
 import { StatNumber, StatRow } from '../../components/StatNumber.jsx'
-import { rupeesToPaisa } from '../../lib/money.js'
+import { formatPercent, rupeesToPaisa } from '../../lib/money.js'
 
 const example = { price: '400', ingredients: '230', packaging: '20' }
 const OTHER_COST = 1500
@@ -59,7 +59,7 @@ function Result({ values }) {
       <div aria-live="polite" className="mb-6">
         <StatRow>
           <StatNumber large label={result.is_loss ? 'Loss on one portion' : 'Profit on one portion'} tone={result.is_loss ? 'bad' : 'good'}><Money paisa={result.profit_paisa} /></StatNumber>
-          <StatNumber large label="Margin">{result.margin_percent === null ? 'None' : `${result.margin_percent}%`}</StatNumber>
+          <StatNumber large label="Margin">{formatPercent(result.margin_percent)}</StatNumber>
           <StatNumber large label="On 40 portions" tone={result.is_loss ? 'bad' : 'plain'}><Money paisa={result.profit_paisa * 40} /></StatNumber>
         </StatRow>
       </div>

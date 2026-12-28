@@ -73,6 +73,15 @@ describe('placing an order', () => {
     expect((await publicMenu()).days[1].is_closed).toBe(true)
   })
 
+  test('an order for Monday can be placed on Sunday, although Monday is in the next week', async () => {
+    const monday = await addToMenu(owner, { id: item.dish_id }, '2027-01-04')
+    setTime('2027-01-03T20:59')
+    expect((await publicMenu()).days[1]).toMatchObject({ date: '2027-01-04', is_closed: false })
+    await placeOrder(owner.kitchen, [[monday, 1]], '2027-01-04').expect(201)
+    setTime('2027-01-03T21:01')
+    expectError(await placeOrder(owner.kitchen, [[monday, 1]], '2027-01-04'), 409, 'DAY_CLOSED')
+  })
+
   test('X7: dishes from two days or another kitchen cannot be in one order, and nothing is saved', async () => {
     const later = await addToMenu(owner, { id: item.dish_id }, '2026-12-30')
     expectError(await placeOrder(owner.kitchen, [[item, 1], [later, 1]], day), 409, 'ITEM_NOT_AVAILABLE')

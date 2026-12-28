@@ -54,8 +54,9 @@ This starts the backend and the frontend together. Open <http://localhost:5180>.
 | `npm run build` | Builds the frontend into `frontend/dist`. `npm start` serves that folder |
 | `npm run lint` | Finds mistakes in the code without running it |
 | `npm test` | Checks the calculations and every API address |
-| `npx playwright install` | Downloads the test browsers. Needed once, before the next command |
-| `npm run test:e2e` | Builds the website and uses it like a person, in real browsers |
+| `npx playwright install chromium` | Downloads the test browser. Needed once, before the next command |
+| `npm run test:e2e` | Builds the website and uses it like a person, on a computer screen and a phone screen |
+| `npm run test:browsers -- --project tablet --project edge-computer` | The same on a tablet screen and in Microsoft Edge. Firefox and WebKit are prepared too, see [TEST_REPORT.md](docs/TEST_REPORT.md) |
 
 The tests make their own temporary databases. They never touch the folder `data`.
 

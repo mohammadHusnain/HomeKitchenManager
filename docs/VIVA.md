@@ -55,7 +55,7 @@ The code is in `shared/costing.js`. The test is in `tests/unit/costing.test.js`.
 | 1:20 | Open **Chicken biryani**. Type 40 as the margin and press **Suggest a price** | "The cost is Rs 265. For a 40% margin the website suggests Rs 450. It is only advice, so I leave the page without saving." |
 | 2:00 | Open **Weekly menu**. Go two weeks forward and press **Copy last week** | "Planning a week takes one click. I limit the portions, so I cannot sell more than I can cook." |
 | 2:30 | Private window: open the menu link. Choose a day that is still open, 2 biryani, and order | "The customer needs no account. They get a private link to follow the order." |
-| 3:20 | Back to **Orders**. The order appears by itself. Press **Accept**, then **Start cooking** | "The page asks for news by itself. The customer's page changes too." |
+| 3:20 | Back to **Orders**. The order appears by itself within 15 seconds. Press **Accept**, then **Start cooking** | "The page asks for news by itself. The customer's page changes too." |
 | 4:00 | Open **Profit report** and go to last week | "Only delivered orders count. Raita is red, because it lost money." |
 | 4:40 | Return to the front page | "This is a student project on one computer. A public launch would also need hosting, backups and real payments." |
 
