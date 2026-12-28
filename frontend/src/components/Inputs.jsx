@@ -99,7 +99,7 @@ export function Switch({ label, checked, onChange, disabled }) {
       <span className={cx('flex h-6 w-control items-center rounded-full border px-1 transition-colors', checked ? 'border-coriander bg-coriander' : 'border-control bg-surface')}>
         <span className={cx('size-4 rounded-full', checked ? 'translate-x-4 bg-surface' : 'bg-control')} />
       </span>
-      <span className="w-6 text-left">{checked ? 'On' : 'Off'}</span>
+      <span className="w-8 text-left">{checked ? 'On' : 'Off'}</span>
     </button>
   )
 }

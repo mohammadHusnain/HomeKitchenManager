@@ -21,13 +21,13 @@ export function PublicHeader() {
     <header className="sticky top-0 z-40 border-b border-line bg-surface">
       <div className="mx-auto flex h-header max-w-page items-center justify-between gap-2 px-4 md:px-6">
         <Logo />
-        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
           <Link to="/#dishes" className={look}>Dishes</Link>
           {pages.map((page) => <NavLink key={page.to} to={page.to} className={look}>{page.label}</NavLink>)}
           <NavLink to="/login" className={look}>Log in</NavLink>
           <Button to="/signup" className="ml-2">Start free</Button>
         </nav>
-        <div className="md:hidden">
+        <div className="lg:hidden">
           <IconButton label="Open menu" icon={Menu} onClick={() => setMenuOpen(true)} />
         </div>
       </div>

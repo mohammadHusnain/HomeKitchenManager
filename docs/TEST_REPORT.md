@@ -9,14 +9,30 @@ The final run was on 28 December 2026, after the last change to the code, on Win
 | Command | Result |
 | --- | --- |
 | `npm run lint` | No errors |
-| `npm test` | 235 pass, 0 fail |
+| `npm test` | 240 pass, 0 fail |
 | `npm run build` | Works, 4 public pages are written as ready HTML |
-| `npm run test:e2e` (Chromium, 1280 and 360 px) | 142 pass, 0 fail, 2 skipped on purpose |
-| `npm run test:browsers -- --project tablet --project edge-computer --project edge-phone` | 212 pass, 0 fail, 4 skipped on purpose |
+| `npm run test:e2e` (Chromium, 1280 and 360 px) | 150 pass, 0 fail, 2 skipped on purpose |
+| `npm run test:browsers -- --project tablet --project edge-computer --project edge-phone` | 224 pass, 0 fail, 4 skipped on purpose |
 | `npm audit` | 0 known problems |
-| Lighthouse, five pages, three runs, two methods | In [PERFORMANCE.md](PERFORMANCE.md) |
+| Lighthouse, five pages, three runs, normal phone mode | In [PERFORMANCE.md](PERFORMANCE.md) |
 
-Two tests are skipped where they make no sense: the cursor trail on small screens, and the phone's bottom bar on computers.
+Two tests are skipped where they make no sense: cards that lean toward the mouse on small screens, and the phone's bottom bar on computers.
+
+After the two large browser runs, one thing changed: the dish names in the chart of the report moved up by 4 px. Then lint, all 240 tests, the build and the 10 browser tests about reports ran again and passed.
+
+### What the redesign of 28 December 2026 repeated
+
+The redesign changed every page. All automatic tests above ran again afterwards. Sections 2, 5 (as a script), 6 (rows with "Script" or "Command", except `npm audit`) and the numbers for a really slow connection come from **before** the redesign and were not repeated. The backend changed only in what is listed here:
+
+| No. | What was tried | Actual | Status | Evidence |
+| --- | --- | --- | --- | --- |
+| N1 | `GET /api/public/dishes`: closed days, sold out dishes, switched off kitchens, full plans | Only dishes that can be shown honestly. No cost, profit or number of orders | Pass | `api/catalog`, `api/contract` |
+| N2 | Names, prices and photos on the landing page are the ones of the backend | The same | Pass | `e2e/public` |
+| N3 | Choose a category, open the details, order | The kitchen's menu opens with one portion chosen | Pass | `e2e/public` |
+| N4 | The dishes do not load; there are none | A clear message each time, and "Try again" works | Pass | `e2e/public` |
+| N5 | The film | Not downloaded at the start. Plays when it comes near, without sound, 30 seconds. With reduced motion it waits for a click | Pass | `e2e/public` |
+| N6 | Scrolling through the whole landing page | Nothing jumps (less than 0.1) | Pass | `e2e/public` |
+| N7 | Demo kitchens | The website says so beside their dishes and prices | Pass | `e2e/public` |
 
 ## 2. A clean copy
 
@@ -65,7 +81,7 @@ Each page was opened with real data at 1280, 768 and 360 px. Each has one main h
 
 | No. | Page | Address | Other states | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| P1 | Landing | `/` | No data to load | Pass | `e2e/public` |
+| P1 | Landing | `/` | Loading failure and recovery, no dishes | Pass | `e2e/public` |
 | P2 | How it works | `/how-it-works` | No data to load | Pass | `e2e/public` |
 | P3 | Pricing | `/pricing` | No data to load | Pass | `e2e/public` |
 | P4 | Contact | `/contact` | No data to load | Pass | `e2e/public` |
@@ -163,6 +179,7 @@ Each operation was called with correct values: by a visitor, by the owner of the
 | A36 | `GET /admin/messages` | 401 | 403 | 403 | 200 | Pass |
 | A37 | `GET /admin/kitchens` | 401 | 403 | 403 | 200 | Pass |
 | A38 | `PATCH /admin/kitchens/:id/active` | 401 | 403 | 403 | 200 | Pass |
+| A39 | `GET /public/dishes` | 200 | 200 | 200 | 200 | Pass |
 
 Notes: A17 and A15 were sent with an ingredient of the other owner's own kitchen. A24 answers 409 because the other kitchen has no last week to copy. Whoever knows a tracking code may follow and cancel that order (A7, A8), because customers have no account.
 
@@ -244,7 +261,7 @@ None of them is critical or high.
 
 | No. | Severity | Issue | Why it stays |
 | --- | --- | --- | --- |
-| O1 | Medium | On a really slow connection the private pages need about 4.4 s, and the menu 3.8 s | Halved in Stage 6. More needs a different architecture |
+| O1 | Medium | On a really slow connection the private pages needed about 4.4 s, and the menu 3.8 s, before the redesign. The menu has photos now, so expect more | Halved in Stage 6. More needs a different architecture |
 | O2 | Medium | The chart of the report keeps a slow phone busy for about 0.4 s | Recharts draws it in one piece. The numbers are visible before |
 | O3 | Medium | A copied login token works until its 7 days end, also after logging out | Needs a list of ended logins in the database (D68) |
 | O4 | Medium | A forgotten password cannot be reset | Sending email is outside the plan |

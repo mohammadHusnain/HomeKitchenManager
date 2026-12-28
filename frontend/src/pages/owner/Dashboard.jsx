@@ -73,7 +73,7 @@ function NewOrders({ orders }) {
       {orders.length === 0 ? <p className="text-lg">No order is waiting for you. New ones appear here by themselves.</p> : (
         <ul className="flex flex-col gap-3">
           {orders.slice(0, 6).map((order) => (
-            <li key={order.id} className="ticket flex items-center justify-between gap-4 bg-surface px-6 py-4 text-ink md:pl-8">
+            <li key={order.id} className="ticket flex items-center justify-between gap-3 bg-surface p-4 text-ink md:pr-6 md:pl-8">
               <span className="min-w-0">
                 <span dir="auto" className="block text-lg font-semibold">{order.customer_name}</span>
                 <span className="text-muted">{order.portions === 1 ? '1 portion' : `${order.portions} portions`} for {shortDate(order.delivery_date)}, <Money paisa={order.total_paisa} /></span>
