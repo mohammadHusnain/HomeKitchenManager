@@ -457,7 +457,7 @@ An unknown, hidden or other kitchen's ingredient gives `VALIDATION_FAILED` with 
 ```json
 {
   "dish": {
-    "id": 7, "name": "Raita", "category": "curry", "description": "", "photo": "chicken-biryani",
+    "id": 7, "name": "Raita", "category": "curry", "description": "", "photo": "",
     "price_paisa": 5000, "portions_per_batch": 5, "packaging_cost_paisa": 500, "other_cost_paisa": 0,
     "recipe": [
       { "ingredient_id": 4, "ingredient_name": "Vegetables and yogurt", "unit": "kg", "unit_price_paisa": 20000, "quantity": 1.5, "line_cost_paisa": 30000, "is_hidden": false }
@@ -483,7 +483,7 @@ An unknown, hidden or other kitchen's ingredient gives `VALIDATION_FAILED` with 
 ```json
 {
   "dish": {
-    "id": 7, "name": "Raita", "category": "curry", "description": "", "photo": "chicken-biryani",
+    "id": 7, "name": "Raita", "category": "curry", "description": "", "photo": "",
     "price_paisa": 10000, "portions_per_batch": 5, "packaging_cost_paisa": 500, "other_cost_paisa": 0,
     "recipe": [
       { "ingredient_id": 4, "ingredient_name": "Vegetables and yogurt", "unit": "kg", "unit_price_paisa": 20000, "quantity": 1.5, "line_cost_paisa": 30000, "is_hidden": false }

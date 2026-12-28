@@ -806,14 +806,14 @@ Stage 7 fills this in. Tick an item only when there is evidence, such as a test 
 | Costing | Old orders and reports stay the same after a price change | Yes | T6 |
 | Orders | Portions cannot be oversold, even by two orders at once | Yes | T4, also with two server programs |
 | Design | Colors, type and components match DESIGN.md on every page | Yes | `unit/design-rules`; all pages were looked at |
-| Design | Every photograph has a confirmed license and credit | Yes | IMAGE_CREDITS.md, two photographs, CC0 |
+| Design | Every photograph has a confirmed license and credit | Yes | IMAGE_CREDITS.md, twenty dish photos, Unsplash License |
 | Access | All journeys work by keyboard, at 360 px and with reduced motion | Yes | TEST_REPORT J1 to J4, D2 to D6. In Chromium and Edge only |
 | Speed | Performance targets are met or explained | Yes | PERFORMANCE.md. Some are missed on slow connections, with the reason |
 | Security | Kitchens are fully separated, tested on every API with an ID | Yes | T7, S1, TEST_REPORT section 5 |
 | Security | No secrets in Git, the built files or the logs | Yes | S15, S16, S17 |
 | Quality | Linter, tests and production build pass after the final change | Yes | TEST_REPORT section 1 |
 | Demo | The website starts with one command on the demo laptop | Partly | `npm start` works on this computer. If another laptop is used for the demo, try it there |
-| Demo | A backup recording of the demo is saved | Partly | The 22 second film on the front page. A recording of the whole demo is for the student to make |
+| Demo | A backup recording of the demo is saved | Partly | The 30 second film on the front page tells the idea. A recording of the whole demo is for the student to make |
 | Student | She can explain login, ordering and profit without notes | No | Only the student can do this. VIVA.md helps |
 | Student | She has made and explained at least one change per stage | No | Only the student can do this. See the last table of VIVA.md |
 | University | The supervisor has approved the topic and scope | No | The student has to ask |
