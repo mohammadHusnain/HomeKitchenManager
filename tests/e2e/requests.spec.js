@@ -1,6 +1,7 @@
 // Every page asks the backend only for what it shows, and for nothing twice.
 import { expect, test } from '@playwright/test'
-import { logIn } from './helpers.js'
+import { addDays, todayInPakistan } from '../../shared/dates.js'
+import { logIn, newKitchen } from './helpers.js'
 
 const frame = ['GET /api/auth/me', 'GET /api/notifications/counts']
 const pages = {
@@ -35,10 +36,14 @@ const pages = {
 for (const [who, addresses] of Object.entries(pages)) {
   test(`the pages of the ${who} ask for nothing twice and nothing unused`, async ({ page }) => {
     test.setTimeout(60_000)
+    // A connection that is open but silent. Otherwise other tests, which change the same demo kitchen, would cause requests here.
+    await page.routeWebSocket(/\/api\/live/, (socket) => socket.send(JSON.stringify({ type: 'ready' })))
     await logIn(page, who)
     const asked = []
     page.on('request', (request) => { if (request.url().includes('/api/') && request.resourceType() === 'fetch') asked.push(`${request.method()} ${new URL(request.url()).pathname}`) })
     for (const [address, own] of Object.entries(addresses)) {
+      // The page before may still be asking. An empty page in between ends that.
+      await page.goto('about:blank')
       asked.length = 0
       await page.goto(address)
       await page.waitForLoadState('networkidle')
@@ -49,8 +54,12 @@ for (const [who, addresses] of Object.entries(pages)) {
   })
 }
 
-test('one click on an order loads the list once, although the answer and a live event both arrive', async ({ page }) => {
-  await logIn(page, 'owner')
+test('one click on an order loads the list once, although the answer and a live event both arrive', async ({ page, request }) => {
+  const day = addDays(todayInPakistan(), 3)
+  const kitchen = await newKitchen(request, { kitchen_name: 'Quiet Kitchen', dish: 'Quiet Daal', day })
+  const order = { customer_name: 'Bilal Ahmed', phone: '03011234567', address: 'House 1, Street 1', delivery_date: day, items: [{ menu_item_id: kitchen.menu_item.id, quantity: 1 }] }
+  expect((await request.post(`/api/public/kitchens/${kitchen.slug}/orders`, { headers: { Origin: test.info().project.use.baseURL }, data: order })).ok()).toBe(true)
+  await kitchen.logIn(page)
   await page.goto('/app/orders')
   await page.waitForLoadState('networkidle')
   const asked = []
