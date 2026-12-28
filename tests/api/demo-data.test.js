@@ -23,7 +23,7 @@ test('demo data: two demo kitchens, twenty dishes with a photo, four weeks of or
 
   const saved = readFileSync(credentialsFile, 'utf8')
   const passwords = Object.fromEntries([...saved.matchAll(/Email: +(\S+)\n +Password: (\S+)/g)].map(([, email, secret]) => [email, secret]))
-  expect(Object.keys(passwords).sort()).toEqual(['admin@homekitchen.test', 'ayesha@example.com', 'bilal@example.com'])
+  expect(Object.keys(passwords).sort()).toEqual(['admin@homekitchen.test', 'ayesha@example.com', 'bilal@example.com', 'hina@example.com'])
   for (const [email, secret] of Object.entries(passwords)) await newBrowser().post('/api/auth/login').send({ email, password: secret }).expect(200)
 
   const ayesha = newBrowser()
@@ -31,6 +31,13 @@ test('demo data: two demo kitchens, twenty dishes with a photo, four weeks of or
   const { usage } = (await ayesha.get('/api/kitchen')).body
   expect(usage.orders_this_month).toBeLessThan(45)
   expect((await ayesha.get('/api/reports/weekly?week=2026-12-23')).body.totals.profit_paisa).toBeGreaterThan(0)
+
+  // The customer with an account has open and finished orders, and one answer that is not read yet.
+  const hina = newBrowser()
+  await hina.post('/api/auth/login').send({ email: 'hina@example.com', password: passwords['hina@example.com'] })
+  const home = (await hina.get('/api/customer/home')).body
+  expect([home.open_orders.length > 0, home.last_orders.length]).toEqual([true, 3])
+  expect((await hina.get('/api/conversations')).body).toMatchObject({ unread_count: 1, conversations: [{ kind: 'support' }, { kind: 'order' }] })
 
   const before = count('orders')
   expect(await createDemoData()).toBe(false)

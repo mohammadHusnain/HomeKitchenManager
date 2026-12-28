@@ -8,7 +8,7 @@ const fromHere = (path) => fileURLToPath(new URL(path, import.meta.url))
 // Without these groups the browser would ask for more than thirty tiny files, and it fetches only six at a time.
 // Pages stay separate files. A file belongs to the first group that matches, together with everything it imports.
 // So "parts" comes before "data" and "forms", which the public pages never download.
-const isData = /@tanstack|lib[\\/]queries\.js|DataLayout|RequireRole/
+const isData = /@tanstack|lib[\\/](queries|live|messages|useLiveUpdates)\.js|DataLayout|RequireRole/
 const isForm = /node_modules[\\/]zod[\\/]|shared[\\/]schemas|lib[\\/]useForm/
 const isPart = /src[\\/](components|lib|layouts[\\/]SkipLink)|lucide-react|shared[\\/]/
 const groups = [

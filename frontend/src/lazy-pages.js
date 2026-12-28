@@ -30,9 +30,24 @@ export const Pricing = page('/pricing', () => import('./pages/Pricing.jsx'))
 export const Contact = page('/contact', () => import('./pages/Contact.jsx'))
 export const NotFound = page([], () => import('./pages/NotFound.jsx'))
 
-export const DataLayout = page(['/signup', '/login', '/k/*', '/track/*', '/app/*', '/admin/*'], () => import('./layouts/DataLayout.jsx'))
+export const DataLayout = page(['/signup', '/login', '/join', '/verify-email', '/forgot-password', '/reset-password', '/portal/*', '/k/*', '/track/*', '/app/*', '/admin/*'], () => import('./layouts/DataLayout.jsx'))
 export const Signup = page('/signup', () => import('./pages/Signup.jsx'))
 export const Login = page('/login', () => import('./pages/Login.jsx'))
+
+export const Join = page('/join', () => import('./pages/account/Join.jsx'))
+export const VerifyEmail = page('/verify-email', () => import('./pages/account/VerifyEmail.jsx'))
+export const ForgotPassword = page('/forgot-password', () => import('./pages/account/ForgotPassword.jsx'))
+export const ResetPassword = page('/reset-password', () => import('./pages/account/ResetPassword.jsx'))
+
+export const PortalLayout = page('/portal/*', () => import('./layouts/PortalLayout.jsx'))
+export const PortalHome = page('/portal', () => import('./pages/portal/Home.jsx'))
+export const PortalMenu = page('/portal/menu', () => import('./pages/portal/Menu.jsx'))
+export const PortalOrders = page('/portal/orders', () => import('./pages/portal/Orders.jsx'))
+export const PortalOrder = page('/portal/orders/:reference', () => import('./pages/portal/Order.jsx'))
+export const Cart = page('/portal/orders/cart', () => import('./pages/portal/Cart.jsx'))
+export const Checkout = page('/portal/orders/checkout', () => import('./pages/portal/Checkout.jsx'))
+export const Profile = page('/portal/profile', () => import('./pages/portal/Profile.jsx'))
+export const Messages = page(['/portal/messages/*', '/app/messages/*', '/admin/support/*'], () => import('./pages/messages/Messages.jsx'))
 
 export const CustomerLayout = page(['/k/*', '/track/*'], () => import('./layouts/CustomerLayout.jsx'))
 export const KitchenMenu = page('/k/:slug', () => import('./pages/customer/KitchenMenu.jsx'))
@@ -54,7 +69,7 @@ export const Kitchens = page('/admin/kitchens', () => import('./pages/admin/Kitc
 
 // The first data is asked for while these files are still on their way.
 downloads.push({
-  addresses: ['/app/*', '/admin/*', '/k/:slug'],
+  addresses: ['/app/*', '/admin/*', '/portal/*', '/k/:slug'],
   load: async () => (await import('./lib/queries.js')).startFirstRequest(window.location.pathname),
 })
 

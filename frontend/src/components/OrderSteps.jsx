@@ -1,23 +1,29 @@
 import { Check, X } from 'lucide-react'
-import { orderSteps, statusNames } from '@shared/order-status.js'
+import { customerStatusNames, orderSteps } from '@shared/order-status.js'
 import { cx } from '../lib/cx.js'
+import { momentText } from '../lib/dates.js'
 
 const texts = {
   new: 'Waiting for the kitchen to answer',
   accepted: 'The kitchen will cook this order',
   cooking: 'Your food is being cooked',
   ready: 'Packed and ready to go',
+  on_the_way: 'Your food is coming to you',
   delivered: 'Enjoy your meal',
 }
 
-/** The path of an order. The current step is marked with a word, a ring and, while live, a slow pulse. */
-export function OrderSteps({ status }) {
+/** The path of an order, with the time of every step if `history` is there. The current step is marked with a word, a ring and, while live, a slow pulse. */
+export function OrderSteps({ status, history = [] }) {
+  const timeOf = (step) => history.find((row) => row.status === step)?.created_at
   if (status === 'rejected' || status === 'cancelled') {
     return (
-      <p className="flex items-center gap-3 rounded-card border border-danger bg-danger-tint p-4 font-semibold text-danger">
+      <div className="flex items-center gap-3 rounded-card border border-danger bg-danger-tint p-4 font-semibold text-danger">
         <X aria-hidden="true" className="size-icon shrink-0" />
-        {status === 'rejected' ? 'The kitchen could not take this order.' : 'This order was cancelled.'}
-      </p>
+        <p>
+          {status === 'rejected' ? 'The kitchen could not take this order.' : 'This order was cancelled.'}
+          {timeOf(status) && <span className="block font-normal">{momentText(timeOf(status))}</span>}
+        </p>
+      </div>
     )
   }
   const now = orderSteps.indexOf(status)
@@ -36,9 +42,10 @@ export function OrderSteps({ status }) {
             </span>
             <span className="flex min-w-0 flex-col">
               <span className={cx('font-semibold', !done && !current && 'text-muted')}>
-                {statusNames[step]}
+                {customerStatusNames[step]}
                 <span className="sr-only">{done ? ', done' : current ? ', now' : ', not yet'}</span>
               </span>
+              {timeOf(step) && <span className="text-sm text-muted">{momentText(timeOf(step))}</span>}
               {(current || (finished && step === 'delivered')) && <span className="text-muted">{texts[step]}</span>}
             </span>
           </li>

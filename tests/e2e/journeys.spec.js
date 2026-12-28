@@ -93,7 +93,7 @@ test('J2: an owner plans the week, answers orders and reads the report', async (
   await expect(drawer.getByRole('button', { name: 'Cancel order' })).toHaveCount(0)
   await drawer.getByRole('button', { name: 'Mark ready' }).click()
   await drawer.getByRole('button', { name: 'Mark delivered' }).click()
-  await expect(drawer.getByText('Delivered', { exact: true })).toBeVisible()
+  await expect(drawer.getByText('Delivered', { exact: true }).first()).toBeVisible()
   await drawer.getByRole('switch', { name: 'Paid' }).click()
   await expect(drawer.getByRole('switch', { name: 'Paid' })).toBeChecked()
   await drawer.getByRole('button', { name: 'Close', exact: true }).click()

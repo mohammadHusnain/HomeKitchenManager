@@ -1,4 +1,4 @@
-import { Check, CookingPot, PackageCheck, Sparkle, ThumbsUp, X } from 'lucide-react'
+import { Bike, Check, CookingPot, PackageCheck, Sparkle, ThumbsUp, X } from 'lucide-react'
 import { statusNames } from '@shared/order-status.js'
 import { cx } from '../lib/cx.js'
 
@@ -24,13 +24,14 @@ const statusLooks = {
   accepted: ['primary', ThumbsUp],
   cooking: ['primary', CookingPot],
   ready: ['primary', PackageCheck],
+  on_the_way: ['primary', Bike],
   delivered: ['good', Check],
   rejected: ['bad', X],
   cancelled: ['bad', X],
 }
 
-/** An order's status. The word is always there, so color is never the only sign. */
-export function StatusBadge({ status }) {
+/** An order's status. Owners and customers have their own words for it. The word is always there, so color is never the only sign. */
+export function StatusBadge({ status, names = statusNames }) {
   const [tone, icon] = statusLooks[status]
-  return <Badge tone={tone} icon={icon}>{statusNames[status]}</Badge>
+  return <Badge tone={tone} icon={icon}>{names[status]}</Badge>
 }

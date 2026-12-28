@@ -1,7 +1,8 @@
-import { BookOpenText, CalendarDays, Carrot, ChartColumn, ClipboardList, ExternalLink, LayoutDashboard, LogOut, Settings } from 'lucide-react'
+import { BookOpenText, CalendarDays, Carrot, ChartColumn, ClipboardList, ExternalLink, LayoutDashboard, LogOut, MessagesSquare, Settings } from 'lucide-react'
 import { Alert } from '../components/Alert.jsx'
 import { RequireRole } from '../components/RequireRole.jsx'
 import { logOut } from '../lib/api.js'
+import { useUnreadMessages } from '../lib/messages.js'
 import { useMe } from '../lib/queries.js'
 import { AppLayout } from './AppLayout.jsx'
 
@@ -20,13 +21,14 @@ export default function OwnerLayout() {
 
 function OwnerFrame() {
   const { kitchen } = useMe().data
+  const messages = { to: '/app/messages', label: 'Messages', icon: MessagesSquare, count: useUnreadMessages() }
   const publicMenu = { to: `/k/${kitchen.slug}`, label: 'See my menu', icon: ExternalLink }
   return (
     <AppLayout
-      links={[dashboard, orders, menu, dishes, ingredients, reports, settings]}
+      links={[dashboard, orders, messages, menu, dishes, ingredients, reports, settings]}
       extra={[publicMenu, leave]}
       bottom={[dashboard, { ...menu, label: 'Menu' }, orders, dishes]}
-      more={[ingredients, reports, settings, publicMenu, leave]}
+      more={[messages, ingredients, reports, settings, publicMenu, leave]}
       account={<p dir="auto" className="font-semibold">{kitchen.name}</p>}
       notice={!kitchen.is_active && (
         <div className="mb-6">

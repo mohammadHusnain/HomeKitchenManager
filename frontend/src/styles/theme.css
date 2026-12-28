@@ -24,6 +24,11 @@
   --color-surface: #ffffff;
   --color-danger: #b3261e;
   --color-danger-strong: #8f1d17;
+  /* Only for the mark on the button "Continue with Google" */
+  --color-google-red: #ea4335;
+  --color-google-blue: #4285f4;
+  --color-google-yellow: #fbbc05;
+  --color-google-green: #34a853;
 
   /* Soft backgrounds, mixed from the colors above */
   --color-turmeric-tint: color-mix(in srgb, var(--color-turmeric) 18%, white);
@@ -100,6 +105,9 @@
   --container-text: 40rem;
   --container-menu: 64rem;
   --container-page: 82rem;
+
+  /* Columns: the list of conversations beside the open one */
+  --grid-template-columns-chat: 22rem minmax(0, 1fr);
 
   /* Corners. Buttons are fully round. */
   --radius-*: initial;

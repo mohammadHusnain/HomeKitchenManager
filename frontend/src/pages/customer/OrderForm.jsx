@@ -6,6 +6,7 @@ import { Field } from '../../components/Field.jsx'
 import { Input, NumberInput, Textarea } from '../../components/Inputs.jsx'
 import { Money } from '../../components/Money.jsx'
 import { DishPhoto } from '../../components/Photo.jsx'
+import { TextLink } from '../../components/TextLink.jsx'
 import { TotalRows } from '../../components/TotalRows.jsx'
 import { api } from '../../lib/api.js'
 import { useForm } from '../../lib/useForm.js'
@@ -53,7 +54,7 @@ export default function OrderForm({ slug, kitchen, date, items, subtotal, hasOth
       <Field label="Mobile number" help="Such as 03001234567. The kitchen calls you if needed." error={form.errors.phone}><Input type="tel" autoComplete="tel" {...form.field('phone')} /></Field>
       <Field label="Address" error={form.errors.address}><Textarea rows={2} autoComplete="street-address" {...form.field('address')} /></Field>
       <Button type="submit" size="large" loading={form.isSending} loadingText="Placing your order…" disabled={items.length === 0}>Place order</Button>
-      <p className="text-sm text-muted">You pay the kitchen when the food arrives. Only this kitchen sees your phone and address.</p>
+      <p className="text-sm text-muted">You pay the kitchen when the food arrives. Only this kitchen sees your phone and address. With <TextLink to="/join" state={{ from: '/portal/menu' }}>a free account</TextLink> you see all your orders in one place and can write to the cook.</p>
     </form>
   )
 }

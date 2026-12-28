@@ -159,3 +159,11 @@
   .account-side { min-height: 42rem; }
   .account-plate { position: absolute; right: -18%; bottom: -22%; width: 92%; }
 }
+
+/* Messages: the page stays as tall as the screen, and only the list and the conversation scroll. */
+@layer components {
+  .chat-size { height: calc(100dvh - 13rem - env(safe-area-inset-bottom)); min-height: 20rem; }
+  @media (width >= 64rem) { .chat-size { height: calc(100dvh - 17rem); min-height: 26rem; } }
+  /* The box grows with the text, up to about six lines. */
+  .grows { field-sizing: content; max-height: 10rem; resize: none; }
+}

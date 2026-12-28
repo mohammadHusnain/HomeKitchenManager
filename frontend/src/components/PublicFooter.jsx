@@ -3,7 +3,7 @@ import { LogoMark } from './Logo.jsx'
 
 const groups = [
   ['For cooks', [['/how-it-works', 'How it works'], ['/pricing', 'Pricing'], ['/signup', 'Start free'], ['/login', 'Log in']]],
-  ['For customers', [['/#dishes', 'Dishes this week'], ['/contact', 'Contact and questions']]],
+  ['For customers', [['/#dishes', 'Dishes this week'], ['/join', 'Make a customer account'], ['/contact', 'Contact and questions']]],
 ]
 
 export function PublicFooter() {

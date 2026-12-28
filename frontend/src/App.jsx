@@ -3,8 +3,9 @@ import { Route, Routes, useLocation } from 'react-router'
 import { ToastProvider } from './components/Toast.jsx'
 import { PublicLayout } from './layouts/PublicLayout.jsx'
 import {
-  AdminLayout, Contact, CustomerLayout, Dashboard, DataLayout, DishEditor, Dishes, HowItWorks, Ingredients, Kitchens, KitchenMenu, Landing,
-  Login, NotFound, Orders, Overview, OwnerLayout, Pricing, Reports, Settings, Signup, TrackOrder, WeeklyMenu,
+  AdminLayout, Cart, Checkout, Contact, CustomerLayout, Dashboard, DataLayout, DishEditor, Dishes, ForgotPassword, HowItWorks, Ingredients, Join, Kitchens, KitchenMenu,
+  Landing, Login, Messages, NotFound, Orders, Overview, OwnerLayout, PortalHome, PortalLayout, PortalMenu, PortalOrder, PortalOrders, Pricing, Profile, Reports, ResetPassword,
+  Settings, Signup, TrackOrder, VerifyEmail, WeeklyMenu,
 } from './lazy-pages.js'
 
 // The gallery exists only while developing. The production build drops this line and the page.
@@ -36,14 +37,29 @@ export function App() {
           <Route element={<PublicLayout />}>
             <Route path="/signup" element={<Signup />} />
             <Route path="/login" element={<Login />} />
+            <Route path="/join" element={<Join />} />
+            <Route path="/verify-email" element={<VerifyEmail />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
           </Route>
           <Route element={<CustomerLayout />}>
             <Route path="/k/:slug" element={<KitchenMenu />} />
             <Route path="/track/:code" element={<TrackOrder />} />
           </Route>
+          <Route path="/portal" element={<PortalLayout />}>
+            <Route index element={<PortalHome />} />
+            <Route path="menu" element={<PortalMenu />} />
+            <Route path="orders" element={<PortalOrders />} />
+            <Route path="orders/cart" element={<Cart />} />
+            <Route path="orders/checkout" element={<Checkout />} />
+            <Route path="orders/:reference" element={<PortalOrder />} />
+            <Route path="messages/:id?" element={<Messages />} />
+            <Route path="profile" element={<Profile />} />
+          </Route>
           <Route path="/app" element={<OwnerLayout />}>
             <Route index element={<Dashboard />} />
             <Route path="orders" element={<Orders />} />
+            <Route path="messages/:id?" element={<Messages />} />
             <Route path="menu" element={<WeeklyMenu />} />
             <Route path="dishes" element={<Dishes />} />
             <Route path="dishes/:id" element={<DishEditor />} />
@@ -53,6 +69,7 @@ export function App() {
           </Route>
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<Overview />} />
+            <Route path="support/:id?" element={<Messages />} />
             <Route path="kitchens" element={<Kitchens />} />
           </Route>
         </Route>

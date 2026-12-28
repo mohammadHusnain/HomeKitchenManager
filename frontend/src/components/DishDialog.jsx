@@ -5,6 +5,7 @@ import { Button } from './Button.jsx'
 import { Dialog } from './Dialog.jsx'
 import { Money } from './Money.jsx'
 import { DishPhoto } from './Photo.jsx'
+import { TextLink } from './TextLink.jsx'
 
 /** Everything a customer wants to know about a dish before ordering it. */
 export function DishDialog({ dish, onClose }) {
@@ -33,6 +34,7 @@ function Details({ dish }) {
         <Money paisa={dish.price_paisa} className="text-2xl font-medium" />
       </div>
       <Button size="large" to={isSoldOut ? `/k/${kitchen.slug}` : orderLink(dish)}>{isSoldOut ? 'See the whole menu' : 'Order this dish'}</Button>
+      {!isSoldOut && <p className="text-center">Do you order often? <TextLink to="/join" state={{ from: `/portal/menu?search=${encodeURIComponent(dish.dish_name)}` }}>Order with an account</TextLink></p>}
       <dl className="border-t border-line">
         {facts.map(([name, value]) => <div key={name} className="flex justify-between gap-4 border-b border-line py-2"><dt className="text-muted">{name}</dt><dd className="text-right font-semibold">{value}</dd></div>)}
       </dl>
