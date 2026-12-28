@@ -1,0 +1,166 @@
+@import 'tailwindcss';
+@import './theme.css';
+
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  src: url('../fonts/bricolage-grotesque-700.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Source Sans 3';
+  src: url('../fonts/source-sans-3-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Source Sans 3';
+  src: url('../fonts/source-sans-3-600.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
+  html:has(dialog[open]) { overflow: hidden; }
+  body {
+    @apply bg-page font-body text-base text-ink;
+    overflow-wrap: break-word;
+  }
+  /* Names and notes that people typed. A very long word may break anywhere, so it never makes the page wider. */
+  [dir='auto'] { overflow-wrap: anywhere; }
+  h1, h2, h3 { @apply font-heading font-bold; text-wrap: balance; letter-spacing: -0.015em; }
+  p { text-wrap: pretty; }
+  button, select, label[for], summary { cursor: pointer; }
+  button:disabled, select:disabled { cursor: not-allowed; }
+  /* Shown at once, never animated, so a keyboard user always knows the place. */
+  :focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+  /* A number input draws the ring around its whole frame, with the unit and the buttons inside. */
+  .focus-frame:has(input:focus-visible) { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+  .focus-frame input:focus-visible { outline: none; }
+  .focus-frame button:focus-visible { outline-offset: -3px; }
+  ::selection { background: var(--color-turmeric); color: var(--color-ink); }
+}
+
+/* The soft ring around the main button. Only its opacity changes. */
+@utility glow {
+  position: relative;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-primary) 20%, transparent);
+    opacity: 0;
+    transition: opacity 120ms var(--ease-standard);
+    pointer-events: none;
+  }
+  @media (hover: hover) {
+    &:hover:not(:disabled, [aria-disabled='true'])::after { opacity: 1; }
+  }
+}
+
+/* Dialogs and drawers: a fade and a small slide. */
+@layer components {
+  .overlay {
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 200ms var(--ease-standard), transform 200ms var(--ease-standard),
+      display 200ms allow-discrete, overlay 200ms allow-discrete;
+  }
+  .overlay[open] { opacity: 1; transform: none; }
+  @starting-style { .overlay[open] { opacity: 0; transform: translateY(8px); } }
+  .overlay::backdrop {
+    background: color-mix(in srgb, var(--color-ink) 45%, transparent);
+    opacity: 0;
+    transition: opacity 200ms, display 200ms allow-discrete, overlay 200ms allow-discrete;
+  }
+  .overlay[open]::backdrop { opacity: 1; }
+  @starting-style { .overlay[open]::backdrop { opacity: 0; } }
+  @media (width >= 40rem) {
+    .overlay-side { transform: translateX(16px); }
+    @starting-style { .overlay-side[open] { transform: translateX(16px); } }
+  }
+
+  /* On a phone, each table row becomes a card with a label before every value. */
+  @media (width < 48rem) {
+    .stack-table, .stack-table tbody, .stack-table tr { display: block; }
+    .stack-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .stack-table tr { padding: 12px 0; border-bottom: 1px solid var(--color-line); }
+    .stack-table td { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 4px 0; text-align: right; }
+    .stack-table td::before { content: attr(data-label); color: var(--color-muted); text-align: left; flex-shrink: 0; }
+    .stack-table td[data-label=''] { justify-content: flex-end; }
+    .stack-table td[data-label='']::before { content: none; }
+    .stack-table td.lead { display: block; text-align: left; }
+    .stack-table td.lead::before { content: none; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Sizes that depend on the screen */
+@layer components {
+  .dialog-size { width: min(100vw - 32px, 32rem); max-height: min(100dvh - 32px, 44rem); }
+  .dialog-size > div { max-height: min(100dvh - 32px, 44rem); }
+  .drawer-size { width: 100%; max-width: none; height: auto; max-height: 90dvh; margin: auto 0 0; }
+  .drawer-size > div { max-height: 90dvh; padding-bottom: env(safe-area-inset-bottom); }
+  @media (width >= 40rem) {
+    .drawer-size { width: 28rem; height: 100dvh; max-height: none; margin: 0 0 0 auto; }
+    .drawer-size > div { height: 100%; max-height: none; }
+  }
+  .toast-area { bottom: calc(16px + env(safe-area-inset-bottom)); }
+  .has-phone-bar .toast-area { bottom: calc(80px + env(safe-area-inset-bottom)); }
+  .toast { transition: opacity 200ms var(--ease-standard), transform 200ms var(--ease-standard); }
+  @starting-style { .toast { opacity: 0; transform: translateY(8px); } }
+}
+
+@layer components {
+  .skip-link { position: fixed; top: 8px; left: 8px; z-index: 60; transform: translateY(-200%); }
+  .skip-link:focus { transform: none; }
+  .order-bar { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  /* Not "bottom-bar": Tailwind would read that as a distance from the bottom. */
+  .phone-bar { padding-bottom: env(safe-area-inset-bottom); }
+  .app-main { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+  @media (width >= 64rem) {
+    .app-main { padding-bottom: 48px; }
+    .has-phone-bar .toast-area { bottom: 16px; }
+  }
+}
+
+@media print {
+  body { background: white; }
+  .app-main { padding: 0; }
+}
+
+/* One reveal per section. Reveal.jsx sets data-reveal; without JavaScript nothing is hidden. */
+@layer components {
+  [data-reveal='waiting']:not(.reveal-days), .reveal-days[data-reveal='waiting'] li { opacity: 0; transform: translateY(16px); }
+  [data-reveal='shown']:not(.reveal-days), .reveal-days[data-reveal='shown'] li {
+    transition: opacity 400ms var(--ease-standard), transform 400ms var(--ease-standard);
+  }
+  /* The week builds itself, one day after the other. */
+  .reveal-days[data-reveal='shown'] li:nth-child(2) { transition-delay: 80ms; }
+  .reveal-days[data-reveal='shown'] li:nth-child(3) { transition-delay: 160ms; }
+  .reveal-days[data-reveal='shown'] li:nth-child(4) { transition-delay: 240ms; }
+  .reveal-days[data-reveal='shown'] li:nth-child(5) { transition-delay: 320ms; }
+  .reveal-days[data-reveal='shown'] li:nth-child(6) { transition-delay: 400ms; }
+  .reveal-days[data-reveal='shown'] li:nth-child(7) { transition-delay: 480ms; }
+}
+
+/* Questions that open and close */
+@layer components {
+  details > summary { list-style: none; }
+  details > summary::-webkit-details-marker { display: none; }
+  details[open] .turns { transform: rotate(180deg); }
+}
+
+/* The text of the profit chart, drawn by Recharts. */
+.chart text { font-size: var(--text-sm); font-weight: var(--font-weight-semibold); }
+/* The edge in the card's color keeps the zero line from touching a name on a phone. */
+.chart .name { fill: var(--color-ink); stroke: var(--color-surface); stroke-width: 6px; paint-order: stroke; font-size: var(--text-base); font-weight: var(--font-weight-normal); }

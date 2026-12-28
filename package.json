@@ -1,0 +1,43 @@
+{
+  "name": "home-kitchen-manager",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Plan a weekly menu, take orders and see the profit on every home-cooked dish.",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c yellow,magenta \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "build": "npm run build -w frontend",
+    "start": "npm start -w backend",
+    "demo-data": "npm run demo-data -w backend",
+    "test": "vitest run",
+    "test:e2e": "npm run build && playwright test",
+    "test:browsers": "npm run build && playwright test --config playwright.browsers.config.js",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.66",
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-react": "^6.4.0",
+    "concurrently": "^10.1.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
+    "sharp": "^0.35.6",
+    "supertest": "^7.3.2",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

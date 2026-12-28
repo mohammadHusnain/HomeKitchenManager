@@ -1,0 +1,256 @@
+# Test report
+
+**Verdict: Ready with known issues.** No critical or high problem is open. What is not perfect and what was not tried is listed in sections 9 and 10.
+
+The final run was on 28 December 2026, after the last change to the code, on Windows 11 with Node 24.14.1. Status is Pass, Fail, Fixed (failed first, then repaired and passed) or Not run. "Evidence" names the file in `tests/`, or the script or command that was used.
+
+## 1. The final run
+
+| Command | Result |
+| --- | --- |
+| `npm run lint` | No errors |
+| `npm test` | 235 pass, 0 fail |
+| `npm run build` | Works, 4 public pages are written as ready HTML |
+| `npm run test:e2e` (Chromium, 1280 and 360 px) | 142 pass, 0 fail, 2 skipped on purpose |
+| `npm run test:browsers -- --project tablet --project edge-computer --project edge-phone` | 212 pass, 0 fail, 4 skipped on purpose |
+| `npm audit` | 0 known problems |
+| Lighthouse, five pages, three runs, two methods | In [PERFORMANCE.md](PERFORMANCE.md) |
+
+Two tests are skipped where they make no sense: the cursor trail on small screens, and the phone's bottom bar on computers.
+
+## 2. A clean copy
+
+| No. | Steps | Expected | Actual | Status |
+| --- | --- | --- | --- | --- |
+| C1 | Copy the project without `node_modules` and `data`. Run `npm install`, `npm run build`, `npm run demo-data`, `npm start` | The website opens on port 3000 | It does. Installing took 15 seconds | Pass |
+| C2 | Lint and all tests in the copy | All pass | One browser test failed: it waited for a button after the page had already repaired itself. The test was wrong, not the page | Fixed |
+| C3 | `npm run dev` | Pages on 5180, requests reach the backend | They do, and another website is refused | Pass |
+| C4 | Act out the five-minute demo of [VIVA.md](VIVA.md), step by step, with a script | Every step shows what the text says | It does. The new order appeared after 15 seconds | Pass |
+| C5 | `git clone` into a new folder, then install, lint, build and `npm test` | Nothing is missing in Git | All 235 tests pass | Pass |
+
+## 3. Functions
+
+T1 to T12 come from the PRD. X1 to X12 are listed in [ROADMAP.md](ROADMAP.md).
+
+| No. | Test | Expected | Actual | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| T1 | Cost of the biryani example | Rs 265 cost, Rs 135 profit, 33.75% | The same | Pass | `unit/costing`, `api/dishes` |
+| T2 | Price for a 40% margin | Rs 450 | Rs 450 | Pass | `unit/costing`, `api/dishes` |
+| T3 | Order 6 portions when 5 are left | Refused, with the number left | 409, "5 left" | Pass | `api/ordering` |
+| T4 | Many orders for the last portion at once | Exactly one succeeds | One 201, all others 409. Also with two server programs | Pass | `api/ordering`, `api/server` |
+| T5 | Order one minute before and exactly at closing time | Accepted; refused | 201 at 20:59, 409 at 21:00 | Pass | `api/ordering` |
+| T6 | Change price, cost and name after an order | Old order and report stay the same | They do | Pass | `api/orders` |
+| T7 | Use records of another kitchen | 404, nothing changes | 404 on every one, nothing changed | Pass | `api/permissions` |
+| T8 | Move a delivered order back | Refused | 409 | Pass | `api/orders` |
+| T9 | Cancel or reject an order | Portions come back | They do | Pass | `api/ordering`, `api/orders` |
+| T10 | Report for a week | Only delivered orders | Only those | Pass | `api/orders` |
+| T11 | The 10th and 11th dish on the Free plan | Saved; refused | 201; 403. Pro allows it | Pass | `api/dishes` |
+| T12 | Private pages and requests without a login | Refused | Pages go to the login, requests get 401 | Pass | `api/permissions`, `e2e/app` |
+| X1 | Wrong password; new owner | Refused; empty kitchen | The same | Pass | `api/accounts` |
+| X2 | Change an ingredient price | Every dish that uses it changes | It does | Pass | `api/dishes` |
+| X3 | Delete used and unused things | Hidden; deleted | The same. Old orders keep the name | Pass | `api/dishes` |
+| X4 | A dish below its cost | Saved with a warning | The same | Pass | `api/dishes` |
+| X5 | Copy last week | Copied, skipped dishes are named | The same | Pass | `api/menu` |
+| X6 | Send a false price and total | Ignored | The backend's price is saved | Pass | `api/ordering` |
+| X7 | Dishes of two days in one order | Refused | 409, nothing saved | Pass | `api/ordering` |
+| X8 | Unknown code; cancel an accepted order | Clear message; refused | 404; 409 | Pass | `api/ordering` |
+| X9 | Portions to cook | Only accepted and cooking | Only those | Pass | `api/orders` |
+| X10 | 40 biryani in the week of 28 December 2026 | Rs 16,000, Rs 10,600, Rs 5,400, with days of January | The same | Pass | `api/orders`, `unit/costing` |
+| X11 | The 50th and 51st order of a month; CSV on Free | Accepted; refused; refused | 201; 409; 403 | Pass | `api/plans-admin`, `api/orders` |
+| X12 | Switch a kitchen off | Menu hidden, owner can log in | The same | Pass | `api/plans-admin`, `e2e/journeys` |
+
+### The 18 pages
+
+Each page was opened with real data at 1280, 768 and 360 px. Each has one main heading, no accessibility problem found by axe, no sideways scrolling and no words outside their box.
+
+| No. | Page | Address | Other states | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| P1 | Landing | `/` | No data to load | Pass | `e2e/public` |
+| P2 | How it works | `/how-it-works` | No data to load | Pass | `e2e/public` |
+| P3 | Pricing | `/pricing` | No data to load | Pass | `e2e/public` |
+| P4 | Contact | `/contact` | No data to load | Pass | `e2e/public` |
+| P5 | Sign up | `/signup` | No data to load | Pass | `e2e/app` |
+| P6 | Login | `/login` | No data to load | Pass | `e2e/app` |
+| P7 | Kitchen menu | `/k/:slug` | Loading and "not found" were tried | Pass | `e2e/app`, `e2e/states` |
+| P8 | Track order | `/track/:code` | "Not found" was tried | Pass | `e2e/app`, `e2e/edges` |
+| P9 | Dashboard | `/app` | Failure and recovery, new kitchen | Pass | `e2e/app`, `e2e/states` |
+| P10 | Ingredients | `/app/ingredients` | Failure and recovery, new kitchen | Pass | `e2e/app`, `e2e/states` |
+| P11 | Dishes | `/app/dishes` | Failure and recovery, new kitchen | Pass | `e2e/app`, `e2e/states` |
+| P12 | Dish editor | `/app/dishes/:id` | Failure and recovery, unsaved work | Pass | `e2e/app`, `e2e/states`, `e2e/edges` |
+| P13 | Weekly menu | `/app/menu` | Failure and recovery, new kitchen | Pass | `e2e/app`, `e2e/states` |
+| P14 | Orders | `/app/orders` | Failure and recovery, new kitchen | Pass | `e2e/app`, `e2e/states` |
+| P15 | Profit report | `/app/reports` | Failure and recovery, new kitchen | Pass | `e2e/app`, `e2e/states` |
+| P16 | Settings and plan | `/app/settings` | Failure and recovery, new kitchen | Pass | `e2e/app`, `e2e/states` |
+| P17 | Admin overview | `/admin` | Failure and recovery | Pass | `e2e/app`, `e2e/states` |
+| P18 | Admin kitchens | `/admin/kitchens` | Failure and recovery | Pass | `e2e/app`, `e2e/states` |
+
+### The four journeys
+
+| No. | Journey | With a mouse | With the keyboard only | Evidence |
+| --- | --- | --- | --- | --- |
+| J1 | Owner sets up a kitchen | Pass | Pass | `e2e/journeys`, `e2e/keyboard` |
+| J2 | Owner plans, answers and reads the report | Pass | Pass | the same |
+| J3 | Customer orders, follows and cancels | Pass | Pass | the same |
+| J4 | Admin switches a kitchen off and on | Pass | Pass | the same |
+
+## 4. Edges
+
+| No. | What was tried | Expected | Actual | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| E1 | Zero, negative, decimal, huge and wrong amounts | Refused beside the field | A quantity of 0.0000000001 was accepted and cost nothing. Now the smallest is 0.001 | Fixed | `api/attacks` |
+| E2 | The highest allowed amounts, from the recipe to the report | Exact, and nothing overlaps | Numbers were right. In the dish list they ran into the price bar at 1024 and 1280 px | Fixed | `api/attacks`, `e2e/edges` |
+| E3 | A name of 80 letters without a space | Fits on every page | On a phone, two pages became wider than the screen | Fixed | `e2e/edges` |
+| E4 | Urdu names | Kept, shown from right to left | The same | Pass | `api/attacks`, `e2e/edges` |
+| E5 | Pasted spaces, and a name of invisible characters | Cleaned; refused | Spaces were cleaned. Invisible characters were accepted as a name | Fixed | `api/attacks` |
+| E6 | An order for Monday, placed on Sunday | Accepted until 21:00 | 201 at 20:59, 409 at 21:01 | Pass | `api/ordering` |
+| E7 | A week across the new year | One week from Monday to Sunday | The same | Pass | `unit/dates`, `api/menu`, `api/orders` |
+| E8 | Double click on "Place order" | One order | One order | Pass | `e2e/edges` |
+| E9 | Pressing "Place order" again while the next page is still downloading | One order | **Six presses made six orders** | Fixed | `e2e/edges` |
+| E10 | Back button after ordering | No second order | The menu is empty again | Pass | `e2e/edges` |
+| E11 | Loading the page again while ordering | No order | No order | Pass | `e2e/edges` |
+| E12 | Connection lost right after ordering | The private link is not lost | The address holds it, and "Load again" opens the order | Pass | `e2e/edges` |
+| E13 | The server stops while a form is sent | Clear message, text is kept | The same, and sending again works | Pass | `e2e/edges` |
+| E14 | Two tabs: delete a dish in one, save it in the other | Refused with a reason | It said "saved", but the dish never appeared | Fixed | `api/attacks`, `e2e/edges` |
+| E15 | Logging out in one tab | The other tab is logged out too | The same | Pass | `e2e/edges` |
+| E16 | The login ends while working | Login page, then back to the wanted page | The same | Pass | `e2e/edges`, `e2e/live` |
+| E17 | The contact form is used before its script has arrived | Nothing is lost | **The message was not sent, and it was put into the address** | Fixed | `e2e/public` |
+| E18 | 20,119 orders in the database | Still fast | Slowest answer 11 ms | Pass | Script, see PERFORMANCE.md |
+| E19 | The owner raises a price while a customer is filling in the order | The customer is told | The order was saved with the new price, and nobody said so | Fixed | `e2e/edges` |
+
+## 5. Every API, as four kinds of people
+
+Each operation was called with correct values: by a visitor, by the owner of the records, by the owner of another kitchen, and by the admin. After the first three, the records of the first kitchen were compared with before. The answers also have the fields that the contract promises (`api/contract`).
+
+"Own" means that the other owner only reached her own kitchen.
+
+| No. | API | Visitor | Owner | Other owner | Admin | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| A1 | `POST /auth/signup` | 201 | 201 | 201 | 201 | Pass |
+| A2 | `POST /auth/login` | 200 | 200 | 200 | 200 | Pass |
+| A3 | `POST /auth/logout` | 401 | 200 | 200 | 200 | Pass |
+| A4 | `GET /auth/me` | 401 | 200 | 200 | 200 | Pass |
+| A5 | `GET /public/kitchens/:slug/menu` | 200 | 200 | 200 | 200 | Pass |
+| A6 | `POST /public/kitchens/:slug/orders` | 201 | 201 | 201 | 201 | Pass |
+| A7 | `GET /public/orders/:code` | 200 | 200 | 200 | 200 | Pass |
+| A8 | `POST /public/orders/:code/cancel` | 200 | 200 | 200 | 200 | Pass |
+| A9 | `POST /public/contact` | 201 | 201 | 201 | 201 | Pass |
+| A10 | `GET /ingredients` | 401 | 200 | 200 own | 403 | Pass |
+| A11 | `POST /ingredients` | 401 | 201 | 201 own | 403 | Pass |
+| A12 | `PUT /ingredients/:id` | 401 | 200 | 404 | 403 | Pass |
+| A13 | `DELETE /ingredients/:id` | 401 | 200 | 404 | 403 | Pass |
+| A14 | `GET /dishes` | 401 | 200 | 200 own | 403 | Pass |
+| A15 | `POST /dishes` | 401 | 201 | 201 own | 403 | Pass |
+| A16 | `GET /dishes/:id` | 401 | 200 | 404 | 403 | Pass |
+| A17 | `PUT /dishes/:id` | 401 | 200 | 404 | 403 | Pass |
+| A18 | `DELETE /dishes/:id` | 401 | 200 | 404 | 403 | Pass |
+| A19 | `GET /dishes/:id/suggested-price?margin=40` | 401 | 200 | 404 | 403 | Pass |
+| A20 | `GET /menu` | 401 | 200 | 200 own | 403 | Pass |
+| A21 | `POST /menu` | 401 | 201 | 404 | 403 | Pass |
+| A22 | `PUT /menu/:id` | 401 | 200 | 404 | 403 | Pass |
+| A23 | `DELETE /menu/:id` | 401 | 200 | 404 | 403 | Pass |
+| A24 | `POST /menu/copy-last-week` | 401 | 200 | 409 own | 403 | Pass |
+| A25 | `GET /orders` | 401 | 200 | 200 own | 403 | Pass |
+| A26 | `GET /orders/:id` | 401 | 200 | 404 | 403 | Pass |
+| A27 | `PATCH /orders/:id/status` | 401 | 200 | 404 | 403 | Pass |
+| A28 | `PATCH /orders/:id/payment` | 401 | 200 | 404 | 403 | Pass |
+| A29 | `GET /reports/dashboard` | 401 | 200 | 200 own | 403 | Pass |
+| A30 | `GET /reports/weekly` | 401 | 200 | 200 own | 403 | Pass |
+| A31 | `GET /reports/weekly.csv` | 401 | 403, with Pro 200 | 403 | 403 | Pass |
+| A32 | `GET /kitchen` | 401 | 200 | 200 own | 403 | Pass |
+| A33 | `PUT /kitchen` | 401 | 200 | 200 own | 403 | Pass |
+| A34 | `POST /kitchen/demo-upgrade` | 401 | 200 | 200 own | 403 | Pass |
+| A35 | `GET /admin/overview` | 401 | 403 | 403 | 200 | Pass |
+| A36 | `GET /admin/messages` | 401 | 403 | 403 | 200 | Pass |
+| A37 | `GET /admin/kitchens` | 401 | 403 | 403 | 200 | Pass |
+| A38 | `PATCH /admin/kitchens/:id/active` | 401 | 403 | 403 | 200 | Pass |
+
+Notes: A17 and A15 were sent with an ingredient of the other owner's own kitchen. A24 answers 409 because the other kitchen has no last week to copy. Whoever knows a tracking code may follow and cancel that order (A7, A8), because customers have no account.
+
+## 6. Security
+
+Only this project on this computer was attacked.
+
+| No. | Risk | What was tried | Actual | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| S1 | Broken access control | Every API with an ID, as another owner | 404, nothing changed | Pass | Section 5, `api/permissions` |
+| S2 | Raised permissions | `role`, `plan`, `kitchen_id` in sign up, settings and dishes | Ignored | Pass | `api/accounts`, `api/plans-admin`, `api/attacks` |
+| S3 | Guessing passwords | Wrong passwords, one after another | Stops after 10 in 15 minutes | Pass | `api/limits` |
+| S4 | Finding out who has an account | Login with a known and an unknown email | The same message, and the same time: 270 and 272 ms | Pass | `api/accounts`, script |
+| S5 | Sessions | Changed, expired, foreign and missing tokens | 401 | Pass | `api/attacks`, `api/accounts` |
+| S6 | Back button after logout | Owner page, log out, back | Nothing private is shown | Pass | `e2e/attacks` |
+| S7 | SQL injection | SQL text in search, names, addresses and IDs | Treated as text | Pass | `api/attacks`, `api/permissions` |
+| S8 | Scripts in texts (XSS) | `<script>` and `<img onerror>` in names, notes, addresses and messages, on every page that shows them | Shown as text, never ran | Pass | `e2e/attacks` |
+| S9 | Requests from another website (CSRF) | A page on another address sends a form with my login | 403, nothing changed | Pass | `e2e/attacks`, `api/permissions` |
+| S10 | Price tampering | Prices, totals and quantities in an order | The backend calculates everything itself | Pass | `api/ordering` |
+| S11 | Guessing tracking codes | Wrong codes, one after another | 404, then stopped after 20 in 15 minutes | Pass | `api/limits` |
+| S12 | Formulas in the CSV | A dish named `=1+1` | Written as text | Pass | `api/orders` |
+| S13 | Data in answers | All answers, and what one customer can see | No password, no cost or profit for customers, no other customer | Pass | `api/attacks`, `api/ordering` |
+| S14 | Errors | Broken, huge and unknown requests | Plain sentences. No path, no SQL, no stack | Pass | `api/accounts`, script |
+| S15 | Logs | A real server program with orders and logins | No password, name, phone or street. An error is logged with the kind of address only, so no tracking code either (read in `middleware/errors.js`) | Pass | `api/server` |
+| S16 | Built files | Search for secrets, paths, demo passwords and source maps | None | Pass | Search in `frontend/dist` |
+| S17 | Git | Search of the whole history | No secret and no database | Pass | `git log -p` |
+| S18 | Headers in production | Read them with `SITE_HTTPS=true` | Content Security Policy, HSTS, no framing, no sniffing; private answers are never stored | Pass | Script, `api/accounts` |
+| S19 | Login cookie | Read its flags | HttpOnly, SameSite=Lax, 7 days, and Secure behind HTTPS | Pass | Script, `api/accounts` |
+| S20 | Files outside the website | `../package.json`, `/data/kitchen.db`, `/.git/config` | Never delivered | Pass | Script |
+| S21 | Packages | `npm audit`, and a search for unused ones | 0 problems, none unused | Pass | Command |
+| S22 | File uploads | The product has none |  | Not applicable |  |
+
+## 7. Access and devices
+
+| No. | What | Actual | Status | Evidence |
+| --- | --- | --- | --- | --- |
+| D1 | axe on every page, also with errors and empty pages | No problem found | Pass | All `e2e` files |
+| D2 | Four journeys with the keyboard only | Work, and the focus is always visible | Pass | `e2e/keyboard` |
+| D3 | 200% zoom, on 15 pages | Nothing is cut off or overlaps | Pass | `e2e/edges` |
+| D4 | Reduced motion, on 15 pages | No animation runs | Pass | `e2e/edges` |
+| D5 | Public pages without JavaScript | Can be read. The contact form is switched off | Pass | `e2e/public` |
+| D6 | Chromium at 360, 768 and 1280 px | All browser tests pass | Pass | `npm run test:e2e`, project `tablet` |
+| D7 | Microsoft Edge 159 at 360 and 1280 px | All browser tests pass | Pass | Projects `edge-phone`, `edge-computer` |
+| D8 | Through the network address, as a phone would | Login works. "Copy link" selects the link instead, because browsers copy only on HTTPS or localhost | Pass | Script |
+| D9 | Firefox at three sizes |  | **Not run** | Section 9 |
+| D10 | WebKit (Safari) at three sizes |  | **Not run** | Section 9 |
+| D11 | A real phone |  | **Not run** | Section 9 |
+| D12 | A screen reader |  | **Not run** | Section 9 |
+
+## 8. Problems found and repaired
+
+For each high one, a failing test was written first.
+
+| No. | Severity | Problem | Cause | Repair | Proof |
+| --- | --- | --- | --- | --- | --- |
+| B1 | High | On a slow phone, pressing "Place order" again placed the same order again | The button was free again after the answer, while the next page was still downloading | `useForm.js` stays busy until the next page is on the screen. This protects every form | E9 |
+| B2 | High | On a slow connection the contact form lost the message and wrote name, email and message into the address | The page arrives as ready HTML. Before its script runs, the browser sends the form by itself | The fields are switched off until the script runs (`useIsReady.js`) | E17 |
+| B3 | Medium | A deleted dish could be saved from another tab, and vanished | The backend did not look at `is_hidden` | 404 with a reason | E14 |
+| B4 | Medium | Long names made phone pages wider than the screen | Words without spaces could not break inside a flexible row | They may break anywhere | E3 |
+| B5 | Medium | High amounts ran into the price bar | The column was too narrow from 1024 px | The row changes later, and its column is wider | E2 |
+| B6 | Low | A recipe quantity of almost nothing cost Rs 0 | The rule was only "above 0" | At least 0.001 | E1 |
+| B7 | Low | A name of invisible characters was accepted | Only normal spaces were removed | One visible character is needed | E5 |
+| B8 | Low | An empty day said "Closed", as if ordering were closed | Wording | "No dishes yet" | Looked at |
+| B9 | Low | The minus of a negative margin looked different in the calculator | It did not use the shared function | It does now | `e2e/public` |
+| B10 | Medium | A customer could pay more than the page had shown, without a word | The backend uses today's price, which is right, but the next page did not compare the two totals | The tracking page names both totals and says that the order can still be cancelled | E19 |
+
+## 9. Not run, and how you can do it
+
+| What | Why not | How to do it |
+| --- | --- | --- |
+| Firefox and WebKit | Windows Smart App Control on this computer blocks the test versions of both, because they are not signed. This protection was left on. The code was read for features that these browsers lack, and none was found without a fallback. That is not a test | On a computer without Smart App Control: `npx playwright install`, then `npm run test:browsers`. Or install the normal Firefox, and go through the demo in VIVA.md. For Safari use an iPhone, as in the next row |
+| A real phone | None was available | Start the website. Find the computer's address with `ipconfig` (IPv4). With the phone in the same Wi-Fi, open `http://` + address + `:3000`. If it does not open, Windows Firewall has to allow Node.js in private networks. Place an order and look at every page |
+| A screen reader | It needs a person who listens | Press Windows + Ctrl + Enter to start Narrator. Log in, add a dish and place an order without looking at the screen |
+| Real users | Not part of the plan | Let a home cook try it, and write down where they stop |
+
+## 10. Open issues
+
+None of them is critical or high.
+
+| No. | Severity | Issue | Why it stays |
+| --- | --- | --- | --- |
+| O1 | Medium | On a really slow connection the private pages need about 4.4 s, and the menu 3.8 s | Halved in Stage 6. More needs a different architecture |
+| O2 | Medium | The chart of the report keeps a slow phone busy for about 0.4 s | Recharts draws it in one piece. The numbers are visible before |
+| O3 | Medium | A copied login token works until its 7 days end, also after logging out | Needs a list of ended logins in the database (D68) |
+| O4 | Medium | A forgotten password cannot be reset | Sending email is outside the plan |
+| O5 | Low | An unknown address shows "not found", but with status 200 | Only search engines notice |
+| O6 | Low | The login page causes one 401 in the browser's console | It is the correct answer to "who is logged in?" (D88) |
+| O7 | Low | The limits against guessing start again when the server restarts | They are kept in memory. Enough for one computer |
+| O8 | Low | Numbers typed into the calculator of the landing page in its first moment are reset | Nothing is saved there |
+
+A public launch would also need hosting, HTTPS, backups, a privacy policy and real payments. This is a project for one computer.

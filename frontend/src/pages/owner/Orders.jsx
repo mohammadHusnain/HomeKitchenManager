@@ -1,0 +1,106 @@
+import { useState } from 'react'
+import { useSearchParams } from 'react-router'
+import { orderSteps, statusNames } from '@shared/order-status.js'
+import { Badge, StatusBadge } from '../../components/Badge.jsx'
+import { Button } from '../../components/Button.jsx'
+import { CategoryPicture } from '../../components/CategoryPicture.jsx'
+import { Field } from '../../components/Field.jsx'
+import { Input, Select } from '../../components/Inputs.jsx'
+import { Money } from '../../components/Money.jsx'
+import { PageTitle } from '../../components/PageTitle.jsx'
+import { QueryView } from '../../components/QueryView.jsx'
+import { EmptyState } from '../../components/States.jsx'
+import { Table } from '../../components/Table.jsx'
+import { dateParam, dayName, longDate, shortDate } from '../../lib/dates.js'
+import { useOrders } from '../../lib/queries.js'
+import { OrderDrawer } from './OrderDrawer.jsx'
+import { stepNames, useStatusChange } from './order-actions.js'
+
+export default function Orders() {
+  const [params, setParams] = useSearchParams()
+  const filters = { date: dateParam(params, 'date') ?? '', status: Object.hasOwn(statusNames, params.get('status')) ? params.get('status') : '' }
+  const orders = useOrders(filters)
+  const change = useStatusChange()
+  // The open order is in the address, so the dashboard can link to it.
+  const openId = params.get('order')
+  const [isChanging, setIsChanging] = useState(null)
+
+  const update = (part) => {
+    const next = { ...filters, order: openId ?? '', ...part }
+    setParams(Object.fromEntries(Object.entries(next).filter(([, value]) => value)), { replace: true })
+  }
+  const move = (order, status) => {
+    setIsChanging(order.id)
+    change.mutate({ id: order.id, status }, { onSettled: () => setIsChanging(null) })
+  }
+  const isFiltered = Boolean(filters.date || filters.status)
+
+  return (
+    <>
+      <PageTitle title="Orders">{filters.date ? `Orders for ${longDate(filters.date)}.` : 'Orders for today and later.'}</PageTitle>
+      <div className="mb-6 flex flex-wrap items-end gap-4">
+        <Field label="Day" className="flex-1 sm:flex-none"><Input type="date" value={filters.date} onChange={(event) => update({ date: event.target.value })} /></Field>
+        <Field label="Status" className="flex-1 sm:flex-none">
+          <Select value={filters.status} onChange={(event) => update({ status: event.target.value })}>
+            <option value="">All</option>
+            {[...orderSteps, 'rejected', 'cancelled'].map((status) => <option key={status} value={status}>{statusNames[status]}</option>)}
+          </Select>
+        </Field>
+        {isFiltered && <Button look="quiet" onClick={() => update({ date: '', status: '' })}>Clear filters</Button>}
+      </div>
+      <QueryView query={orders} rows={6}>
+        {(data) => (
+          <>
+            {data.days.length > 0 && <ToCook days={data.days} />}
+            {data.orders.length === 0 ? (
+              isFiltered
+                ? <EmptyState title="No orders match" action={<Button look="quiet" onClick={() => update({ date: '', status: '' })}>Clear filters</Button>}>Choose another day or status.</EmptyState>
+                : <EmptyState picture={<CategoryPicture category="barbecue" className="size-24" />} title="No orders yet" action={<Button to="/app/menu">Open weekly menu</Button>}>Put dishes on your menu and share its link. New orders appear here by themselves.</EmptyState>
+            ) : (
+              <Table
+                caption="Orders"
+                rows={data.orders}
+                columns={[
+                  { key: 'customer', label: 'Customer', lead: true, render: (order) => <span dir="auto">{order.customer_name}</span> },
+                  { key: 'day', label: 'For', render: (order) => <span className="whitespace-nowrap">{dayName(order.delivery_date)}, {shortDate(order.delivery_date)}</span> },
+                  { key: 'portions', label: 'Portions', number: true },
+                  { key: 'total', label: 'Total', number: true, render: (order) => <Money paisa={order.total_paisa} /> },
+                  { key: 'status', label: 'Status', render: (order) => <span className="inline-flex flex-wrap justify-end gap-1 md:justify-start"><StatusBadge status={order.status} />{order.payment_status === 'paid' && <Badge>Paid</Badge>}</span> },
+                  {
+                    key: 'actions', label: 'Next step', hideLabel: true, number: true, render: (order) => {
+                      const next = order.next_statuses[0]
+                      return (
+                        <span className="flex w-full flex-wrap justify-end gap-2">
+                          <Button look="quiet" aria-label={`Details of the order from ${order.customer_name}`} onClick={() => update({ order: String(order.id) })}>Details</Button>
+                          {next && <Button look={order.status === 'new' ? 'main' : 'quiet'} aria-label={`${stepNames[next]}: order from ${order.customer_name}`} loading={isChanging === order.id} onClick={() => move(order, next)}>{stepNames[next]}</Button>}
+                        </span>
+                      )
+                    },
+                  },
+                ]}
+              />
+            )}
+          </>
+        )}
+      </QueryView>
+      <OrderDrawer id={openId} onClose={() => update({ order: '' })} />
+    </>
+  )
+}
+
+/** How much to cook, day by day. Only accepted and cooking orders count. */
+function ToCook({ days }) {
+  return (
+    <section aria-labelledby="to-cook" className="mb-8">
+      <h2 id="to-cook" className="mb-3 text-xl">Portions to cook</h2>
+      <ul className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+        {days.map((day) => (
+          <li key={day.date} className="border-t border-control pt-2">
+            <p className="flex justify-between gap-4 font-semibold"><span>{dayName(day.date)}, {shortDate(day.date)}</span><span className="tabular-nums">{day.portions_to_cook}</span></p>
+            {day.dishes.map((dish) => <p key={dish.dish_name} className="flex justify-between gap-4 text-muted"><span dir="auto" className="min-w-0">{dish.dish_name}</span><span className="tabular-nums">{dish.portions}</span></p>)}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
