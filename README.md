@@ -118,7 +118,7 @@ Both are off until you set them up. Copy `.env.example` to `.env`, fill in the l
 | "Too many attempts" when logging in | After 10 wrong passwords, wait 15 minutes. Restarting the website also resets this |
 | You forgot a password | Press "Forgot your password?" on the login page. For demo accounts, look in `data/demo-credentials.txt` |
 | The email with the link does not arrive | Without mail settings it is a file in `data/outbox`. See "Real emails" above |
-| An error about `ws` or `nodemailer` after an update | Run `npm install` once. The portal needs these two packages |
+| An error about `ws`, `nodemailer` or `leaflet` after an update | Run `npm install` once. The portal and the map need these packages |
 | The reports of the demo kitchen are empty | The demo data is older than four weeks. Make a fresh set, as described above |
 
 ## Credits

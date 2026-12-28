@@ -1,6 +1,6 @@
 // Loading, error and empty states.
-import { expect, test } from '@playwright/test'
-import { breakApi, expectGoodPage, logIn, pickPlace, repairApi } from './helpers.js'
+import { expect } from '@playwright/test'
+import { breakApi, expectGoodPage, logIn, pickPlace, repairApi, test } from './helpers.js'
 
 const pages = {
   owner: ['/app', '/app/orders', '/app/menu', '/app/dishes', '/app/dishes/1', '/app/ingredients', '/app/reports', '/app/settings'],

@@ -1,6 +1,6 @@
 // Things that only a real backend can show.
-import { expect, test } from '@playwright/test'
-import { logIn, pickPlace } from './helpers.js'
+import { expect } from '@playwright/test'
+import { logIn, pickPlace, test } from './helpers.js'
 
 test('a new order reaches the owner, and her answer reaches the customer, without loading a page again', async ({ browser }) => {
   const [ownerTab, customerTab] = await Promise.all([1, 2].map(async () => (await browser.newContext()).newPage()))

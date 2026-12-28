@@ -6,7 +6,7 @@ Two visitors: a customer who wants to eat, and a home cook who wants to sell. Th
 | --- | --- | --- | --- |
 | 1. Hero | `Hero.jsx` | Sell what you cook | Huge type, and bowls that move apart |
 | 2. Dish line | `DishLine.jsx` | This is on sale | Names of dishes from the backend |
-| 3. Film | `ProductFilm.jsx` | You can cook. But what did you earn? | The film of 30 seconds |
+| 3. Film | `ProductFilm.jsx` | You can cook. But what did you earn? | The film of 12 seconds |
 | 4. Dishes | `Catalog.jsx` | On the menu this week | Every dish on sale, by category, with details and an order button |
 | 5. Most ordered | `MostOrdered.jsx` | Ordered most in the last four weeks | The first three by portions really ordered |
 | 6. Profit | `CostDemo.jsx`, `CostPile.jsx` | Change a price and see the profit move | The working calculator and a 3D stack |

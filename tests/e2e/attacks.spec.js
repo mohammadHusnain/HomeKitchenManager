@@ -1,7 +1,7 @@
 // Stage 7: attacks that need a real browser.
-import { expect, test } from '@playwright/test'
+import { expect } from '@playwright/test'
 import { addDays, todayInPakistan } from '../../shared/dates.js'
-import { expectGoodPage, logIn, logOut, newKitchen, watchErrors } from './helpers.js'
+import { expectGoodPage, logIn, logOut, newKitchen, test, watchErrors } from './helpers.js'
 
 const day = addDays(todayInPakistan(), 3)
 

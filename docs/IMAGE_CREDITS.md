@@ -44,9 +44,9 @@ The round bowls in `frontend/src/photos/plates/` were cut out of their photos.
 
 ## Film
 
-`frontend/src/film/` has one film of 30 seconds without sound: `film.mp4`, `film-small.mp4` for phones, `film.webm` and the first picture `poster.webp`.
+`frontend/src/film/` has one film of 12 seconds without sound: `film.mp4`, `film-small.mp4` for phones, `film.webm` and the first picture `poster.webp`.
 
-- The cooking clips are from Mixkit, numbers 46354, 42467, 26660, 49231, 31348, 9267, 47555, 31741 and 3806. The [Mixkit Stock Video Free License](https://mixkit.co/license/#videoFree) allows free use and changes, also in commercial work.
+- The cooking clips are from Mixkit, numbers 46354, 42467, 26660, 49231, 31348, 9267, 47555, 31741 and 3806. The short film still shows two of them. The [Mixkit Stock Video Free License](https://mixkit.co/license/#videoFree) allows free use and changes, also in commercial work.
 - All other scenes were drawn for this project. Their prices, orders and profits are examples, and the film says so.
 
 ## Drawings and fonts

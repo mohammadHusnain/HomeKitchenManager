@@ -44,7 +44,7 @@ A color never carries a meaning alone. A word, an icon or a number always says t
 
 ## Motion
 
-- The hero, the login and the register pages build up once when they open: lines rise, the form follows, the bowl rolls in and steams twice. Text only moves and never fades. On the map, dots drop in and the delivery circles open.
+- The hero, the login and the register pages build up once when they open: lines rise, the form follows, the bowl rolls in and steams twice. Text only moves and never fades. On the map, the dots of the villages drop in, and the chosen place gets a pin.
 
 - 120 ms for feedback, 200 ms for menus, 400 ms for a reveal, 700 ms for a scene. One easing curve.
 - Animate only opacity, transform, clip-path and color. All of it is in `styles/motion.css`.

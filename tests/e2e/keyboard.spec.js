@@ -1,7 +1,7 @@
 // Stage 7: the four user journeys without a mouse. Nothing here clicks or fills; it only presses keys.
-import { expect, test } from '@playwright/test'
+import { expect } from '@playwright/test'
 import { addDays, todayInPakistan } from '../../shared/dates.js'
-import { newKitchen, passwordOf } from './helpers.js'
+import { newKitchen, passwordOf, test } from './helpers.js'
 
 const day = addDays(todayInPakistan(), 3)
 const nav = (page, name) => page.getByRole('navigation', { name: 'App' }).filter({ visible: true }).getByRole('link', { name })
