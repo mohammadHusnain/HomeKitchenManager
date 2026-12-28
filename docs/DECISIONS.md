@@ -146,6 +146,12 @@ These come from blueprint section 4, not from the PRD.
 | D99 | No `memo`, `useMemo` or `useCallback` was added. | The React Profiler shows one redraw for each key and none when a refresh brings no news. |
 | D100 | The arrow of a question and the knob of a switch no longer slide. | They were not in the blueprint's table of allowed motion. |
 | D101 | The film is recorded by `frontend/scripts/record-film.js`. The encoder, ffmpeg, is not a project dependency. | It is needed once. The finished film is in `frontend/src/film/`. |
+| D102 | A form stays busy until everything after its answer is on the screen, also the next page. | On a slow phone the button was free again while the next page was downloading, and six presses made six orders. |
+| D103 | The contact form is switched off until its script runs (`useIsReady.js`). | The page arrives as ready HTML. The browser would send the form by itself and put the message into the address. |
+| D104 | A deleted (hidden) dish answers 404 when someone saves it. Reading it still works. | Another tab said "saved", but the dish never appeared. Old orders and menus still need its name. |
+| D105 | A recipe quantity is at least 0.001, and a name needs one visible character. | Smaller quantities cost nothing by mistake. A name of invisible characters looks like an error in the page. |
+| D106 | The browser tests start the real app from `tests/e2e/server.js`, without the limits against flooding. | They create many kitchens from one address. The limits stay in the product and have their own test. |
+| D107 | Firefox and WebKit are prepared in `playwright.browsers.config.js`, but were not run. Microsoft Edge was added. | Windows Smart App Control blocks their unsigned test versions. It protects the computer, so it was left on. |
 
 ## 8. Where the PRD and the blueprint disagree
 

@@ -53,6 +53,17 @@ test('an order cannot be sent twice while the next page is still downloading', a
   expect(sent).toHaveLength(1)
 })
 
+test('the tracking link is kept when its page cannot be downloaded after ordering', async ({ page }) => {
+  const form = await fillOrder(page, 'bilals-grill', 'Roghni naan', 'Lost Signal')
+  await page.route('**/assets/TrackOrder-*.js', (route) => route.abort())
+  await form.getByRole('button', { name: 'Place order' }).click()
+  await expect(page).toHaveURL(/\/track\/\w{24}$/)
+  await expect(page.getByRole('heading', { name: 'This page stopped working' })).toBeVisible()
+  await page.unroute('**/assets/TrackOrder-*.js')
+  await page.getByRole('button', { name: 'Load again' }).click()
+  await expect(page.getByText('Waiting for the kitchen to answer')).toBeVisible()
+})
+
 test('loading the page again while ordering places nothing', async ({ page }) => {
   const sent = countPosts(page, '/orders')
   await fillOrder(page, 'bilals-grill', 'Roghni naan', 'Refresh')

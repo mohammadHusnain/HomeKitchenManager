@@ -800,23 +800,23 @@ Stage 7 fills this in. Tick an item only when there is evidence, such as a test 
 
 | Area | Item | Done | Evidence |
 | --- | --- | --- | --- |
-| Product | All 18 pages and features F1 to F10 work with real data |  |  |
-| Product | No sample data, placeholder text or invented claims remain |  |  |
-| Costing | The biryani example gives Rs 265 cost, Rs 135 profit and a Rs 450 suggested price |  |  |
-| Costing | Old orders and reports stay the same after a price change |  |  |
-| Orders | Portions cannot be oversold, even by two orders at once |  |  |
-| Design | Colors, type and components match DESIGN.md on every page |  |  |
-| Design | Every photograph has a confirmed license and credit |  |  |
-| Access | All journeys work by keyboard, at 360 px and with reduced motion |  |  |
-| Speed | Performance targets are met or explained |  |  |
-| Security | Kitchens are fully separated, tested on every API with an ID |  |  |
-| Security | No secrets in Git, the built files or the logs |  |  |
-| Quality | Linter, tests and production build pass after the final change |  |  |
-| Demo | The website starts with one command on the demo laptop |  |  |
-| Demo | A backup recording of the demo is saved |  |  |
-| Student | She can explain login, ordering and profit without notes |  |  |
-| Student | She has made and explained at least one change per stage |  |  |
-| University | The supervisor has approved the topic and scope |  |  |
-| University | AI use is declared according to Riphah's rules |  |  |
+| Product | All 18 pages and features F1 to F10 work with real data | Yes | TEST_REPORT sections 3 and 5 |
+| Product | No sample data, placeholder text or invented claims remain | Yes | `unit/no-sample-data`; the texts were read. Demo data is marked as fictional |
+| Costing | The biryani example gives Rs 265 cost, Rs 135 profit and a Rs 450 suggested price | Yes | T1, T2 |
+| Costing | Old orders and reports stay the same after a price change | Yes | T6 |
+| Orders | Portions cannot be oversold, even by two orders at once | Yes | T4, also with two server programs |
+| Design | Colors, type and components match DESIGN.md on every page | Yes | `unit/design-rules`; all pages were looked at |
+| Design | Every photograph has a confirmed license and credit | Yes | IMAGE_CREDITS.md, two photographs, CC0 |
+| Access | All journeys work by keyboard, at 360 px and with reduced motion | Yes | TEST_REPORT J1 to J4, D2 to D6. In Chromium and Edge only |
+| Speed | Performance targets are met or explained | Yes | PERFORMANCE.md. Some are missed on slow connections, with the reason |
+| Security | Kitchens are fully separated, tested on every API with an ID | Yes | T7, S1, TEST_REPORT section 5 |
+| Security | No secrets in Git, the built files or the logs | Yes | S15, S16, S17 |
+| Quality | Linter, tests and production build pass after the final change | Yes | TEST_REPORT section 1 |
+| Demo | The website starts with one command on the demo laptop | Partly | `npm start` works on this computer. If another laptop is used for the demo, try it there |
+| Demo | A backup recording of the demo is saved | Partly | The 22 second film on the front page. A recording of the whole demo is for the student to make |
+| Student | She can explain login, ordering and profit without notes | No | Only the student can do this. VIVA.md helps |
+| Student | She has made and explained at least one change per stage | No | Only the student can do this. See the last table of VIVA.md |
+| University | The supervisor has approved the topic and scope | No | The student has to ask |
+| University | AI use is declared according to Riphah's rules | No | AI_USE.md is a draft. The student has to check the rules |
 
 A limit to know about. SQLite and one server suit a final year project and a small number of kitchens. A public launch would also need permanent hosting, backups, HTTPS, a privacy policy and real payment handling.

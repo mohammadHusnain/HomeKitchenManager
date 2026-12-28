@@ -18,12 +18,11 @@ for (const [who, addresses] of Object.entries(pages)) {
       await expect(again, address).toBeVisible()
       await expect(page.getByText('Something went wrong on our side.').first()).toBeVisible()
       await repairApi(page)
-      // A page with two separate requests has a button for each.
-      while (await again.isVisible()) {
-        await again.click()
-        await expect(page.getByText('Loading…')).toHaveCount(0)
-      }
-      await expect(page.getByText('Something went wrong on our side.'), address).toHaveCount(0)
+      // A page with two separate requests has a button for each. One press can repair both.
+      await expect(async () => {
+        if (await again.isVisible()) await again.click({ timeout: 1_000 })
+        await expect(page.getByText('Something went wrong on our side.'), address).toHaveCount(0, { timeout: 1_000 })
+      }).toPass()
     }
   })
 }
