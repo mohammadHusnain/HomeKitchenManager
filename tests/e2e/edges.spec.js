@@ -53,6 +53,21 @@ test('an order cannot be sent twice while the next page is still downloading', a
   expect(sent).toHaveLength(1)
 })
 
+test('a customer is told when the price changed while they were ordering', async ({ page, request, baseURL }) => {
+  const kitchen = await newKitchen(request, { kitchen_name: 'Price Kitchen', dish: 'Dal', price_paisa: 30000, day })
+  const form = await fillOrder(page, kitchen.slug, 'Dal', 'Price Watcher')
+  await expect(form.getByText('Rs 300').first()).toBeVisible()
+  const { id, name, category, description, portions_per_batch, packaging_cost_paisa, other_cost_paisa, recipe } = kitchen.dish
+  const changed = await request.put(`/api/dishes/${id}`, { headers: { Origin: baseURL }, data: {
+    name, category, description, price_paisa: 35000, portions_per_batch, packaging_cost_paisa, other_cost_paisa, recipe: recipe.map((row) => ({ ingredient_id: row.ingredient_id, quantity: row.quantity })),
+  } })
+  expect(changed.ok()).toBe(true)
+  await form.getByRole('button', { name: 'Place order' }).click()
+  await expect(page.getByText('The price changed while you were ordering')).toBeVisible()
+  await expect(page.getByText('You saw Rs 300. The total is Rs 350 now. You can still cancel this order.')).toBeVisible()
+  await expectGoodPage(page)
+})
+
 test('the tracking link is kept when its page cannot be downloaded after ordering', async ({ page }) => {
   const form = await fillOrder(page, 'bilals-grill', 'Roghni naan', 'Lost Signal')
   await page.route('**/assets/TrackOrder-*.js', (route) => route.abort())

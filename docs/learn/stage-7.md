@@ -1,6 +1,6 @@
 # Stage 7: what to understand
 
-**Testing means trying to break it.** The tests of the earlier stages asked "does it work?". This stage asked "how could it fail?". That question found nine problems in a product whose tests were all green.
+**Testing means trying to break it.** The tests of the earlier stages asked "does it work?". This stage asked "how could it fail?". That question found ten problems in a product whose tests were all green.
 
 **The best example: six orders instead of one.** The button "Place order" was blocked while the order was on its way. That looked safe. But after the answer, the tracking page still had to be downloaded. On a slow phone that takes a second, and in that second the button was free again. The test makes that download slow on purpose and presses six times. Before the repair it counted six orders.
 
@@ -9,6 +9,8 @@
 **Fix the cause, not the place.** The repair is in `useForm.js`, so every form is protected, not only the order form.
 
 **A page can be visible before it works.** The public pages arrive as ready HTML, which is fast. But the script comes later. In between, the browser treats a form in its own old way: it loads the page again and writes all fields into the address. That is why `useIsReady.js` exists.
+
+**Right is not always fair.** If the owner raises a price while a customer is typing the address, the backend saves the new price. That is correct. But the customer saw another total. So the next page compares both and says it. Reading the code found this, not a test.
 
 **A test can be wrong too.** One table said that a normal owner could open the admin pages. The reason was the script: it had logged in as the admin in the same browser a moment before. Always ask which one is wrong, the product or the test.
 

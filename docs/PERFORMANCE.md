@@ -10,10 +10,10 @@ Lighthouse loads the page fast and then estimates a slow phone. "After" is the f
 
 | Page | Speed score | LCP (s) | CLS | TBT (ms) | Scripts (KB) | Everything (KB) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Landing | 99 → 100 | 2.18 → 1.74 | 0.002 → 0.002 | 36 → 33 | 383 → 109 | 604 → 252 |
-| Kitchen menu | 81 → 98 | 4.90 → 2.36 | 0.006 → 0.000 | 118 → 43 | 493 → 120 | 594 → 185 |
-| Dashboard | 82 → 99 | 4.75 → 0.76 | 0.000 → 0.000 | 96 → 113 | 404 → 122 | 511 → 192 |
-| Orders | 84 → 97 | 4.62 → **2.51** | 0.000 → 0.000 | 64 → 78 | 420 → 123 | 521 → 189 |
+| Landing | 99 → 100 | 2.18 → 1.74 | 0.002 → 0.002 | 36 → 28 | 383 → 109 | 604 → 252 |
+| Kitchen menu | 81 → 98 | 4.90 → 2.41 | 0.006 → 0.000 | 118 → 43 | 493 → 120 | 594 → 185 |
+| Dashboard | 82 → 99 | 4.75 → 0.76 | 0.000 → 0.000 | 96 → 104 | 404 → 122 | 511 → 192 |
+| Orders | 84 → 97 | 4.62 → **2.58** | 0.000 → 0.000 | 64 → 80 | 420 → 123 | 521 → 189 |
 | Profit report | 74 → 96 | 6.98 → 2.48 | 0.007 → 0.007 | 166 → 141 | 810 → 217 | 909 → 282 |
 
 Two of these numbers are not steady:
@@ -29,19 +29,19 @@ Here the network and the processor were really slowed down (1.6 Mbps, 150 ms del
 
 | Page | Speed score | LCP (s) | TBT (ms) | Final run: score, LCP, TBT |
 | --- | --- | --- | --- | --- |
-| Landing | 88 → 92 | 2.74 → 2.76 | 263 → 148 | 89, 2.71 s, 253 ms |
-| Kitchen menu | 61 → 81 | 8.18 → 3.86 | 201 → 126 | 82, 3.74 s, 136 ms |
-| Dashboard | 60 → 77 | 8.27 → 4.47 | 184 → 87 | 76, 4.47 s, 112 ms |
-| Orders | 63 → 77 | 8.92 → 4.44 | 130 → 106 | 77, 4.37 s, 80 ms |
-| Profit report | 47 → 62 | 8.76 → 4.38 | 656 → 642 | 60, 4.45 s, 673 ms |
+| Landing | 88 → 92 | 2.74 → 2.76 | 263 → 148 | 89, 2.81 s, 215 ms |
+| Kitchen menu | 61 → 81 | 8.18 → 3.86 | 201 → 126 | 81, 3.75 s, 167 ms |
+| Dashboard | 60 → 77 | 8.27 → 4.47 | 184 → 87 | 77, 4.42 s, 85 ms |
+| Orders | 63 → 77 | 8.92 → 4.44 | 130 → 106 | 77, 4.43 s, 78 ms |
+| Profit report | 47 → 62 | 8.76 → 4.38 | 656 → 642 | 59, 4.42 s, 701 ms |
 
 ## Targets
 
 | Target | Result |
 | --- | --- |
-| LCP 2.5 s or less | Normal mode: met on four pages, and **missed on Orders by 0.01 s**. With real slowness it is **missed on all five**: landing 2.7 s, menu 3.7 s, private pages about 4.4 s |
-| CLS 0.1 or less | Met: 0.008 at most |
-| TBT 200 ms or less | Normal mode: met in the final run, but the report can reach 430 ms. With real slowness the **report misses it with 673 ms**, and the landing page with 253 ms |
+| LCP 2.5 s or less | Normal mode: met on four pages, and **missed on Orders by 0.08 s**. With real slowness it is **missed on all five**: landing 2.8 s, menu 3.8 s, private pages about 4.4 s |
+| CLS 0.1 or less | Met: 0.009 at most |
+| TBT 200 ms or less | Normal mode: met in the final run, but the report can reach 430 ms. With real slowness the **report misses it with 701 ms**, and the landing page with 215 ms |
 | Landing page scripts 150 KB or less | Met: 109 KB |
 | Main photograph on a phone 120 KB or less | Met: 73 KB |
 | Lighthouse accessibility 95 or more | Met: 100 |

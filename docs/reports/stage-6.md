@@ -21,8 +21,8 @@ All measurements are in [PERFORMANCE.md](../PERFORMANCE.md).
 
 | Target | Measured | Reason |
 | --- | --- | --- |
-| TBT 200 ms on the profit report | 141 to 430 ms, and about 650 ms with real slowness | Recharts draws the chart in one piece. The numbers are visible before it starts |
-| LCP 2.5 s when the slowness is really applied | 2.7 to 4.5 s | Login check and data come after the scripts. In Lighthouse's normal mode the pages need 2.5 s or less, only Orders needs 2.51 s |
+| TBT 200 ms on the profit report | 141 to 430 ms, and about 700 ms with real slowness | Recharts draws the chart in one piece. The numbers are visible before it starts |
+| LCP 2.5 s when the slowness is really applied | 2.7 to 4.5 s | Login check and data come after the scripts. In Lighthouse's normal mode the pages need 2.5 s or less, only Orders needs 2.58 s |
 
 ## Problems found and fixed
 

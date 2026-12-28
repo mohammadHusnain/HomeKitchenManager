@@ -152,6 +152,7 @@ These come from blueprint section 4, not from the PRD.
 | D105 | A recipe quantity is at least 0.001, and a name needs one visible character. | Smaller quantities cost nothing by mistake. A name of invisible characters looks like an error in the page. |
 | D106 | The browser tests start the real app from `tests/e2e/server.js`, without the limits against flooding. | They create many kitchens from one address. The limits stay in the product and have their own test. |
 | D107 | Firefox and WebKit are prepared in `playwright.browsers.config.js`, but were not run. Microsoft Edge was added. | Windows Smart App Control blocks their unsigned test versions. It protects the computer, so it was left on. |
+| D108 | If the price changed while a customer was ordering, the tracking page names both totals. The order is not refused. | The backend's price is the right one (D33), but a customer must not pay more by surprise. The order can still be cancelled. |
 
 ## 8. Where the PRD and the blueprint disagree
 
