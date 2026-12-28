@@ -21,7 +21,7 @@ describe('the public menu', () => {
     const menu = await publicMenu()
     expect(menu.days.map((row) => row.date)).toEqual(['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03'])
     expect(menu.days.map((row) => row.is_closed)).toEqual([true, false, false, false, false, false, false])
-    expect(menu.days[1].items).toEqual([{ menu_item_id: item.id, dish_name: 'Chicken biryani', category: 'rice', description: 'Served with raita.', price_paisa: 40000, portions_left: 5 }])
+    expect(menu.days[1].items).toEqual([{ menu_item_id: item.id, dish_name: 'Chicken biryani', category: 'rice', description: 'Served with raita.', photo: '', price_paisa: 40000, portions_left: 5 }])
     expect(JSON.stringify(menu)).not.toMatch(/cost|profit|margin|owner|email/)
   })
 

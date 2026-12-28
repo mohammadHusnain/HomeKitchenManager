@@ -1,0 +1,145 @@
+/*
+  Everything that moves. Only transform, opacity and clip-path change, so the browser can do it without new layout.
+  Without JavaScript, without scroll timelines or with reduced motion, every element rests in its finished state.
+*/
+
+/* A block or a list of cards that appears once. Reveal.jsx sets data-reveal. */
+@layer components {
+  [data-reveal='waiting']:not(.stagger, .words), .stagger[data-reveal='waiting'] > *, .words[data-reveal='waiting'] .word { opacity: 0; transform: translateY(24px); }
+  [data-reveal='shown']:not(.stagger, .words), .stagger[data-reveal='shown'] > *, .words[data-reveal='shown'] .word {
+    transition: opacity 700ms var(--ease-standard), transform 700ms var(--ease-standard);
+  }
+  .stagger[data-reveal='shown'] > * { transition-delay: calc(min(sibling-index() - 1, 8) * 60ms); }
+  @supports not (transition-delay: calc(sibling-index() * 1ms)) {
+    .stagger[data-reveal='shown'] > :nth-child(4n + 2) { transition-delay: 60ms; }
+    .stagger[data-reveal='shown'] > :nth-child(4n + 3) { transition-delay: 120ms; }
+    .stagger[data-reveal='shown'] > :nth-child(4n) { transition-delay: 180ms; }
+  }
+  /* Large headlines arrive word by word. */
+  .word { display: inline-block; }
+  .words[data-reveal='shown'] .word { transition-delay: calc(var(--word) * 60ms); }
+}
+
+/* A picture that opens like a curtain and settles. */
+@layer components {
+  [data-reveal] .curtain img { transition: clip-path 700ms var(--ease-standard), transform 1200ms var(--ease-standard); }
+  [data-reveal='waiting'] .curtain img { clip-path: inset(100% 0 0 0); transform: scale(1.15); }
+  [data-reveal='shown'] .curtain img { clip-path: inset(0); }
+}
+
+/* Things that lean toward the mouse. useTilt.js sets --lean-x and --lean-y from -1 to 1. */
+@layer components {
+  .space { perspective: 1100px; }
+  .tilt { transform-style: preserve-3d; transition: transform 200ms var(--ease-standard), box-shadow 200ms var(--ease-standard); }
+  .tilt[data-leaning] { transform: rotateX(calc(var(--lean-y, 0) * -7deg)) rotateY(calc(var(--lean-x, 0) * 9deg)); }
+  .tilt .near { transition: transform 200ms var(--ease-standard); }
+  .tilt[data-leaning] .near { transform: translateZ(28px); }
+  /* A soft light that follows the mouse over a photo. */
+  .shine::after {
+    content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 200ms var(--ease-standard);
+    background: radial-gradient(circle at calc(50% + var(--lean-x, 0) * 50%) calc(50% + var(--lean-y, 0) * 50%), rgb(255 255 255 / 0.35), transparent 55%);
+  }
+  .tilt[data-leaning] .shine::after { opacity: 1; }
+}
+
+/* The headline of the landing page: two bowls are the letters of "cook". */
+@layer components {
+  .hero { min-height: min(calc(100svh - 72px), 60rem); }
+  .hero-scene { perspective: 900px; }
+  .bowl {
+    display: inline-block; position: relative; width: 0.56em; height: 0.56em; margin-inline: 0.012em; vertical-align: -0.045em; transform-style: preserve-3d;
+    transform: rotateX(calc(18deg - var(--lean-y, 0) * 16deg)) rotateY(calc(var(--lean-x, 0) * 22deg)); transition: transform 200ms var(--ease-standard);
+  }
+  .bowl::before { content: ''; position: absolute; inset: 4%; border-radius: 50%; background: var(--color-ink); opacity: 0.35; filter: blur(0.05em); transform: translate3d(0, 0.07em, -0.12em); }
+  .bowl img { position: relative; display: block; width: 100%; height: 100%; border-radius: 50%; }
+  /* Big plates far in front and behind. --depth decides how much each one moves. */
+  .drift { position: absolute; transform: translate3d(calc(var(--lean-x, 0) * var(--depth) * 1px), calc(var(--lean-y, 0) * var(--depth) * 1px), 0) rotateX(calc(20deg - var(--lean-y, 0) * 10deg)) rotateY(calc(var(--lean-x, 0) * 14deg)); transition: transform 400ms var(--ease-standard); }
+  .drift img { border-radius: 50%; filter: drop-shadow(0 28px 28px rgb(28 18 25 / 0.35)); }
+  /* Where the big plates stand. They are cut by the edge of the screen. */
+  .plate-near, .plate-far { position: absolute; aspect-ratio: 1; }
+  .plate-near { right: -14vw; bottom: -22vw; width: 78vw; }
+  .plate-far { right: 46vw; bottom: -14vw; width: 34vw; }
+  @media (width >= 48rem) {
+    .plate-near { right: -6vw; bottom: -20vw; width: 50vw; }
+    .plate-far { right: 38vw; bottom: -8vw; width: 19vw; }
+  }
+  @media (width >= 100rem) {
+    .plate-near { right: calc(50vw - 46rem); bottom: -20rem; width: 46rem; }
+    .plate-far { right: calc(50vw - 9rem); bottom: -8rem; width: 18rem; }
+  }
+  @media (width < 48rem) { .hero { padding-bottom: 46vw; } }
+  .drift { inset: 0; }
+  @keyframes land { from { opacity: 0; transform: translateY(-0.5em) rotateX(70deg) scale(0.7); } }
+  .hero .bowl { animation: land 900ms var(--ease-standard) both; }
+  .hero .bowl + .bowl { animation-delay: 120ms; }
+}
+
+/* Moves that follow the scroll. The browser runs them itself. No script listens to scrolling. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    @layer components {
+      @keyframes roll { to { transform: rotate(150deg); } }
+      .roll { animation: roll linear both; animation-timeline: scroll(); animation-range: 0 100vh; }
+      @keyframes line { from { transform: translateX(0); } to { transform: translateX(-45%); } }
+      .line { animation: line linear both; animation-timeline: view(); }
+      @keyframes turn-in { from { transform: rotate(-120deg) translateX(20%); } }
+      .turn-in { animation: turn-in linear both; animation-timeline: view(); animation-range: entry 0% cover 60%; }
+      @keyframes rise { to { translate: 0 var(--rise, -120px); } }
+      .rise { animation: rise linear both; animation-timeline: scroll(); animation-range: 0 100vh; }
+      @keyframes grow { from { transform: perspective(1200px) rotateX(16deg) scale(0.82); } }
+      .grow { animation: grow linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; transform-origin: 50% 0; }
+      @keyframes slide { from { transform: scale(1.18) translateY(-6%); } to { transform: scale(1.18) translateY(6%); } }
+      .slide { animation: slide linear both; animation-timeline: view(); }
+      @keyframes fill { from { transform: scaleY(0); } }
+      .fill { animation: fill linear both; animation-timeline: view(); animation-range: contain 0% contain 100%; transform-origin: 50% 0; }
+    }
+  }
+}
+
+/* The four scenes of the week. Only the current one is visible. */
+@layer components {
+  .scene { opacity: 0; transform: translateY(32px) scale(0.96); transition: opacity 400ms var(--ease-standard), transform 700ms var(--ease-standard), visibility 400ms; visibility: hidden; }
+  .scene[data-current] { opacity: 1; transform: none; visibility: visible; }
+}
+
+/* The pile of costs: solid boxes, one on the other. A layer is stretched with scaleY, so its top stays flat. */
+@layer components {
+  .pile { height: 25rem; display: grid; place-items: end center; perspective: 1400px; padding-bottom: 4rem; }
+  .pile-turn { position: relative; width: 9rem; height: 17rem; transform-style: preserve-3d; transform: rotateX(-24deg) rotateY(-38deg); }
+  .pile-layer { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 100%; transition: transform 400ms var(--ease-standard); }
+  .pile-layer > * { position: absolute; }
+  .pile-front { inset: 0; transform: translateZ(4.5rem); }
+  .pile-side { inset: 0; transform: rotateY(90deg) translateZ(4.5rem); filter: brightness(0.78); }
+  .pile-top { inset: 0 0 auto; height: 9rem; transform: translateY(-4.5rem) rotateX(90deg); filter: brightness(1.18); }
+}
+
+@media (width < 64rem) {
+  .pile { height: 17rem; padding-bottom: 2rem; zoom: 0.8; }
+}
+
+/* The week: every step is almost as high as the screen, and its picture stays in the middle. */
+@layer components {
+  @media (width >= 64rem) {
+    .week-step { min-height: 80svh; }
+    .week-frame { height: 100svh; perspective: 1200px; }
+    .week-scene { grid-area: 1 / 1; }
+  }
+}
+
+/* The end of the public pages */
+@layer components {
+  .closing-plate { position: absolute; right: -24vw; bottom: -40vw; width: 80vw; }
+  @media (width >= 64rem) { .closing-plate { right: -8vw; bottom: auto; top: 12%; width: 44vw; max-width: 44rem; } }
+  .footer-name { font-size: clamp(2rem, 10.6vw, 10rem); line-height: 0.8; letter-spacing: -0.06em; margin-bottom: -0.06em; }
+  .footer-mark { width: 0.95em; height: 0.95em; margin-bottom: 0.02em; }
+}
+
+/* A line that grows under a link of the menu. */
+@utility nav-line {
+  position: relative;
+  &::after {
+    content: ''; position: absolute; inset-inline: 12px; bottom: 6px; height: 2px; border-radius: 2px; background: var(--color-turmeric);
+    transform: scaleX(0); transform-origin: 0 50%; transition: transform 200ms var(--ease-standard);
+  }
+  &:hover::after, &[aria-current='page']::after { transform: scaleX(1); }
+}

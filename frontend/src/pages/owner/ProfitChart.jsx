@@ -6,7 +6,7 @@ const ROW = 56
 const shorten = (name) => (name.length > 36 ? `${name.slice(0, 35)}…` : name)
 
 /** The dish name above its bar, so long names fit on a phone too. */
-const DishName = ({ y, payload }) => <text x={0} y={y - 14} className="name">{shorten(payload.value)}</text>
+const DishName = ({ y, payload }) => <text x={0} y={y - 18} className="name">{shorten(payload.value)}</text>
 
 /**
  * Profit by dish. Losses go to the left of the zero line, so color is never the only sign.

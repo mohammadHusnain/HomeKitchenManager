@@ -1,5 +1,5 @@
 import { beforeEach, expect, test } from 'vitest'
-import { addDish, addIngredient, addToMenu, expectError, newOrder, newOwner, setTime } from './helpers.js'
+import { addDish, addIngredient, addToMenu, expectError, logInAgain, newOrder, newOwner, setTime } from './helpers.js'
 
 let owner, chicken, karahi
 beforeEach(async () => {
@@ -56,6 +56,7 @@ test('X5: copying last week skips hidden dishes, passed days and what is already
   await addToMenu(owner, karahi, '2027-01-07', 40)
   await owner.delete(`/api/dishes/${nihari.id}`).expect(200)
   setTime('2027-01-05T09:00')
+  await logInAgain(owner)
   const { body } = await owner.post('/api/menu/copy-last-week').send({ week: '2027-01-05' })
   expect(body).toEqual({
     week_start: '2027-01-04', copied_count: 1,

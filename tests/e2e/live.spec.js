@@ -21,12 +21,12 @@ test('a new order reaches the owner, and her answer reaches the customer, withou
   await expect(customerTab.getByText('Waiting for the kitchen to answer')).toBeVisible()
 
   const row = ownerTab.getByRole('row').filter({ hasText: 'Live Customer' })
-  await expect(row).toHaveCount(0)
-  await ownerTab.clock.fastForward(16_000)
+  // The owner's page hears about it at once.
   await expect(row).toBeVisible()
   await row.getByRole('button', { name: /^Accept/ }).click()
   await expect(row).toHaveCount(0)
 
+  // A guest has no account and no live connection. The tracking page asks again every 15 seconds.
   await customerTab.clock.fastForward(16_000)
   await expect(customerTab.getByText('Waiting for the kitchen to answer')).toHaveCount(0)
   await expect(customerTab.getByRole('button', { name: 'Cancel order' })).toHaveCount(0)
@@ -73,7 +73,7 @@ test('a login that ended sends the owner to the login page', async ({ page, cont
   await page.goto('/app/dishes')
   await expect(page.getByRole('listitem').first()).toBeVisible()
   await context.clearCookies()
-  await page.getByRole('link', { name: 'Edit Raita' }).click()
+  await page.getByRole('link', { name: 'Edit Masala chai' }).click()
   await expect(page).toHaveURL(/\/login$/)
 })
 

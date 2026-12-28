@@ -1,7 +1,6 @@
 import { useState } from 'react'
-import { NavLink } from 'react-router'
+import { Link, NavLink } from 'react-router'
 import { Menu } from 'lucide-react'
-import { cx } from '../lib/cx.js'
 import { Button } from './Button.jsx'
 import { Drawer } from './Dialog.jsx'
 import { IconButton } from './IconButton.jsx'
@@ -12,33 +11,32 @@ const pages = [
   { to: '/pricing', label: 'Pricing' },
   { to: '/contact', label: 'Contact' },
 ]
-
-const linkLook = ({ isActive }) => cx(
-  'flex min-h-control items-center rounded-control px-3 font-semibold no-underline transition-colors hover:text-primary',
-  isActive ? 'text-primary underline decoration-2 underline-offset-8' : 'text-ink',
-)
+const look = 'nav-line flex min-h-control items-center rounded-control px-3 font-medium text-ink no-underline'
+const phoneLook = 'flex min-h-16 items-center border-b border-line text-2xl font-medium text-ink no-underline aria-[current=page]:text-primary'
 
 export function PublicHeader() {
   const [menuOpen, setMenuOpen] = useState(false)
   const close = () => setMenuOpen(false)
   return (
-    <header className="border-b border-line bg-surface">
-      <div className="mx-auto flex min-h-16 max-w-page items-center justify-between gap-2 px-4 md:px-6">
-        <Logo short />
-        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
-          {pages.map((page) => <NavLink key={page.to} to={page.to} className={linkLook}>{page.label}</NavLink>)}
-          <NavLink to="/login" className={linkLook}>Log in</NavLink>
+    <header className="sticky top-0 z-40 border-b border-line bg-surface">
+      <div className="mx-auto flex h-header max-w-page items-center justify-between gap-2 px-4 md:px-6">
+        <Logo />
+        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+          <Link to="/#dishes" className={look}>Dishes</Link>
+          {pages.map((page) => <NavLink key={page.to} to={page.to} className={look}>{page.label}</NavLink>)}
+          <NavLink to="/login" className={look}>Log in</NavLink>
           <Button to="/signup" className="ml-2">Start free</Button>
         </nav>
-        <div className="md:hidden">
+        <div className="lg:hidden">
           <IconButton label="Open menu" icon={Menu} onClick={() => setMenuOpen(true)} />
         </div>
       </div>
       <Drawer open={menuOpen} onClose={close} title="Menu">
-        <nav aria-label="Phone" className="flex flex-col gap-2">
-          {pages.map((page) => <NavLink key={page.to} to={page.to} className={linkLook} onClick={close}>{page.label}</NavLink>)}
-          <Button to="/login" look="quiet" onClick={close}>Log in</Button>
-          <Button to="/signup" onClick={close}>Start free</Button>
+        <nav aria-label="Phone" className="flex flex-col">
+          <Link to="/#dishes" className={phoneLook} onClick={close}>Dishes</Link>
+          {pages.map((page) => <NavLink key={page.to} to={page.to} className={phoneLook} onClick={close}>{page.label}</NavLink>)}
+          <Button to="/signup" size="large" className="mt-6" onClick={close}>Start free</Button>
+          <Button to="/login" size="large" look="quiet" className="mt-3" onClick={close}>Log in</Button>
         </nav>
       </Drawer>
     </header>

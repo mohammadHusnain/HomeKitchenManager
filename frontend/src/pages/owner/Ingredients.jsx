@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Pencil, Trash2 } from 'lucide-react'
-import { CategoryPicture } from '../../components/CategoryPicture.jsx'
 import { ConfirmDialog, Dialog } from '../../components/Dialog.jsx'
 import { IconButton } from '../../components/IconButton.jsx'
 import { Money } from '../../components/Money.jsx'
@@ -27,21 +26,21 @@ export default function Ingredients() {
   return (
     <>
       <PageTitle title="Ingredients">Change a price here, and every dish that uses it gets its new cost.</PageTitle>
-      <section aria-labelledby="add-ingredient" className="mb-8 rounded-card border border-line bg-surface p-4 md:p-6">
-        <h2 id="add-ingredient" className="mb-3 text-lg">Add an ingredient</h2>
+      <section aria-labelledby="add-ingredient" className="mb-6 rounded-dialog bg-coriander-tint p-6 md:p-8">
+        <h2 id="add-ingredient" className="mb-4 text-2xl">Add an ingredient</h2>
         <IngredientForm inRow />
       </section>
       <QueryView query={ingredients}>
         {(list) => (list.length === 0 ? (
-          <EmptyState picture={<CategoryPicture category="curry" className="size-24" />} title="Add your first ingredient">
+          <EmptyState plate="palak" title="Add your first ingredient">
             Start with what you buy most, such as chicken or rice. Recipes are made from this list.
           </EmptyState>
         ) : (
-          <Table
+          <div className="rounded-card bg-surface px-4 py-2 md:p-8"><Table
             caption="Your ingredients"
             rows={list}
             columns={[
-              { key: 'name', label: 'Ingredient', lead: true, render: (item) => <span dir="auto">{item.name}</span> },
+              { key: 'name', label: 'Ingredient', lead: true, render: (item) => <span dir="auto" className="text-lg">{item.name}</span> },
               { key: 'price', label: 'Price', number: true, render: (item) => <span><Money paisa={item.unit_price_paisa} className="font-semibold" /> <span className="text-muted">per {item.unit}</span></span> },
               { key: 'used', label: 'Used in', number: true, render: (item) => usedIn(item.dish_count) },
               {
@@ -53,7 +52,7 @@ export default function Ingredients() {
                 ),
               },
             ]}
-          />
+          /></div>
         ))}
       </QueryView>
 

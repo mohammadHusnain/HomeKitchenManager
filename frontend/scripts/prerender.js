@@ -8,12 +8,11 @@ const { pages, renderPage } = await import(new URL('prerender.js', drawn))
 
 const template = await readFile(new URL('index.html', dist), 'utf8')
 
-// All other pages start empty. They need the data code at once. The heading font can wait: a phone loads six files at a time.
+// All other pages start empty. They need the data code at once.
 const assets = await readdir(new URL('assets/', dist))
 const dataFile = assets.find((file) => /^data-.*\.js$/.test(file))
 if (!dataFile) throw new Error('The build has no data file. Look at the groups in vite.config.js.')
 const empty = template
-  .replace(/<link rel="preload"[^>]*bricolage[^>]*>/, '')
   .replace('</head>', `<link rel="modulepreload" crossorigin href="/assets/${dataFile}"></head>`)
 await writeFile(new URL('app.html', dist), empty)
 

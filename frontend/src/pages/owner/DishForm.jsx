@@ -11,6 +11,7 @@ import { categories } from '../../lib/categories.js'
 import { paisaToInput, rupeesToPaisa } from '../../lib/money.js'
 import { useForm } from '../../lib/useForm.js'
 import { CostPanel } from './CostPanel.jsx'
+import { PhotoPicker } from './PhotoPicker.jsx'
 import { RecipeRows, emptyRow } from './RecipeRows.jsx'
 
 /** What the inputs show at the start: all text, because people type text. */
@@ -18,6 +19,7 @@ const startValues = (dish) => ({
   name: dish?.name ?? '',
   category: dish?.category ?? 'rice',
   description: dish?.description ?? '',
+  photo: dish?.photo ?? '',
   price_paisa: paisaToInput(dish?.price_paisa),
   portions_per_batch: dish ? String(dish.portions_per_batch) : '10',
   packaging_cost_paisa: paisaToInput(dish?.packaging_cost_paisa ?? 0),
@@ -60,10 +62,11 @@ export function DishForm({ dish, ingredients, onSaved }) {
         <Card title="Dish">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Name" error={form.errors.name}><Input dir="auto" autoComplete="off" {...form.field('name')} /></Field>
-            <Field label="Category" help="Chooses the picture on your menu." error={form.errors.category}>
+            <Field label="Category" error={form.errors.category}>
               <Select {...form.field('category')}>{categories.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</Select>
             </Field>
             <Field label="Description (optional)" error={form.errors.description} className="sm:col-span-2"><Textarea dir="auto" rows={2} {...form.field('description')} /></Field>
+            <div className="min-w-0 sm:col-span-2"><PhotoPicker value={form.values.photo} error={form.errors.photo} onChange={(photo) => form.set('photo', photo)} /></div>
           </div>
         </Card>
         <Card title="Recipe for one batch">

@@ -16,10 +16,11 @@ Almost all code, tests and documents in this folder were written by an AI tool, 
 | Decisions that the plan left open ([DECISIONS.md](DECISIONS.md)) | Claude Code, with a reason for each one |
 | Frontend, backend and shared code | Claude Code |
 | Automatic tests, and running them | Claude Code |
+| Customer portal: plan, accounts, orders, live messages, tests | Claude Code, from a description by the student |
 | Texts on the website and in `docs/` | Claude Code |
 | Drawings and icons | Drawings: Claude Code. Icons: the open source set Lucide |
-| Photographs | Made by people, released as CC0. See [IMAGE_CREDITS.md](IMAGE_CREDITS.md) |
-| The product film | Recorded automatically from the real website |
+| Photographs | Made by people, free to use under the Unsplash License. See [IMAGE_CREDITS.md](IMAGE_CREDITS.md) |
+| The product film | Edited by Claude Code from free stock clips (Mixkit) and scenes that it drew |
 | Checking that the student understands the code | **Not done yet.** Only the student can do this |
 
 ## Tools
@@ -34,6 +35,7 @@ Almost all code, tests and documents in this folder were written by an AI tool, 
 
 - It did not invent customers, reviews, ratings or market prices. Demo names and orders are fictional and are marked as such.
 - It did not publish anything.
+- It did not send a real email and did not log in with a real Google account. That needs the student's own accounts.
 - It did not test with real users, on a real phone or with a screen reader.
 
 ## To do before handing in

@@ -166,21 +166,22 @@ test('large amounts do not run into anything', async ({ page, request }) => {
   }
 })
 
-test('every page works at 200% zoom and keeps still with reduced motion', async ({ page }) => {
-  test.setTimeout(90_000)
-  // A 1280 px screen at 200% has room for 640 px.
-  await page.setViewportSize({ width: 640, height: 400 })
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/k/ayeshas-kitchen')
-  for (const address of ['/', '/how-it-works', '/pricing', '/contact', '/signup', '/k/ayeshas-kitchen', '/no-such-page']) {
-    await page.goto(address)
-    await expectGoodPage(page)
-    expect(await page.evaluate(() => document.getAnimations().length), address).toBe(0)
-  }
-  await logIn(page, 'owner')
-  for (const address of ['/app', '/app/orders', '/app/menu', '/app/dishes', '/app/dishes/1', '/app/ingredients', '/app/reports', '/app/settings']) {
-    await page.goto(address)
-    await expectGoodPage(page)
-    expect(await page.evaluate(() => document.getAnimations().length), address).toBe(0)
-  }
-})
+const zoomed = {
+  visitor: ['/', '/how-it-works', '/pricing', '/contact', '/signup', '/k/ayeshas-kitchen', '/no-such-page'],
+  owner: ['/app', '/app/orders', '/app/menu', '/app/dishes', '/app/dishes/1', '/app/ingredients', '/app/reports', '/app/settings'],
+  customer: ['/portal', '/portal/menu', '/portal/menu/kitchens', '/portal/orders', '/portal/orders/cart', '/portal/messages/1', '/portal/profile'],
+}
+for (const [who, addresses] of Object.entries(zoomed)) {
+  test(`every page of the ${who} works at 200% zoom and keeps still with reduced motion`, async ({ page }) => {
+    test.setTimeout(60_000)
+    // A 1280 px screen at 200% has room for 640 px.
+    await page.setViewportSize({ width: 640, height: 400 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    if (who !== 'visitor') await logIn(page, who)
+    for (const address of addresses) {
+      await page.goto(address)
+      await expectGoodPage(page)
+      expect(await page.evaluate(() => document.getAnimations().length), address).toBe(0)
+    }
+  })
+}

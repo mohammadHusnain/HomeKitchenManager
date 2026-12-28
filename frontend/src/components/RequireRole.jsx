@@ -2,7 +2,8 @@ import { Navigate, useLocation } from 'react-router'
 import { useMe } from '../lib/queries.js'
 import { QueryView } from './QueryView.jsx'
 
-export const homeOf = (me) => (me.user.role === 'admin' ? '/admin' : '/app')
+const homes = { admin: '/admin', owner: '/app', customer: '/portal' }
+export const homeOf = (me) => homes[me.user.role]
 
 /**
  * Sends visitors to the login page, and back to the page they wanted afterwards.

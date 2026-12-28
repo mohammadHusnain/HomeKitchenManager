@@ -3,18 +3,19 @@ import { Pencil, Plus, Trash2, TriangleAlert } from 'lucide-react'
 import { Alert } from '../../components/Alert.jsx'
 import { Badge } from '../../components/Badge.jsx'
 import { Button } from '../../components/Button.jsx'
-import { CategoryPicture } from '../../components/CategoryPicture.jsx'
 import { ConfirmDialog } from '../../components/Dialog.jsx'
 import { Field } from '../../components/Field.jsx'
 import { IconButton } from '../../components/IconButton.jsx'
 import { Select } from '../../components/Inputs.jsx'
 import { Money } from '../../components/Money.jsx'
 import { PageTitle } from '../../components/PageTitle.jsx'
+import { DishPhoto } from '../../components/Photo.jsx'
 import { PriceBar } from '../../components/PriceBar.jsx'
 import { QueryView } from '../../components/QueryView.jsx'
 import { EmptyState } from '../../components/States.jsx'
 import { TextLink } from '../../components/TextLink.jsx'
 import { api } from '../../lib/api.js'
+import { cx } from '../../lib/cx.js'
 import { formatPercent } from '../../lib/money.js'
 import { useAction, useDishes } from '../../lib/queries.js'
 
@@ -49,18 +50,18 @@ export default function Dishes() {
       )}
       <QueryView query={dishes}>
         {(data) => (data.dishes.length === 0 ? (
-          <EmptyState picture={<CategoryPicture category="rice" className="size-24" />} title="Add your first dish" action={<Button to="/app/dishes/new" icon={Plus}>Add dish</Button>}>
+          <EmptyState plate="biryani" title="Add your first dish" action={<Button to="/app/dishes/new" icon={Plus}>Add dish</Button>}>
             Enter its recipe and price, and see what one portion really earns.
           </EmptyState>
         ) : (
           <>
-            <Field label="Sort by" className="mb-4 w-full sm:w-sidebar">
+            <Field label="Sort by" className="mb-6 w-full sm:w-sidebar">
               <Select value={sortBy} onChange={(event) => setSortBy(event.target.value)}>
                 {Object.entries(orders).map(([value, order]) => <option key={value} value={value}>{order.label}</option>)}
               </Select>
             </Field>
-            <ul className="border-t border-line">
-              {data.dishes.toSorted(orders[sortBy].compare).map((dish) => <DishRow key={dish.id} dish={dish} onRemove={() => setRemoving(dish)} />)}
+            <ul className="grid gap-4 sm:grid-cols-2 md:gap-6 xl:grid-cols-3">
+              {data.dishes.toSorted(orders[sortBy].compare).map((dish) => <DishCard key={dish.id} dish={dish} onRemove={() => setRemoving(dish)} />)}
             </ul>
           </>
         ))}
@@ -79,29 +80,28 @@ export default function Dishes() {
   )
 }
 
-function DishRow({ dish, onRemove }) {
+function DishCard({ dish, onRemove }) {
   const { costing } = dish
   return (
-    <li className="grid gap-x-6 gap-y-3 border-b border-line py-6 xl:grid-cols-12 xl:items-center">
-      <div className="flex items-center gap-4 xl:col-span-3">
-        <CategoryPicture category={dish.category} className="size-12 shrink-0" />
-        <div className="min-w-0">
-          <h2 dir="auto" className="text-lg">{dish.name}</h2>
+    <li className="flex min-w-0 flex-col overflow-hidden rounded-card bg-surface">
+      <div className="relative aspect-video overflow-hidden">
+        <DishPhoto dish={dish} sizes="(min-width: 80rem) 340px, (min-width: 40rem) 46vw, 94vw" />
+        {costing.is_loss && <span className="absolute top-3 left-3"><Badge tone="bad" icon={TriangleAlert}>Loss on each portion</Badge></span>}
+      </div>
+      <div className="flex flex-1 flex-col gap-4 p-4 md:p-6">
+        <div>
+          <h2 dir="auto" className="text-xl">{dish.name}</h2>
           <p className="text-muted">Sells at <Money paisa={dish.price_paisa} /></p>
         </div>
-      </div>
-      <div className="xl:col-span-4">
+        <p className="flex flex-wrap items-baseline justify-between gap-x-4">
+          <Money paisa={costing.profit_paisa} className={cx('text-3xl font-medium', costing.is_loss ? 'text-danger' : 'text-coriander')} />
+          <span className="text-muted">{costing.is_loss ? 'on each portion' : `profit, ${formatPercent(costing.margin_percent)} margin`}</span>
+        </p>
         <PriceBar price={dish.price_paisa} ingredients={costing.ingredient_cost_paisa} packaging={dish.packaging_cost_paisa} other={dish.other_cost_paisa} />
-      </div>
-      <div className="flex items-center justify-between gap-4 xl:col-span-5 xl:justify-end">
-        <div className="xl:text-right">
-          <p className={costing.is_loss ? 'font-heading text-2xl font-bold text-danger' : 'font-heading text-2xl font-bold text-coriander'}><Money paisa={costing.profit_paisa} /></p>
-          <p className="text-muted">{costing.is_loss ? <Badge tone="bad" icon={TriangleAlert}>Loss on each portion</Badge> : `${formatPercent(costing.margin_percent)} margin`}</p>
-        </div>
-        <span className="flex shrink-0">
+        <div className="mt-auto flex items-center justify-between pt-2">
           <Button look="quiet" to={`/app/dishes/${dish.id}`} icon={Pencil} aria-label={`Edit ${dish.name}`}>Edit</Button>
           <IconButton label={`Delete ${dish.name}`} icon={Trash2} look="danger" onClick={onRemove} />
-        </span>
+        </div>
       </div>
     </li>
   )

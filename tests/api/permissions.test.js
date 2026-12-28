@@ -1,34 +1,46 @@
 // Every API: who may use it, and what someone else gets.
 import { beforeAll, describe, expect, test } from 'vitest'
-import { addDish, addIngredient, addToMenu, address, dishOf, expectError, newAdmin, newBrowser, newOrder, newOwner, setTime } from './helpers.js'
+import { addDish, addIngredient, addToMenu, address, dishOf, expectError, newAdmin, newBrowser, newCustomer, newOrder, newOwner, setTime } from './helpers.js'
 
 const ownerApis = [
   ['get', '/ingredients'], ['post', '/ingredients'], ['put', '/ingredients/1'], ['delete', '/ingredients/1'],
-  ['get', '/dishes'], ['post', '/dishes'], ['get', '/dishes/1'], ['put', '/dishes/1'], ['delete', '/dishes/1'], ['get', '/dishes/1/suggested-price?margin=40'],
+  ['get', '/dishes'], ['post', '/dishes'], ['post', '/dishes/photo'], ['get', '/dishes/1'], ['put', '/dishes/1'], ['delete', '/dishes/1'], ['get', '/dishes/1/suggested-price?margin=40'],
   ['get', '/menu'], ['post', '/menu'], ['put', '/menu/1'], ['delete', '/menu/1'], ['post', '/menu/copy-last-week'],
   ['get', '/orders'], ['get', '/orders/1'], ['patch', '/orders/1/status'], ['patch', '/orders/1/payment'],
   ['get', '/reports/dashboard'], ['get', '/reports/weekly'], ['get', '/reports/weekly.csv'],
   ['get', '/kitchen'], ['put', '/kitchen'], ['post', '/kitchen/demo-upgrade'],
 ]
 const adminApis = [['get', '/admin/overview'], ['get', '/admin/messages'], ['get', '/admin/kitchens'], ['patch', '/admin/kitchens/1/active']]
-const loggedInApis = [['post', '/auth/logout'], ['get', '/auth/me']]
-const publicApis = [['post', '/auth/signup'], ['post', '/auth/login'], ['get', '/public/kitchens/x/menu'], ['post', '/public/kitchens/x/orders'], ['get', '/public/orders/x'], ['post', '/public/orders/x/cancel'], ['post', '/public/contact']]
-const all = [...ownerApis, ...adminApis, ...loggedInApis, ...publicApis]
+const customerApis = [
+  ['get', '/customer/home'], ['get', '/customer/dishes'], ['get', '/customer/kitchens'], ['get', '/customer/cart'], ['post', '/customer/cart'], ['delete', '/customer/cart'], ['put', '/customer/cart/1'], ['delete', '/customer/cart/1'],
+  ['get', '/customer/orders'], ['post', '/customer/orders'], ['get', '/customer/orders/HK-1'], ['post', '/customer/orders/HK-1/cancel'],
+  ['get', '/customer/profile'], ['put', '/customer/profile'], ['post', '/customer/addresses'], ['put', '/customer/addresses/1'], ['delete', '/customer/addresses/1'], ['put', '/customer/password'],
+]
+const messageApis = [['get', '/conversations'], ['post', '/conversations'], ['get', '/conversations/1/messages'], ['post', '/conversations/1/messages'], ['post', '/conversations/1/read']]
+const loggedInApis = [['post', '/auth/logout'], ['get', '/auth/me'], ['get', '/notifications'], ['get', '/notifications/counts'], ['post', '/notifications/read'], ...messageApis]
+const publicApis = [
+  ['post', '/auth/signup'], ['post', '/auth/login'], ['post', '/auth/register'], ['post', '/auth/resend-verification'], ['post', '/auth/verify-email'], ['post', '/auth/forgot-password'], ['post', '/auth/reset-password'],
+  ['get', '/auth/options'], ['get', '/auth/google'], ['get', '/auth/google/callback'],
+  ['get', '/public/dishes'], ['get', '/public/kitchens/x/menu'], ['post', '/public/kitchens/x/orders'], ['get', '/public/orders/x'], ['post', '/public/orders/x/cancel'], ['post', '/public/contact'],
+]
+const all = [...ownerApis, ...adminApis, ...customerApis, ...loggedInApis, ...publicApis]
 
-let owner, other, admin
+let owner, other, admin, customer
 beforeAll(async () => {
   setTime('2026-12-28T09:00');
-  [owner, other, admin] = [await newOwner(), await newOwner(), await newAdmin()]
+  [owner, other, admin, customer] = [await newOwner(), await newOwner(), await newAdmin(), await newCustomer()]
 })
 
-test('the list above holds all 38 operations of the contract', () => expect(all).toHaveLength(38))
+test('the list above holds all 74 operations of the contract', () => expect(all).toHaveLength(74))
 
-test.each([...ownerApis, ...adminApis, ...loggedInApis])('T12: %s %s needs a login', async (method, path) => {
+test.each([...ownerApis, ...adminApis, ...customerApis, ...loggedInApis])('T12: %s %s needs a login', async (method, path) => {
   expectError(await newBrowser()[method](`/api${path}`), 401, 'NOT_LOGGED_IN')
 })
 
-test.each(ownerApis)('the admin cannot use %s %s', async (method, path) => expectError(await admin[method](`/api${path}`), 403, 'NOT_ALLOWED'))
-test.each(adminApis)('an owner cannot use %s %s', async (method, path) => expectError(await owner[method](`/api${path}`), 403, 'NOT_ALLOWED'))
+const refuses = (who) => async (method, path) => expectError(await who()[method](`/api${path}`), 403, 'NOT_ALLOWED')
+test.each([...ownerApis, ...customerApis])('the admin cannot use %s %s', refuses(() => admin))
+test.each([...adminApis, ...customerApis])('an owner cannot use %s %s', refuses(() => owner))
+test.each([...ownerApis, ...adminApis])('a customer cannot use %s %s', refuses(() => customer))
 
 test.each(all.filter(([method]) => method !== 'get'))('%s %s refuses another website', async (method, path) => {
   expectError(await owner[method](`/api${path}`).set('Origin', 'https://evil.example').send({}), 403, 'BAD_ORIGIN')

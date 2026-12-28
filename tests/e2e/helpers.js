@@ -6,6 +6,7 @@ import { expect, test } from '@playwright/test'
 export const accounts = {
   owner: { email: 'ayesha@example.com', home: '/app' },
   proOwner: { email: 'bilal@example.com', home: '/app' },
+  customer: { email: 'hina@example.com', home: '/portal' },
   admin: { email: 'admin@homekitchen.test', home: '/admin' },
 }
 

@@ -7,13 +7,12 @@ import { Input, PasswordInput } from '../components/Inputs.jsx'
 import { homeOf } from '../components/RequireRole.jsx'
 import { TextLink } from '../components/TextLink.jsx'
 import { api } from '../lib/api.js'
-import { useMe, useStartSession } from '../lib/queries.js'
+import { useMe, startSession } from '../lib/queries.js'
 import { useForm } from '../lib/useForm.js'
 import { AccountPage } from './AccountPage.jsx'
 
 export default function Signup() {
   const navigate = useNavigate()
-  const startSession = useStartSession()
   const me = useMe()
   const form = useForm({
     schema: signupSchema,
@@ -27,7 +26,7 @@ export default function Signup() {
   if (me.data) return <Navigate to={homeOf(me.data)} replace />
 
   return (
-    <AccountPage title="Start your kitchen" text="It is free. You can change the kitchen name later." after={<>Already have an account? <TextLink to="/login">Log in</TextLink></>}>
+    <AccountPage side="Start with one dish" sideLook="bg-turmeric" plate="biryani" title="Start your kitchen" text="It is free. You can change the kitchen name later." after={<>Already have an account? <TextLink to="/login">Log in</TextLink></>}>
       <form onSubmit={form.submit} noValidate className="flex flex-col gap-4">
         {form.failure && <Alert tone="bad">{form.failure}</Alert>}
         <Field label="Your name" error={form.errors.owner_name}><Input autoComplete="name" {...form.field('owner_name')} /></Field>

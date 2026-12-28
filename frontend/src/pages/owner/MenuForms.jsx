@@ -7,7 +7,7 @@ import { QueryView } from '../../components/QueryView.jsx'
 import { EmptyState } from '../../components/States.jsx'
 import { useToast } from '../../components/Toast.jsx'
 import { api } from '../../lib/api.js'
-import { useAction, useDishes, useRefresh } from '../../lib/queries.js'
+import { refresh, useAction, useDishes } from '../../lib/queries.js'
 import { useForm } from '../../lib/useForm.js'
 
 const numberOf = (text) => (text.trim() === '' ? NaN : Number(text))
@@ -27,7 +27,6 @@ export function AddToMenu({ date, taken, onDone }) {
 }
 
 function AddForm({ date, dishes, onDone }) {
-  const refresh = useRefresh()
   const toast = useToast()
   const form = useForm({
     schema: menuItemSchema,
@@ -55,7 +54,6 @@ function AddForm({ date, dishes, onDone }) {
 }
 
 export function ChangeLimit({ item, onDone }) {
-  const refresh = useRefresh()
   const toast = useToast()
   const form = useForm({
     schema: limitSchema,

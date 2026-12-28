@@ -6,8 +6,8 @@ import { expectGoodPage, logIn, watchErrors } from './helpers.js'
 const lastWeek = addDays(mondayOf(todayInPakistan()), -7)
 
 const pages = {
-  owner: ['/app', '/app/orders', '/app/menu', '/app/dishes', '/app/dishes/new', '/app/ingredients', '/app/reports', `/app/reports?week=${lastWeek}`, '/app/settings'],
-  admin: ['/admin', '/admin/kitchens'],
+  owner: ['/app', '/app/orders', '/app/messages', '/app/menu', '/app/dishes', '/app/dishes/new', '/app/ingredients', '/app/reports', `/app/reports?week=${lastWeek}`, '/app/settings'],
+  admin: ['/admin', '/admin/kitchens', '/admin/support'],
 }
 
 for (const [who, addresses] of Object.entries(pages)) {
@@ -67,7 +67,7 @@ test('typing over a number replaces it', async ({ page }) => {
 test('unsaved work on a dish is protected', async ({ page }) => {
   await logIn(page, 'owner')
   await page.goto('/app/dishes')
-  await page.getByRole('link', { name: 'Edit Raita' }).click()
+  await page.getByRole('link', { name: 'Edit Masala chai' }).click()
   await page.getByLabel('Selling price').fill('20')
   await expect(page.getByText('This price is below the cost')).toBeVisible()
   await page.getByRole('link', { name: 'Cancel' }).click()

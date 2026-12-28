@@ -7,6 +7,7 @@ export const stepNames = {
   accepted: 'Accept',
   cooking: 'Start cooking',
   ready: 'Mark ready',
+  on_the_way: 'Send out',
   delivered: 'Mark delivered',
   rejected: 'Reject',
   cancelled: 'Cancel order',

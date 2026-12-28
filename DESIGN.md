@@ -6,9 +6,9 @@ See every component in every state at `/dev/components` while `npm run dev` is r
 
 ## The idea
 
-A well-kept recipe notebook: warm, clear and exact about numbers. The audience is a home cook on a phone in a busy kitchen, and a customer who opened a WhatsApp link.
+Food first: large photos, very large plain type and three strong colors. The numbers stay calm and exact. The audience is a home cook on a phone in a busy kitchen, and a customer who opened a WhatsApp link.
 
-**The price bar is the signature.** One bar splits the selling price into ingredients, packaging, other cost and profit. It appears on the landing page, in the dish list, in the dish editor and in reports.
+**The price bar is the signature.** One bar splits the selling price into ingredients, packaging, other cost and profit. It appears on the landing page, in the dish list, in the dish editor and in reports. **The turmeric dot is the mark of the brand:** the knob on the pot of the logo, and the end of a large headline.
 
 ## Colors
 
@@ -17,13 +17,16 @@ A well-kept recipe notebook: warm, clear and exact about numbers. The audience i
 | `aubergine` | #5A1E46 | Main buttons, links, selected items, ingredient cost |
 | `turmeric` | #F2B12E | Packaging cost and "needs attention". Never as text on white |
 | `coriander` | #2F6F4E | Profit, paid, delivered, success |
-| `ink`, `muted` | #241A21, #6B5F67 | Main and secondary text |
+| `night` | #170C13 | Sidebar, footer, the last section |
+| `ink`, `muted` | #1C1219, #665B62 | Main and secondary text |
 | `control` | #8A7F87 | Borders of inputs, and "other cost" in the price bar |
-| `line` | #E4DEE2 | Dividers and card borders |
-| `page`, `surface` | #FAF9FB, #FFFFFF | Page background and cards |
+| `line` | #E7E2E5 | Dividers and card borders |
+| `page`, `surface` | #F7F5F6, #FFFFFF | Page background and cards |
 | `danger` | #B3261E | Errors, losses, reject and cancel |
 
 `primary` is the color that a kitchen can change. It is aubergine everywhere except on a public menu, where `data-theme` sets one of six presets. White text passes 4.5 to 1 on all six.
+
+Text on turmeric is always `ink`, never `muted`. A dark area gets the class `on-dark`, so the focus ring turns turmeric.
 
 A color never carries a meaning alone. A word, an icon or a number always says the same thing.
 
@@ -31,34 +34,52 @@ A color never carries a meaning alone. A word, an icon or a number always says t
 
 | Item | Rule |
 | --- | --- |
-| Headings | Bricolage Grotesque 700 |
-| Text and numbers | Source Sans 3, 400 and 600. Equal-width digits in tables |
-| Sizes | 14, 16, 18, 22, 28, 36, 48, 64 px. Text on public pages is never below 16, except short labels |
-| Spacing | 4, 8, 12, 16, 24, 32, 48, 64, 96 px. No other step exists in the theme |
-| Corners | 6 px controls, 10 px cards, 16 px dialogs |
+| Font | DM Sans for everything. 400 for text, 500 for headings, 600 for labels. Equal-width digits in tables |
+| Sizes | 14, 16, 18, 22, 28, 36, 48 px, and three large sizes that grow with the screen (`5xl`, `6xl`, `display`) |
+| Spacing | 4, 8, 12, 16, 24, 32, 48, 64, 96, 128, 160 px. No other step exists in the theme |
+| Corners | 10 px controls, 20 px cards, 28 px large panels and dialogs. Buttons are fully round |
 | Controls | 44 px high, so a thumb can hit them |
 | Breakpoints | 640, 768, 1024, 1280 px, designed from 360 px upward |
 
 ## Motion
 
-- 120 ms for feedback, 200 ms for menus, 400 ms for one reveal per section. One easing curve.
-- Animate only opacity, transform and color.
-- Two glows are allowed: a soft ring when the main button is hovered, and a slow pulse on the current step of a live order.
-- With reduced motion, nothing moves.
-- The complete list of motion is the table in Prompt 6 of `docs/BLUEPRINT.md`. Anything else changes at once.
-- Not used: dark mode, gradients, parallax, scroll hijacking, spinners, shimmer.
+- 120 ms for feedback, 200 ms for menus, 400 ms for a reveal, 700 ms for a scene. One easing curve.
+- Animate only opacity, transform, clip-path and color. All of it is in `styles/motion.css`.
+- Scroll effects are CSS scroll timelines, so no script runs while scrolling. A browser without them shows the finished state.
+- Cards lean toward a mouse (`lib/useTilt.js`), never toward a finger.
+- With reduced motion, nothing moves, nothing is hidden and the film waits for a click.
+- The app pages are for work, so they have no reveals and no tilt.
+- Not used: dark mode, gradients, scroll hijacking, spinners, shimmer, animation libraries.
+
+## Every page has its own shape
+
+| Page | Shape |
+| --- | --- |
+| Dashboard | Kitchen tickets on aubergine beside a large turmeric number |
+| Orders | Tickets for what to cook, then one table |
+| Weekly menu | Seven columns with photos, and a turmeric band with the link |
+| Dishes | Photo cards with the profit as the largest number |
+| Dish editor | Form with an own photo or the photo library, and the price panel beside it |
+| Ingredients | A green panel to add one, then a plain price list |
+| Profit report | One large green or red number, then the chart and the table |
+| Settings | Form with a live menu preview, and the plan on black |
+| Admin | Three colored numbers, then messages or kitchens |
+| Public menu | A header in the kitchen's color, photo cards, a bar with the total |
+| Track order | Steps beside a paper receipt |
+| Login, sign up | Form beside one large bowl |
+| How it works, pricing, contact | Very large headline, colored panels, plain rows |
 
 ## Words
 
 - Say what happens: "Save dish", not "Submit".
 - An error says what is wrong and what to do next.
-- Never invent customers, reviews, ratings or prices. Demo data says "Sample".
+- Never invent customers, reviews, ratings or prices. Example data says "example", and demo kitchens say that they are demos.
 
 ## Components
 
 | Component | Example |
 | --- | --- |
-| Button | `<Button icon={Plus} loading={isSaving}>Save dish</Button>` with `look="main"`, `"quiet"` or `"danger"`. Give it `to` and it becomes a link |
+| Button | `<Button icon={Plus} loading={isSaving}>Save dish</Button>` with `look="main"`, `"light"`, `"accent"`, `"quiet"` or `"danger"`. Give it `to` and it becomes a link |
 | IconButton | `<IconButton label="Edit Chicken biryani" icon={Pencil} />` |
 | TextLink | `<TextLink to="/pricing">See the plans</TextLink>` |
 | Field with an input | `<Field label="Name" help="..." error={errors.name}><Input /></Field>` |
@@ -80,6 +101,15 @@ A color never carries a meaning alone. A word, an icon or a number always says t
 | WeekGrid | `<WeekGrid days={days} today={today}>{(day) => ...}</WeekGrid>`: seven columns on computers, a list on phones |
 | OrderSteps | `<OrderSteps status="cooking" live />` |
 | ThemePicker | `<ThemePicker value={theme} onChange={setTheme} />` |
+| DishPhoto, Photo | `<DishPhoto dish={dish} sizes="96px" />` shows the photo that the owner chose, or the drawing of the category |
+| Plate | `<Plate name="biryani" sizes="38rem" />`, a bowl without its background |
+| Logo, LogoMark | `<Logo tone="light" />` on dark backgrounds |
+| Reveal, Headline, Dot | `<Headline className="text-6xl">Sell what you cook</Headline>` arrives word by word |
+| DishDialog | The details of a dish on the landing page |
+| MenuDish | One dish on the public menu, with plus and minus |
+| Avatar | `<Avatar person={user} />`. Without a picture it shows the first letters |
+| GoogleButton | The only place with the colors of Google, because their rules ask for it |
+| DishGrid | Dish cards in the portal. On phones the photo is small and stands beside the text |
 | CategoryPicture | `<CategoryPicture category="rice" className="size-16" />` |
 | PublicHeader, PublicFooter, Sidebar, BottomBar | Used only by the layouts |
 | PageTitle | `<PageTitle title="Dishes" action={<Button>Add dish</Button>} />`. It also names the browser tab |
@@ -89,5 +119,6 @@ A color never carries a meaning alone. A word, an icon or a number always says t
 | Layout | Pages | Frame |
 | --- | --- | --- |
 | `PublicLayout` | Website, login, sign up | Header and footer |
-| `OwnerLayout` | `/app` | 240 px sidebar from 1024 px. Below that a bottom bar: Dashboard, Menu, Orders, Dishes, More |
+| `OwnerLayout` | `/app` | 272 px dark sidebar from 1024 px. Below that a bottom bar: Dashboard, Menu, Orders, Dishes, More |
 | `AdminLayout` | `/admin` | The same frame with the admin links |
+| `PortalLayout` | `/portal` | The same frame with the five links of the customer, and the cart in the bar on top (`TopBar`, with the bell, for all roles) |

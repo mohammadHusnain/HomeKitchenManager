@@ -14,7 +14,7 @@ import { useToast } from '../../components/Toast.jsx'
 import { UnsavedGuard } from '../../components/UnsavedGuard.jsx'
 import { api } from '../../lib/api.js'
 import { paisaToInput, rupeesToPaisa } from '../../lib/money.js'
-import { useKitchen, useRefresh } from '../../lib/queries.js'
+import { refresh, useKitchen } from '../../lib/queries.js'
 import { useForm } from '../../lib/useForm.js'
 import { PlanCard } from './PlanCard.jsx'
 
@@ -45,7 +45,6 @@ const startValues = (kitchen) => ({
 })
 
 function KitchenForm({ kitchen }) {
-  const refresh = useRefresh()
   const toast = useToast()
   const initial = startValues(kitchen)
   const form = useForm({
@@ -64,7 +63,7 @@ function KitchenForm({ kitchen }) {
     <form onSubmit={form.submit} noValidate className="flex flex-col gap-6">
       <UnsavedGuard when={isChanged && !form.isSending} />
       {form.failure && Object.keys(form.errors).length === 0 && <Alert tone="bad">{form.failure}</Alert>}
-      <Card title="Kitchen">
+      <Card title="Kitchen" className="md:p-8">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Kitchen name" help="Your menu link stays the same." error={form.errors.name}><Input dir="auto" {...form.field('name')} /></Field>
           <Field label="Mobile number" help="Customers can call it from your menu." error={form.errors.phone}><Input type="tel" autoComplete="tel" {...form.field('phone')} /></Field>
@@ -73,7 +72,7 @@ function KitchenForm({ kitchen }) {
           <Field label="Orders close at" help="On the evening before each day." error={form.errors.closing_time}><Input type="time" {...form.field('closing_time')} /></Field>
         </div>
       </Card>
-      <Card title="Menu color">
+      <Card title="Menu color" className="md:p-8">
         <div className="grid gap-6 lg:grid-cols-2">
           <ThemePicker legend="Choose one of six" value={form.values.menu_theme} onChange={(value) => form.set('menu_theme', value)} />
           <MenuPreview name={form.values.name} theme={form.values.menu_theme} />
@@ -89,9 +88,9 @@ function MenuPreview({ name, theme }) {
   return (
     <figure className="min-w-0">
       <figcaption className="mb-2 text-sm text-muted">How your menu will look, with an example dish</figcaption>
-      <div data-theme={theme} inert className="rounded-card border border-line bg-page p-4">
-        <p dir="auto" className="border-b-4 border-primary pb-2 font-heading text-xl font-bold text-primary">{name || 'Your kitchen'}</p>
-        <ul><MenuDish dish={{ dish_name: 'Daal chawal', category: 'rice', price_paisa: 25000, portions_left: 8 }} quantity={2} onChange={() => {}} /></ul>
+      <div data-theme={theme} inert className="flex flex-col gap-4 rounded-card border border-line bg-page p-4">
+        <p dir="auto" className="rounded-card bg-primary p-4 text-2xl font-medium text-surface">{name || 'Your kitchen'}</p>
+        <ul><MenuDish dish={{ dish_name: 'Daal tadka', category: 'curry', photo: 'dal-tadka', price_paisa: 25000, portions_left: 8 }} quantity={2} onChange={() => {}} /></ul>
         <Button className="w-full">Order</Button>
       </div>
     </figure>

@@ -1,26 +1,36 @@
 import { Button } from '../../components/Button.jsx'
-import { Money } from '../../components/Money.jsx'
-import { Photo } from '../../components/Photo.jsx'
-import { PriceBar } from '../../components/PriceBar.jsx'
-import { TextLink } from '../../components/TextLink.jsx'
+import { Plate } from '../../components/Photo.jsx'
+import { useTilt } from '../../lib/useTilt.js'
 
+/** Two bowls are the letters of "cook". Screen readers get the plain sentence. */
 export function Hero() {
+  const scene = useTilt()
   return (
-    <section className="mx-auto max-w-page px-4 pt-8 pb-16 md:px-6 lg:pt-12 lg:pb-24">
-      <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
-        <div>
-          <h1 className="text-4xl lg:text-5xl">Know what every dish earns you</h1>
-          <p className="mt-4 max-w-text text-lg text-muted">Plan your week, take orders from one link, and see the real profit on each dish.</p>
-          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+    <section ref={scene} className="hero hero-scene relative flex flex-col overflow-clip">
+      <div className="mx-auto flex w-full max-w-page flex-1 flex-col justify-between gap-8 px-4 pt-8 pb-12 md:px-6 md:pt-12">
+        <h1 className="relative z-10 text-display">
+          <span className="sr-only">Sell what you cook</span>
+          <span aria-hidden="true">
+            <span className="block">Sell what</span>
+            <span className="block whitespace-nowrap">
+              you c
+              <span className="bowl"><Plate priority name="chana" sizes="(min-width: 64rem) 130px, 10vw" /></span>
+              <span className="bowl"><Plate priority name="dal" sizes="(min-width: 64rem) 130px, 10vw" /></span>
+              k
+            </span>
+          </span>
+        </h1>
+        <div className="relative z-10 max-w-form">
+          <p className="text-lg md:text-xl">Plan your week, take orders from one link, and see what every dish earns you.</p>
+          <div className="mt-6 flex flex-wrap gap-3">
             <Button size="large" to="/signup">Start free</Button>
-            <TextLink to="/how-it-works">See how it works</TextLink>
+            <Button size="large" look="quiet" href="#dishes">See the dishes</Button>
           </div>
         </div>
-        <Photo priority name="biryani" sizes="(min-width: 80rem) 552px, (min-width: 64rem) 46vw, 94vw" alt="Chicken biryani with boiled eggs in a large steel pot" className="aspect-3/2 lg:aspect-4/3" />
       </div>
-      <div className="mt-8 lg:mt-12">
-        <p className="mb-3 text-lg"><strong className="font-semibold">Where <Money paisa={40000} /> goes</strong> when you sell one portion of chicken biryani</p>
-        <PriceBar large price={40000} ingredients={23000} packaging={2000} other={1500} />
+      <div aria-hidden="true" className="pointer-events-none">
+        <div className="plate-far"><div className="drift" style={{ '--depth': 10 }}><Plate name="palak" priority sizes="(min-width: 64rem) 20vw, 34vw" className="roll" /></div></div>
+        <div className="plate-near"><div className="drift" style={{ '--depth': 30 }}><Plate name="biryani" priority sizes="(min-width: 64rem) 40vw, 70vw" className="roll" /></div></div>
       </div>
     </section>
   )

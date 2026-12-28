@@ -1,8 +1,9 @@
 // Compares the real answers with the examples in docs/API_CONTRACT.md: the same fields, with the same kinds of values.
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { beforeAll, expect, test } from 'vitest'
-import { addBiryani, addToMenu, dishOf, moveTo, newAdmin, newBrowser, newOrder, newOwner, orderOf, password, setTime } from './helpers.js'
+import { beforeAll, expect, test, vi } from 'vitest'
+import { config } from '../../backend/src/config.js'
+import { addBiryani, addToMenu, dishOf, mailsTo, moveTo, newAdmin, newBrowser, newCustomer, newOrder, newOwner, orderOf, password, setTime, tokenIn } from './helpers.js'
 
 const contract = readFileSync('docs/API_CONTRACT.md', 'utf8')
 const sections = contract.split(/^### (?=\d+\. )/m).slice(1).map((text) => {
@@ -70,6 +71,7 @@ beforeAll(async () => {
   await save(26, owner.get(`/api/orders/${cooking.id}`))
   await newOrder(owner, [[menu_item, 2]], day)
   await save(25, owner.get('/api/orders'))
+  await save(39, visitor.get('/api/public/dishes'))
   setTime('2026-12-31T09:00')
   await save(29, owner.get('/api/reports/dashboard'))
   await save(30, owner.get('/api/reports/weekly'))
@@ -80,10 +82,68 @@ beforeAll(async () => {
   await save(35, admin.get('/api/admin/overview'))
   await save(36, admin.get('/api/admin/messages'))
   await save(37, admin.get('/api/admin/kitchens'))
+  await saveCustomerAnswers(save, owner, admin, biryani)
   await save(38, admin.patch(`/api/admin/kitchens/${owner.kitchen.id}/active`).send({ is_active: false }))
 })
 
-test('the contract holds 38 operations', () => expect(sections.map((section) => section.number)).toEqual(Array.from({ length: 38 }, (_, index) => index + 1)))
+/** Everything about customer accounts, the portal and messages. */
+async function saveCustomerAnswers(save, owner, admin, biryani) {
+  const visitor = newBrowser()
+  const email = 'new-customer@example.com'
+  await save(40, visitor.post('/api/auth/register').send({ name: 'Hina Tariq', email, password, password_again: password }))
+  await save(41, visitor.post('/api/auth/resend-verification').send({ email }))
+  await save(42, visitor.post('/api/auth/verify-email').send({ token: tokenIn(mailsTo(email).at(-1)) }))
+  await save(43, visitor.post('/api/auth/forgot-password').send({ email }))
+  await vi.waitFor(() => expect(mailsTo(email)).toHaveLength(2))
+  await save(44, visitor.post('/api/auth/reset-password').send({ token: tokenIn(mailsTo(email).at(-1)), password, password_again: password }))
+  await save(45, visitor.get('/api/auth/options'))
+  config.google = { clientId: 'our-client', clientSecret: 'our-secret' }
+  await save(46, visitor.get('/api/auth/google'))
+  await save(47, visitor.get('/api/auth/google/callback'))
+
+  const customer = await newCustomer()
+  const contact = { customer_name: 'Hina Tariq', phone: '03015550000', address: 'House 12, Street 4, Gulberg, Lahore', instructions: 'Please ring twice.', save_address: true }
+  const [saturday, sunday] = [await addToMenu(owner, biryani, '2027-01-02'), await addToMenu(owner, biryani, '2027-01-03')]
+  await save(51, customer.post('/api/customer/cart').send({ menu_item_id: sunday.id, quantity: 1 }))
+  await save(53, customer.delete(`/api/customer/cart/${sunday.id}`))
+  await customer.post('/api/customer/cart').send({ menu_item_id: saturday.id, quantity: 1 })
+  const { cart } = await save(52, customer.put(`/api/customer/cart/${saturday.id}`).send({ quantity: 3 }))
+  await save(50, customer.get('/api/customer/cart'))
+  const { orders: [order] } = await save(55, customer.post('/api/customer/orders').send({ ...contact, seen_total_paisa: cart.total_paisa }))
+  await save(54, customer.delete('/api/customer/cart'))
+  await save(56, customer.get('/api/customer/orders?state=open'))
+  await save(57, customer.get(`/api/customer/orders/${order.reference}`))
+
+  const { conversation } = await save(68, customer.post('/api/conversations').send({ kind: 'order', order_reference: order.reference }))
+  await save(70, customer.post(`/api/conversations/${conversation.id}/messages`).send({ body: 'Could you make it less spicy?', client_id: 'contract-1' }))
+  const { message } = (await owner.post(`/api/conversations/${conversation.id}/messages`).send({ body: 'Of course.', client_id: 'contract-2' })).body
+  await save(67, customer.get('/api/conversations'))
+  await save(74, customer.get('/api/notifications/counts'))
+  await save(65, customer.get('/api/notifications'))
+  await save(69, customer.get(`/api/conversations/${conversation.id}/messages`))
+  await save(71, customer.post(`/api/conversations/${conversation.id}/read`).send({ message_id: message.id }))
+  await save(66, customer.post('/api/notifications/read'))
+
+  await save(58, customer.post(`/api/customer/orders/${order.reference}/cancel`))
+  await customer.post('/api/customer/cart').send({ menu_item_id: saturday.id, quantity: 1 })
+  const again = (await customer.get('/api/customer/cart')).body.cart
+  await customer.post('/api/customer/orders').send({ ...contact, seen_total_paisa: again.total_paisa }).expect(201)
+  await save(48, customer.get('/api/customer/home'))
+  await save(49, customer.get('/api/customer/dishes?search=biryani'))
+
+  // The other kitchen has no dishes, so the search leaves only the one with an example.
+  await save(73, customer.get(`/api/customer/kitchens?search=${answers[49].body.dishes[0].kitchen.name}`))
+  await save(72, owner.post('/api/dishes/photo').type('image/png').send(Buffer.from('89504e470d0a1a0a', 'hex')))
+
+  await save(59, customer.get('/api/customer/profile'))
+  await save(60, customer.put('/api/customer/profile').send({ name: 'Hina Tariq', phone: '03015550000' }))
+  const { addresses } = await save(61, customer.post('/api/customer/addresses').send({ label: 'Office', address: 'Plaza 5, Main Boulevard, Lahore' }))
+  await save(62, customer.put(`/api/customer/addresses/${addresses[0].id}`).send({ label: 'Home', address: 'House 12, Street 4, Gulberg, Lahore', is_default: true }))
+  await save(63, customer.delete(`/api/customer/addresses/${addresses[1].id}`))
+  await save(64, customer.put('/api/customer/password').send({ old_password: password, password: 'another sentence', password_again: 'another sentence' }))
+}
+
+test('the contract holds 74 operations', () => expect(sections.map((section) => section.number).sort((a, b) => a - b)).toEqual(Array.from({ length: 74 }, (_, index) => index + 1)))
 
 test.each(sections)('$name answers as the contract says', ({ number, status, example }) => {
   expect(answers[number].status).toBe(status)
