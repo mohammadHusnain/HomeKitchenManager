@@ -67,7 +67,7 @@ test('typing over a number replaces it', async ({ page }) => {
 test('unsaved work on a dish is protected', async ({ page }) => {
   await logIn(page, 'owner')
   await page.goto('/app/dishes')
-  await page.getByRole('link', { name: 'Edit Raita' }).click()
+  await page.getByRole('link', { name: 'Edit Masala chai' }).click()
   await page.getByLabel('Selling price').fill('20')
   await expect(page.getByText('This price is below the cost')).toBeVisible()
   await page.getByRole('link', { name: 'Cancel' }).click()

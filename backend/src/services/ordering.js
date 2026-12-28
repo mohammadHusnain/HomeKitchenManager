@@ -26,13 +26,13 @@ export function getMenu(slug) {
   return {
     kitchen: {
       name: kitchen.name, slug: kitchen.slug, area: kitchen.area, phone: kitchen.phone,
-      delivery_fee_paisa: kitchen.delivery_fee_paisa, menu_theme: kitchen.menu_theme,
+      delivery_fee_paisa: kitchen.delivery_fee_paisa, menu_theme: kitchen.menu_theme, is_demo: Boolean(kitchen.is_demo),
     },
     ordering: { is_open: !isFull, reason: isFull ? 'MONTH_LIMIT_REACHED' : null },
     days: sevenDays(today()).map((date) => ({
       date, closes_at: closesAt(date, kitchen.closing_time), is_closed: isClosed(date, kitchen.closing_time, clock.now()),
       items: (items.get(date) ?? []).map((item) => ({
-        menu_item_id: item.id, dish_name: item.dish_name, category: item.category, description: item.description,
+        menu_item_id: item.id, dish_name: item.dish_name, category: item.category, description: item.description, photo: item.photo,
         price_paisa: item.price_paisa, portions_left: item.portion_limit - item.portions_ordered,
       })),
     })),

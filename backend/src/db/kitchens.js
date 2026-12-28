@@ -12,6 +12,8 @@ export const updateKitchen = (id, values) => run(
 )
 export const setPlan = (id, plan) => run('UPDATE kitchens SET plan = ? WHERE id = ?', plan, id)
 export const setActive = (id, isActive) => run('UPDATE kitchens SET is_active = ? WHERE id = ?', isActive ? 1 : 0, id)
+/** Its dishes and prices are examples, and the website says so. */
+export const markAsDemo = (id) => run('UPDATE kitchens SET is_demo = 1 WHERE id = ?', id)
 
 const forAdmin = `
   SELECT k.id, k.name, k.slug, k.area, k.plan, k.is_active, u.name AS owner_name, u.email AS owner_email,

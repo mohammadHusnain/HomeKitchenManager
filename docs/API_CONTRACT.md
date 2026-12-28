@@ -153,7 +153,7 @@ No public API returns a cost or a profit.
 {
   "kitchen": {
     "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "area": "Gulberg, Lahore", "phone": "+923001234567",
-    "delivery_fee_paisa": 10000, "menu_theme": "coriander"
+    "delivery_fee_paisa": 10000, "menu_theme": "coriander", "is_demo": false
   },
   "ordering": { "is_open": true, "reason": null },
   "days": [
@@ -162,7 +162,7 @@ No public API returns a cost or a profit.
       "date": "2026-12-29", "closes_at": "2026-12-28T21:00:00+05:00", "is_closed": false,
       "items": [
         {
-          "menu_item_id": 11, "dish_name": "Chicken biryani", "category": "rice", "description": "Served with raita.",
+          "menu_item_id": 11, "dish_name": "Chicken biryani", "category": "rice", "description": "Served with raita.", "photo": "chicken-biryani",
           "price_paisa": 40000, "portions_left": 5
         }
       ]
@@ -384,7 +384,7 @@ Errors: common errors only.
 {
   "dishes": [
     {
-      "id": 4, "name": "Chicken biryani", "category": "rice", "description": "Served with raita.",
+      "id": 4, "name": "Chicken biryani", "category": "rice", "description": "Served with raita.", "photo": "chicken-biryani",
       "price_paisa": 40000, "portions_per_batch": 10, "packaging_cost_paisa": 2000, "other_cost_paisa": 1500,
       "costing": {
         "batch_cost_paisa": 230000, "ingredient_cost_paisa": 23000, "cost_paisa": 26500,
@@ -423,7 +423,7 @@ Errors: common errors only.
 ```json
 {
   "dish": {
-    "id": 4, "name": "Chicken biryani", "category": "rice", "description": "Served with raita.",
+    "id": 4, "name": "Chicken biryani", "category": "rice", "description": "Served with raita.", "photo": "chicken-biryani",
     "price_paisa": 40000, "portions_per_batch": 10, "packaging_cost_paisa": 2000, "other_cost_paisa": 1500,
     "recipe": [
       { "ingredient_id": 1, "ingredient_name": "Chicken", "unit": "kg", "unit_price_paisa": 65000, "quantity": 2, "line_cost_paisa": 130000, "is_hidden": false },
@@ -457,7 +457,7 @@ An unknown, hidden or other kitchen's ingredient gives `VALIDATION_FAILED` with 
 ```json
 {
   "dish": {
-    "id": 7, "name": "Raita", "category": "curry", "description": "",
+    "id": 7, "name": "Raita", "category": "curry", "description": "", "photo": "chicken-biryani",
     "price_paisa": 5000, "portions_per_batch": 5, "packaging_cost_paisa": 500, "other_cost_paisa": 0,
     "recipe": [
       { "ingredient_id": 4, "ingredient_name": "Vegetables and yogurt", "unit": "kg", "unit_price_paisa": 20000, "quantity": 1.5, "line_cost_paisa": 30000, "is_hidden": false }
@@ -483,7 +483,7 @@ An unknown, hidden or other kitchen's ingredient gives `VALIDATION_FAILED` with 
 ```json
 {
   "dish": {
-    "id": 7, "name": "Raita", "category": "curry", "description": "",
+    "id": 7, "name": "Raita", "category": "curry", "description": "", "photo": "chicken-biryani",
     "price_paisa": 10000, "portions_per_batch": 5, "packaging_cost_paisa": 500, "other_cost_paisa": 0,
     "recipe": [
       { "ingredient_id": 4, "ingredient_name": "Vegetables and yogurt", "unit": "kg", "unit_price_paisa": 20000, "quantity": 1.5, "line_cost_paisa": 30000, "is_hidden": false }
@@ -559,7 +559,7 @@ An unknown, hidden or other kitchen's ingredient gives `VALIDATION_FAILED` with 
       "date": "2026-12-29", "is_past": false, "closes_at": "2026-12-28T21:00:00+05:00", "is_closed": false,
       "items": [
         {
-          "id": 11, "dish_id": 4, "dish_name": "Chicken biryani", "category": "rice", "price_paisa": 40000,
+          "id": 11, "dish_id": 4, "dish_name": "Chicken biryani", "category": "rice", "photo": "chicken-biryani", "price_paisa": 40000,
           "is_hidden": false, "portion_limit": 20, "portions_ordered": 15, "portions_left": 5
         }
       ]
@@ -587,7 +587,7 @@ An unknown, hidden or other kitchen's ingredient gives `VALIDATION_FAILED` with 
 ```json
 {
   "menu_item": {
-    "id": 11, "dish_id": 4, "dish_name": "Chicken biryani", "category": "rice", "price_paisa": 40000,
+    "id": 11, "dish_id": 4, "dish_name": "Chicken biryani", "category": "rice", "photo": "chicken-biryani", "price_paisa": 40000,
     "is_hidden": false, "portion_limit": 20, "portions_ordered": 0, "portions_left": 20
   }
 }
@@ -613,7 +613,7 @@ An unknown, hidden or other kitchen's ingredient gives `VALIDATION_FAILED` with 
 ```json
 {
   "menu_item": {
-    "id": 11, "dish_id": 4, "dish_name": "Chicken biryani", "category": "rice", "price_paisa": 40000,
+    "id": 11, "dish_id": 4, "dish_name": "Chicken biryani", "category": "rice", "photo": "chicken-biryani", "price_paisa": 40000,
     "is_hidden": false, "portion_limit": 25, "portions_ordered": 15, "portions_left": 10
   }
 }
@@ -1037,3 +1037,29 @@ Errors: common errors only.
 | --- | --- | --- |
 | 400 | `VALIDATION_FAILED` | Please check the marked fields. |
 | 404 | `NOT_FOUND` | We could not find this kitchen. |
+
+## Landing page
+
+### 39. GET /public/dishes
+
+**Access:** Public. Every dish that customers can order in the next seven days, from all kitchens that are switched on. No request fields.
+
+- A dish appears once, with its first day that is still open and has portions left. If it is sold out on every day, `portions_left` is 0.
+- `popularity` is the dish's place by portions ordered in the last 28 days, or null. The number of orders is never sent.
+- `photo` is a name from `shared/photos.js`, or empty.
+- `is_demo` is true for the two fictional kitchens. The page then says that the prices are examples.
+- A kitchen that is switched off, or that has used its 50 orders, is left out. The list holds at most 60 dishes.
+
+**Success: 200.**
+
+```json
+{
+  "dishes": [
+    {
+      "dish_id": 5, "menu_item_id": 11, "dish_name": "Chicken biryani", "category": "rice", "description": "Served with raita.", "photo": "chicken-biryani",
+      "price_paisa": 40000, "portions_left": 5, "date": "2026-12-29", "closes_at": "2026-12-28T21:00:00+05:00", "popularity": 1,
+      "kitchen": { "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "area": "Gulberg, Lahore", "delivery_fee_paisa": 10000, "is_demo": false }
+    }
+  ]
+}
+```

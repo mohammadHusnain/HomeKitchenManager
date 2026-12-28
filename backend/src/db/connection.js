@@ -10,6 +10,14 @@ const db = new DatabaseSync(join(config.dataDir, 'kitchen.db'), { timeout: 5000 
 db.exec('PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL;')
 db.exec(readFileSync(new URL('./schema.sql', import.meta.url), 'utf8'))
 
+/** A database from an older version gets the column that is missing. Everything in it stays. */
+function addColumn(table, column, definition) {
+  const columns = db.prepare(`PRAGMA table_info(${table})`).all().map((row) => row.name)
+  if (!columns.includes(column)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`)
+}
+addColumn('dishes', 'photo', "TEXT NOT NULL DEFAULT ''")
+addColumn('kitchens', 'is_demo', 'INTEGER NOT NULL DEFAULT 0 CHECK (is_demo IN (0, 1))')
+
 const prepared = new Map()
 const prepare = (sql) => {
   if (!prepared.has(sql)) prepared.set(sql, db.prepare(sql))

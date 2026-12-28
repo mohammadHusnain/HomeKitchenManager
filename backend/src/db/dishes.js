@@ -13,14 +13,14 @@ export const listRecipe = (dishId) => all(`${recipeRows} WHERE r.dish_id = ? ORD
 /** The recipes of all visible dishes in one question, instead of one question for each dish. */
 export const listRecipes = (kitchenId) => all(`${recipeRows} JOIN dishes d ON d.id = r.dish_id WHERE d.kitchen_id = ? AND d.is_hidden = 0 ORDER BY r.id`, kitchenId)
 
-const fields = (dish) => [dish.name, dish.category, dish.description, dish.price_paisa, dish.portions_per_batch, dish.packaging_cost_paisa, dish.other_cost_paisa]
+const fields = (dish) => [dish.name, dish.category, dish.description, dish.photo, dish.price_paisa, dish.portions_per_batch, dish.packaging_cost_paisa, dish.other_cost_paisa]
 
 export const insertDish = (kitchenId, dish) => Number(run(`
-  INSERT INTO dishes (name, category, description, price_paisa, portions_per_batch, packaging_cost_paisa, other_cost_paisa, kitchen_id)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?)`, ...fields(dish), kitchenId).lastInsertRowid)
+  INSERT INTO dishes (name, category, description, photo, price_paisa, portions_per_batch, packaging_cost_paisa, other_cost_paisa, kitchen_id)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`, ...fields(dish), kitchenId).lastInsertRowid)
 
 export const updateDish = (id, dish) => run(`
-  UPDATE dishes SET name = ?, category = ?, description = ?, price_paisa = ?, portions_per_batch = ?, packaging_cost_paisa = ?, other_cost_paisa = ?
+  UPDATE dishes SET name = ?, category = ?, description = ?, photo = ?, price_paisa = ?, portions_per_batch = ?, packaging_cost_paisa = ?, other_cost_paisa = ?
   WHERE id = ?`, ...fields(dish), id)
 
 export function replaceRecipe(dishId, recipe) {

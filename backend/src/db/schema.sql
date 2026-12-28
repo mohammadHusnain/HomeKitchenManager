@@ -20,7 +20,8 @@ CREATE TABLE IF NOT EXISTS kitchens (
   menu_theme         TEXT NOT NULL DEFAULT 'aubergine'
                      CHECK (menu_theme IN ('aubergine', 'coriander', 'indigo', 'brick', 'teal', 'charcoal')),
   plan               TEXT NOT NULL DEFAULT 'free' CHECK (plan IN ('free', 'pro')),
-  is_active          INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1))
+  is_active          INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+  is_demo            INTEGER NOT NULL DEFAULT 0 CHECK (is_demo IN (0, 1))
 ) STRICT;
 
 CREATE TABLE IF NOT EXISTS ingredients (
@@ -39,6 +40,7 @@ CREATE TABLE IF NOT EXISTS dishes (
   name                 TEXT NOT NULL COLLATE NOCASE,
   category             TEXT NOT NULL CHECK (category IN ('rice', 'curry', 'barbecue', 'bread', 'sweets', 'drinks')),
   description          TEXT NOT NULL DEFAULT '',
+  photo                TEXT NOT NULL DEFAULT '',
   price_paisa          INTEGER NOT NULL CHECK (price_paisa > 0),
   portions_per_batch   INTEGER NOT NULL CHECK (portions_per_batch > 0),
   packaging_cost_paisa INTEGER NOT NULL DEFAULT 0 CHECK (packaging_cost_paisa >= 0),

@@ -6,7 +6,7 @@ import { findIngredient } from '../db/ingredients.js'
 import { AppError, conflict, invalid, notFound } from '../lib/errors.js'
 
 const rowView = (dish, recipe) => ({
-  id: dish.id, name: dish.name, category: dish.category, description: dish.description, price_paisa: dish.price_paisa,
+  id: dish.id, name: dish.name, category: dish.category, description: dish.description, photo: dish.photo, price_paisa: dish.price_paisa,
   portions_per_batch: dish.portions_per_batch, packaging_cost_paisa: dish.packaging_cost_paisa, other_cost_paisa: dish.other_cost_paisa,
   costing: dishCosting(dish, recipe),
 })

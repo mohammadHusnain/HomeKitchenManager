@@ -12,7 +12,7 @@ const ownerApis = [
 ]
 const adminApis = [['get', '/admin/overview'], ['get', '/admin/messages'], ['get', '/admin/kitchens'], ['patch', '/admin/kitchens/1/active']]
 const loggedInApis = [['post', '/auth/logout'], ['get', '/auth/me']]
-const publicApis = [['post', '/auth/signup'], ['post', '/auth/login'], ['get', '/public/kitchens/x/menu'], ['post', '/public/kitchens/x/orders'], ['get', '/public/orders/x'], ['post', '/public/orders/x/cancel'], ['post', '/public/contact']]
+const publicApis = [['post', '/auth/signup'], ['post', '/auth/login'], ['get', '/public/dishes'], ['get', '/public/kitchens/x/menu'], ['post', '/public/kitchens/x/orders'], ['get', '/public/orders/x'], ['post', '/public/orders/x/cancel'], ['post', '/public/contact']]
 const all = [...ownerApis, ...adminApis, ...loggedInApis, ...publicApis]
 
 let owner, other, admin
@@ -21,7 +21,7 @@ beforeAll(async () => {
   [owner, other, admin] = [await newOwner(), await newOwner(), await newAdmin()]
 })
 
-test('the list above holds all 38 operations of the contract', () => expect(all).toHaveLength(38))
+test('the list above holds all 39 operations of the contract', () => expect(all).toHaveLength(39))
 
 test.each([...ownerApis, ...adminApis, ...loggedInApis])('T12: %s %s needs a login', async (method, path) => {
   expectError(await newBrowser()[method](`/api${path}`), 401, 'NOT_LOGGED_IN')

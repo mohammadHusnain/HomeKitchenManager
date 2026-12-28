@@ -73,7 +73,7 @@ test('a login that ended sends the owner to the login page', async ({ page, cont
   await page.goto('/app/dishes')
   await expect(page.getByRole('listitem').first()).toBeVisible()
   await context.clearCookies()
-  await page.getByRole('link', { name: 'Edit Raita' }).click()
+  await page.getByRole('link', { name: 'Edit Masala chai' }).click()
   await expect(page).toHaveURL(/\/login$/)
 })
 
