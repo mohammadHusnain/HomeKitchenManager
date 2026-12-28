@@ -292,7 +292,7 @@ Only this project on this computer was attacked.
 | --- | --- | --- | --- | --- |
 | D1 | axe on every page, also with errors and empty pages | No problem found | Pass | All `e2e` files |
 | D2 | Four journeys with the keyboard only | Work, and the focus is always visible | Pass | `e2e/keyboard` |
-| D3 | 200% zoom, on 15 pages | Nothing is cut off or overlaps | Pass | `e2e/edges` |
+| D3 | 200% zoom, on 22 pages | Nothing is cut off or overlaps | Pass | `e2e/edges` |
 | D4 | Reduced motion, on 15 pages | No animation runs | Pass | `e2e/edges` |
 | D5 | Public pages without JavaScript | Can be read. The contact form is switched off | Pass | `e2e/public` |
 | D6 | Chromium at 360, 768 and 1280 px | All browser tests pass | Pass | `npm run test:e2e`, project `tablet` |
