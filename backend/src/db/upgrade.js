@@ -26,6 +26,12 @@ function rebuild(db, schema, tables) {
   }
 }
 
+/** Places came later than these tables. */
+function addPlaces(db) {
+  for (const table of ['kitchens', 'orders', 'customer_addresses']) if (sqlOf(db, table)) addColumn(db, table, 'place', "TEXT NOT NULL DEFAULT ''")
+  if (sqlOf(db, 'kitchens')) addColumn(db, 'kitchens', 'delivery_km', 'INTEGER NOT NULL DEFAULT 10 CHECK (delivery_km > 0)')
+}
+
 /** Creates the tables of a new database, or changes an older one. All of it happens, or nothing. */
 export function prepareDatabase(db, schema, file) {
   const isOlder = () => {
@@ -39,6 +45,7 @@ export function prepareDatabase(db, schema, file) {
   // While a table is replaced, the links to it must not be checked or renamed.
   db.exec('PRAGMA foreign_keys = OFF; PRAGMA legacy_alter_table = ON; BEGIN IMMEDIATE')
   try {
+    addPlaces(db)
     if (isOlder()) {
       addColumn(db, 'dishes', 'photo', "TEXT NOT NULL DEFAULT ''")
       addColumn(db, 'kitchens', 'is_demo', 'INTEGER NOT NULL DEFAULT 0 CHECK (is_demo IN (0, 1))')

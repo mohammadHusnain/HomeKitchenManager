@@ -4,12 +4,12 @@ import { address, expectError, newAdmin, newBrowser, newOwner, password, setTime
 
 beforeAll(() => setTime('2026-12-28T09:00'))
 
-const signUp = (values = {}) => newBrowser().post('/api/auth/signup').send({ owner_name: 'Ayesha Khan', kitchen_name: "Ayesha's Kitchen", email: 'ayesha@example.com', password, ...values })
+const signUp = (values = {}) => newBrowser().post('/api/auth/signup').send({ owner_name: 'Ayesha Khan', kitchen_name: "Ayesha's Kitchen", place: 'shahkot/shahkot-city', email: 'ayesha@example.com', password, ...values })
 
 describe('sign up', () => {
   test('X1: a new owner is logged in and her kitchen is empty', async () => {
     const browser = newBrowser()
-    const response = await browser.post('/api/auth/signup').send({ owner_name: ' Ayesha Khan ', kitchen_name: "Ayesha's Kitchen", email: 'Ayesha@Example.com', password })
+    const response = await browser.post('/api/auth/signup').send({ owner_name: ' Ayesha Khan ', kitchen_name: "Ayesha's Kitchen", place: 'shahkot/shahkot-city', email: 'Ayesha@Example.com', password })
     expect(response.status).toBe(201)
     expect(response.body.user).toMatchObject({ name: 'Ayesha Khan', email: 'ayesha@example.com', role: 'owner' })
     expect(response.body.kitchen).toMatchObject({ slug: 'ayeshas-kitchen', plan: 'free', closing_time: '21:00', is_active: true })
@@ -54,7 +54,7 @@ describe('sign up', () => {
   })
 
   test('bad input gets a message for every field', async () => {
-    const response = await signUp({ owner_name: ' ', kitchen_name: '', email: 'nobody', password: 'short' })
+    const response = await signUp({ owner_name: ' ', kitchen_name: '', place: 'shahkot/shahkot-city', email: 'nobody', password: 'short' })
     expectError(response, 400, 'VALIDATION_FAILED')
     expect(Object.keys(response.body.error.fields).sort()).toEqual(['email', 'kitchen_name', 'owner_name', 'password'])
     expectError(await signUp({ password: 'é'.repeat(37) }), 400, 'VALIDATION_FAILED')

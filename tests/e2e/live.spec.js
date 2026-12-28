@@ -1,6 +1,6 @@
 // Things that only a real backend can show.
 import { expect, test } from '@playwright/test'
-import { logIn } from './helpers.js'
+import { logIn, pickPlace } from './helpers.js'
 
 test('a new order reaches the owner, and her answer reaches the customer, without loading a page again', async ({ browser }) => {
   const [ownerTab, customerTab] = await Promise.all([1, 2].map(async () => (await browser.newContext()).newPage()))
@@ -16,6 +16,7 @@ test('a new order reaches the owner, and her answer reaches the customer, withou
   const form = customerTab.getByRole('dialog')
   await form.getByLabel('Your name').fill('Live Customer')
   await form.getByLabel('Mobile number').fill('0301-123 4567')
+  await pickPlace(form)
   await form.getByLabel('Address').fill('House 9, Street 1, Johar Town')
   await form.getByRole('button', { name: 'Place order' }).click()
   await expect(customerTab.getByText('Waiting for the kitchen to answer')).toBeVisible()
@@ -39,6 +40,7 @@ test('the last portion is gone while the customer fills in the form', async ({ p
   const form = page.getByRole('dialog')
   await form.getByLabel('Your name').fill('Late Customer')
   await form.getByLabel('Mobile number').fill('03011234567')
+  await pickPlace(form)
   await form.getByLabel('Address').fill('House 9, Street 1, Johar Town')
 
   // Someone else buys every portion that is left on this day.
@@ -47,7 +49,7 @@ test('the last portion is gone while the customer fills in the form', async ({ p
   const item = day.items.find((entry) => entry.dish_name === 'Chicken tikka')
   const bought = await request.post('/api/public/kitchens/bilals-grill/orders', {
     headers: { Origin: baseURL },
-    data: { customer_name: 'Fast Customer', phone: '03011234567', address: 'House 1, Street 1', delivery_date: day.date, items: [{ menu_item_id: item.menu_item_id, quantity: item.portions_left }] },
+    data: { customer_name: 'Fast Customer', phone: '03011234567', place: 'shahkot/shahkot-city', address: 'House 1, Street 1', delivery_date: day.date, items: [{ menu_item_id: item.menu_item_id, quantity: item.portions_left }] },
   })
   expect(bought.status()).toBe(201)
 

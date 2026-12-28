@@ -1,0 +1,80 @@
+// The place filter: chosen once, and followed by the front page, the portal and the order form.
+import { expect, test } from '@playwright/test'
+import { expectGoodPage, logIn, pickPlace, watchErrors } from './helpers.js'
+
+test('the front page shows the kitchens for a place, on the map and in the dishes', async ({ page }) => {
+  test.setTimeout(45_000)
+  const errors = watchErrors(page)
+  await page.goto('/')
+  const places = page.locator('#places')
+  await places.scrollIntoViewIfNeeded()
+  await pickPlace(places, 'Shahkot', 'Chak 83 RB')
+  await expect(places.getByText(/deliver to Chak 83 RB/)).toBeVisible()
+  await expect(places.getByText(/The nearest is/)).toBeVisible()
+  await expect(page.locator('#dishes').getByRole('heading', { name: 'Chicken biryani' })).toBeVisible()
+  // These two are cooked in Faisalabad and in Lahore.
+  await expect(page.locator('#dishes').getByRole('heading', { name: 'Chicken handi' })).toHaveCount(0)
+
+  await pickPlace(places, 'Faisalabad', null)
+  await expect(page.locator('#dishes li')).toHaveCount(4)
+  await expect(page.locator('#dishes').getByRole('heading', { name: 'Chicken handi' })).toBeVisible()
+  await expectGoodPage(page)
+
+  // The choice stays, also after a reload, and the register page knows it.
+  await page.reload()
+  await expect(places.getByLabel('City')).toHaveValue('faisalabad')
+  await page.goto('/signup')
+  await expect(page.getByLabel('City')).toHaveValue('faisalabad')
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Faisalabad: show all places' }).click()
+  await expect(page.locator('#dishes').getByRole('heading', { name: 'Chicken biryani' })).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('a click on the map chooses the place', async ({ page }) => {
+  await page.goto('/')
+  const places = page.locator('#places')
+  await pickPlace(places, 'Lahore', null)
+  await places.locator('.map-dot', { hasText: 'Model Town, Lahore' }).click()
+  await expect(places.getByLabel('Area or village')).toHaveValue('lahore/model-town')
+  await expect(places.getByText(/kitchens? delivers? to Model Town/)).toBeVisible()
+})
+
+test('a place without a kitchen says so, and leads back', async ({ page }) => {
+  await page.goto('/')
+  await pickPlace(page.locator('#places'), 'Faisalabad', 'Jaranwala')
+  await expect(page.getByRole('heading', { name: 'No open menu for Jaranwala, Faisalabad yet' })).toBeVisible()
+  await page.getByRole('button', { name: 'Show all places', exact: true }).click()
+  await expect(page.locator('#dishes').getByRole('heading', { name: 'Chicken biryani' })).toBeVisible()
+})
+
+test('the portal follows the place on its first page, in the menu and in the kitchens', async ({ page }) => {
+  test.setTimeout(45_000)
+  await logIn(page, 'customer')
+  await pickPlace(page, 'Lahore', 'Gulberg')
+  await expect(page.getByText('You see the kitchens that deliver here.')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Cooking next' }).getByText('Lahori chanay')).toBeVisible()
+  await expectGoodPage(page)
+  await page.goto('/portal/menu')
+  await expect(page.getByText('4 dishes', { exact: false })).toBeVisible()
+  await expectGoodPage(page)
+  await page.goto('/portal/menu/kitchens')
+  await expect(page.getByRole('heading', { name: "Rabia's Table" })).toBeVisible()
+  await expect(page.getByRole('heading', { name: "Ayesha's Kitchen" })).toHaveCount(0)
+  await expectGoodPage(page)
+  // From another village the distance is shown.
+  await pickPlace(page, 'Shahkot', 'Chak 83 RB')
+  await expect(page.getByText(/about \d+ km away/).first()).toBeVisible()
+})
+
+test('made-up emails are refused while registering', async ({ page }) => {
+  await page.goto('/join')
+  await page.getByLabel('Your name').fill('Hina')
+  await page.getByLabel('Password', { exact: true }).fill('a long sentence')
+  await page.getByLabel('Password again').fill('a long sentence')
+  for (const [email, answer] of [['asdfgh', 'Enter a valid email, such as name@example.com.'], ['hina@gmial.com', 'Did you mean hina@gmail.com?'], ['abc@gmail.com', 'This Gmail address does not exist.']]) {
+    await page.getByLabel('Email').fill(email)
+    await page.getByRole('button', { name: 'Create account' }).click()
+    await expect(page.getByText(answer)).toBeVisible()
+  }
+})

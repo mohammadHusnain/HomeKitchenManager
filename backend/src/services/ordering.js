@@ -1,6 +1,7 @@
 // What customers can do: see a menu, place an order, follow it and cancel it.
 import { randomBytes } from 'node:crypto'
 import { addDays, closesAt, isClosed, sevenDays } from '../../../shared/dates.js'
+import { deliversTo, placeName } from '../../../shared/places.js'
 import { transaction } from '../db/connection.js'
 import { findDish } from '../db/dishes.js'
 import { findKitchen, findKitchenBySlug } from '../db/kitchens.js'
@@ -26,7 +27,7 @@ export function getMenu(slug) {
   const items = Map.groupBy(listMenu(kitchen.id, today(), addDays(today(), 6)).filter((item) => !item.is_hidden), (item) => item.menu_date)
   return {
     kitchen: {
-      name: kitchen.name, slug: kitchen.slug, area: kitchen.area, phone: kitchen.phone,
+      name: kitchen.name, slug: kitchen.slug, area: kitchen.area, place: kitchen.place, delivery_km: kitchen.delivery_km, phone: kitchen.phone,
       delivery_fee_paisa: kitchen.delivery_fee_paisa, menu_theme: kitchen.menu_theme, is_demo: Boolean(kitchen.is_demo),
     },
     ordering: { is_open: !isFull, reason: isFull ? 'MONTH_LIMIT_REACHED' : null },
@@ -68,11 +69,15 @@ function newReference() {
 export const createOrder = (kitchen, values, customerId = null) => transaction(() => {
   if (isMonthFull(kitchen)) throw conflict('MONTH_LIMIT_REACHED', 'This kitchen is not taking more orders this month.')
   if (isClosed(values.delivery_date, kitchen.closing_time, clock.now())) throw conflict('DAY_CLOSED', 'Orders for this day are closed. Please pick another day.')
+  if (!deliversTo(kitchen, values.place)) {
+    const message = `${kitchen.name} does not deliver to ${placeName(values.place)}.`
+    throw conflict('TOO_FAR', message, { place: message })
+  }
   const items = values.items.map((row, index) => takePortions(kitchen, values.delivery_date, row, index))
   const subtotal = items.reduce((sum, item) => sum + item.quantity * item.saved_price_paisa, 0)
   const tracking_code = randomBytes(12).toString('hex')
   const id = insertOrder({
-    kitchen_id: kitchen.id, tracking_code, reference: newReference(), customer_id: customerId, instructions: values.instructions ?? '', customer_name: values.customer_name, phone: values.phone, address: values.address, delivery_date: values.delivery_date,
+    kitchen_id: kitchen.id, tracking_code, reference: newReference(), customer_id: customerId, instructions: values.instructions ?? '', customer_name: values.customer_name, phone: values.phone, place: values.place, address: values.address, delivery_date: values.delivery_date,
     delivery_fee_paisa: kitchen.delivery_fee_paisa, total_paisa: subtotal + kitchen.delivery_fee_paisa, created_at: clock.now().toISOString(),
   })
   for (const item of items) insertOrderItem(id, item)

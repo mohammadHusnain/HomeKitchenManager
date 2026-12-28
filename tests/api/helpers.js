@@ -35,7 +35,7 @@ let count = 0
 export async function newOwner(kitchen_name = 'Test Kitchen') {
   count += 1
   const browser = newBrowser()
-  const { body } = await browser.post('/api/auth/signup').send({ owner_name: 'Test Owner', kitchen_name, email: `owner${count}@example.com`, password }).expect(201)
+  const { body } = await browser.post('/api/auth/signup').send({ owner_name: 'Test Owner', kitchen_name, place: 'shahkot/shahkot-city', email: `owner${count}@example.com`, password }).expect(201)
   return Object.assign(browser, { user: body.user, kitchen: body.kitchen })
 }
 
@@ -90,7 +90,7 @@ export async function addBiryani(owner) {
 export const addToMenu = async (owner, dish, menu_date, portion_limit = 20) => (await ok(owner.post('/api/menu').send({ dish_id: dish.id, menu_date, portion_limit }))).menu_item
 
 export const orderOf = (items, delivery_date, changes = {}) => ({
-  customer_name: 'Hina Tariq', phone: '0301 1234567', address: 'House 12, Street 4, Gulberg', delivery_date,
+  customer_name: 'Hina Tariq', phone: '0301 1234567', place: 'shahkot/shahkot-city', address: 'House 12, Street 4, Gulberg', delivery_date,
   items: items.map(([item, quantity]) => ({ menu_item_id: item.id, quantity })), ...changes,
 })
 export const placeOrder = (kitchen, items, date, changes) => newBrowser().post(`/api/public/kitchens/${kitchen.slug}/orders`).send(orderOf(items, date, changes))

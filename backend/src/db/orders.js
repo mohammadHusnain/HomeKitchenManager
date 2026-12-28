@@ -47,9 +47,9 @@ export const listSales = (kitchenId, from, to) => all(`
   ORDER BY o.id, oi.id`, kitchenId, from, to)
 
 export const insertOrder = (order) => Number(run(`
-  INSERT INTO orders (kitchen_id, tracking_code, reference, customer_id, customer_name, phone, address, instructions, delivery_date, delivery_fee_paisa, total_paisa, created_at)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-order.kitchen_id, order.tracking_code, order.reference, order.customer_id, order.customer_name, order.phone, order.address, order.instructions, order.delivery_date, order.delivery_fee_paisa, order.total_paisa, order.created_at).lastInsertRowid)
+  INSERT INTO orders (kitchen_id, tracking_code, reference, customer_id, customer_name, phone, place, address, instructions, delivery_date, delivery_fee_paisa, total_paisa, created_at)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+order.kitchen_id, order.tracking_code, order.reference, order.customer_id, order.customer_name, order.phone, order.place, order.address, order.instructions, order.delivery_date, order.delivery_fee_paisa, order.total_paisa, order.created_at).lastInsertRowid)
 
 export const insertOrderItem = (orderId, item) => run(`
   INSERT INTO order_items (order_id, menu_item_id, dish_name, quantity, saved_price_paisa, saved_cost_paisa) VALUES (?, ?, ?, ?, ?, ?)`,

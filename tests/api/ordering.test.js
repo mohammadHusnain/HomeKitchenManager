@@ -5,7 +5,7 @@ import { addBiryani, addDish, addIngredient, addToMenu, expectError, moveTo, new
 const day = '2026-12-29'
 let owner, item
 const ordersIn = (kitchen) => all('SELECT id FROM orders WHERE kitchen_id = ?', kitchen.id).length
-const settings = { name: 'Test Kitchen', phone: '03001234567', area: 'Gulberg', delivery_fee_paisa: 10000, closing_time: '21:00', menu_theme: 'coriander' }
+const settings = { name: 'Test Kitchen', phone: '03001234567', place: 'shahkot/shahkot-city', delivery_km: 10, delivery_fee_paisa: 10000, closing_time: '21:00', menu_theme: 'coriander' }
 
 beforeEach(async () => {
   setTime('2026-12-28T09:00')

@@ -12,7 +12,7 @@ test('script and image tags in names, notes and messages are shown as text and n
   const errors = watchErrors(page)
   const kitchen = await newKitchen(request, { kitchen_name: `Attack ${image}`.slice(0, 80), dish: script, description: image, ingredient: image, day })
   const { order } = await kitchen.post(`/public/kitchens/${kitchen.slug}/orders`, {
-    customer_name: script, phone: '03011234567', address: `${image} Street 1`, delivery_date: day, items: [{ menu_item_id: kitchen.menu_item.id, quantity: 1 }],
+    customer_name: script, phone: '03011234567', place: 'shahkot/shahkot-city', address: `${image} Street 1`, delivery_date: day, items: [{ menu_item_id: kitchen.menu_item.id, quantity: 1 }],
   })
   await kitchen.post('/public/contact', { name: image, email: 'x@example.com', message: `${script} ${image}` })
 

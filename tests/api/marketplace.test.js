@@ -79,7 +79,7 @@ describe('the bell of a kitchen', () => {
     await customer.post('/api/customer/cart').send({ menu_item_id: menuItem, quantity: 1 })
     const { cart } = (await customer.get('/api/customer/cart')).body
     expect(await counts(customer)).toEqual({ notifications: 0, messages: 0, cart: 1 })
-    await customer.post('/api/customer/orders').send({ customer_name: 'Hina Tariq', phone: '03011234567', address: 'House 12, Street 4', seen_total_paisa: cart.total_paisa }).expect(201)
+    await customer.post('/api/customer/orders').send({ customer_name: 'Hina Tariq', phone: '03011234567', place: 'shahkot/shahkot-city', address: 'House 12, Street 4', seen_total_paisa: cart.total_paisa }).expect(201)
     expect((await bell(owner)).map((row) => row.text)).toEqual([expect.stringMatching(/^Hina Tariq ordered 1 × .*[Bb]iryani\.$/), expect.stringMatching(/^Bilal Ahmed ordered 2 × /)])
     expect([await counts(owner), await counts(other)]).toEqual([{ notifications: 2, messages: 0, cart: 0 }, { notifications: 0, messages: 0, cart: 0 }])
     await owner.post('/api/notifications/read').expect(200)

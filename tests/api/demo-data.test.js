@@ -5,25 +5,25 @@ import { createDemoData } from '../../backend/src/demo-data.js'
 import { credentialsFile } from '../../backend/src/lib/secrets.js'
 import { newBrowser, setTime } from './helpers.js'
 
-test('demo data: two demo kitchens, twenty dishes with a photo, four weeks of orders, and never twice', async () => {
+test('demo data: four demo kitchens, twenty-eight dishes with a photo, four weeks of orders, and never twice', async () => {
   // A Wednesday in the middle of a month, the worst case for the 50 orders of the Free plan.
   setTime('2026-12-30T10:00')
   expect(await createDemoData()).toBe(true)
   const count = (table) => one(`SELECT COUNT(*) AS count FROM ${table}`).count
-  expect([count('kitchens'), count('dishes')]).toEqual([2, 20])
-  expect(one('SELECT COUNT(*) AS count FROM kitchens WHERE is_demo = 1').count).toBe(2)
+  expect([count('kitchens'), count('dishes')]).toEqual([4, 28])
+  expect(one('SELECT COUNT(*) AS count FROM kitchens WHERE is_demo = 1').count).toBe(4)
   expect(one("SELECT COUNT(DISTINCT photo) AS count FROM dishes WHERE photo <> ''").count).toBe(20)
   const dates = all('SELECT DISTINCT delivery_date FROM orders ORDER BY delivery_date').map((row) => row.delivery_date)
   expect([dates[0], dates.at(-1)]).toEqual(['2026-12-03', '2027-01-01'])
   expect(all('SELECT DISTINCT status FROM orders').map((row) => row.status).sort()).toEqual(['accepted', 'cancelled', 'cooking', 'delivered', 'new', 'ready', 'rejected'])
 
-  // Every dish can be ordered on one of the next seven days, so the landing page shows all twenty.
+  // Every dish can be ordered on one of the next seven days, so the landing page shows all of them.
   const { dishes } = (await newBrowser().get('/api/public/dishes')).body
-  expect([dishes.length, dishes.every((dish) => dish.kitchen.is_demo), dishes.some((dish) => dish.popularity === 1)]).toEqual([20, true, true])
+  expect([dishes.length, dishes.every((dish) => dish.kitchen.is_demo), dishes.some((dish) => dish.popularity === 1)]).toEqual([28, true, true])
 
   const saved = readFileSync(credentialsFile, 'utf8')
   const passwords = Object.fromEntries([...saved.matchAll(/Email: +(\S+)\n +Password: (\S+)/g)].map(([, email, secret]) => [email, secret]))
-  expect(Object.keys(passwords).sort()).toEqual(['admin@homekitchen.test', 'ayesha@example.com', 'bilal@example.com', 'hina@example.com'])
+  expect(Object.keys(passwords).sort()).toEqual(['admin@homekitchen.test', 'ayesha@example.com', 'bilal@example.com', 'hina@example.com', 'rabia@example.com', 'sadia@example.com'])
   for (const [email, secret] of Object.entries(passwords)) await newBrowser().post('/api/auth/login').send({ email, password: secret }).expect(200)
 
   const ayesha = newBrowser()

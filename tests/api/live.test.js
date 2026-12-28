@@ -36,7 +36,7 @@ beforeEach(async () => { [customer, other] = [await newCustomer('Hina Tariq'), a
 
 async function newOrder(who = customer) {
   const { cart } = (await who.post('/api/customer/cart').send({ menu_item_id: item.id, quantity: 1 }).expect(200)).body
-  return (await who.post('/api/customer/orders').send({ customer_name: 'Hina', phone: '03011234567', address: 'House 12', seen_total_paisa: cart.total_paisa }).expect(201)).body.orders[0]
+  return (await who.post('/api/customer/orders').send({ customer_name: 'Hina', phone: '03011234567', place: 'shahkot/shahkot-city', address: 'House 12', seen_total_paisa: cart.total_paisa }).expect(201)).body.orders[0]
 }
 const start = async (who, body) => (await who.post('/api/conversations').send(body)).body.conversation
 const say = (who, id, body, client_id = randomUUID()) => who.post(`/api/conversations/${id}/messages`).send({ body, client_id })

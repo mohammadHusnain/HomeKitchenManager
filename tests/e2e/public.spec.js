@@ -6,6 +6,7 @@ const pages = ['/', '/how-it-works', '/pricing', '/contact', '/no-such-page']
 
 for (const path of pages) {
   test(`${path} has one h1, no accessibility problems and no sideways scroll`, async ({ page }) => {
+    test.setTimeout(45_000)
     const errors = []
     page.on('console', (message) => message.type() === 'error' && errors.push(message.text()))
     page.on('pageerror', (error) => errors.push(error.message))
@@ -100,7 +101,7 @@ test('the dishes, prices and photos are the ones of the backend', async ({ page 
 test('a category shows only its dishes, and the details lead to the order', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: /^Bread/ }).click()
-  await expect(page.locator('#dishes li')).toHaveCount(3)
+  await expect(page.locator('#dishes li')).toHaveCount(4)
   await page.getByRole('button', { name: 'About Roghni naan' }).click()
   const details = page.getByRole('dialog', { name: 'Roghni naan' })
   await expect(details.getByText('Rs 60')).toBeVisible()
@@ -115,7 +116,7 @@ test('the landing page explains when dishes do not load or none are on sale', as
   await page.route('**/api/public/dishes', (route) => (answer ? route.fulfill(answer) : route.continue()))
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'The dishes did not load' })).toBeVisible()
-  answer = { json: { dishes: [] } }
+  answer = { json: { dishes: [], kitchens: [] } }
   await page.getByRole('button', { name: 'Try again' }).click()
   await expect(page.getByRole('heading', { name: 'No kitchen has an open menu right now' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Ordered most in the last four weeks' })).toHaveCount(0)

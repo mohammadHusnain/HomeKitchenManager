@@ -44,7 +44,7 @@ describe('email and password', () => {
     expectError(await register({ email: owner.user.email }), 409, 'EMAIL_TAKEN')
     const answers = await Promise.all([1, 2, 3].map(() => register({ email: 'same@example.com' })))
     expect(answers.map((answer) => answer.status).sort()).toEqual([201, 409, 409])
-    expectError(await newBrowser().post('/api/auth/signup').send({ owner_name: 'A', kitchen_name: 'K', email: 'same@example.com', password }), 409, 'EMAIL_TAKEN')
+    expectError(await newBrowser().post('/api/auth/signup').send({ owner_name: 'A', kitchen_name: 'K', place: 'shahkot/shahkot-city', email: 'same@example.com', password }), 409, 'EMAIL_TAKEN')
   })
 
   test('nobody can choose a role or skip the email', async () => {
@@ -245,7 +245,7 @@ describe('profile', () => {
     expect(body.profile).toMatchObject({ name: 'Hina T.', phone: '+923011234567', email: customer.user.email, has_password: true, has_google: false })
     expectError(await customer.put('/api/customer/profile').send({ name: '', phone: '123' }), 400, 'VALIDATION_FAILED')
 
-    const add = (label, is_default) => customer.post('/api/customer/addresses').send({ label, address: `${label} street 1`, is_default })
+    const add = (label, is_default) => customer.post('/api/customer/addresses').send({ label, place: 'shahkot/shahkot-city', address: `${label} street 1`, is_default })
     await add('Home').expect(201)
     const { addresses } = (await add('Work', true)).body
     expect(addresses.map((row) => [row.label, row.is_default])).toEqual([['Work', true], ['Home', false]])
@@ -253,7 +253,7 @@ describe('profile', () => {
     expect(left).toMatchObject([{ label: 'Home', is_default: true }])
 
     const other = await newCustomer()
-    expectError(await other.put(`/api/customer/addresses/${left[0].id}`).send({ label: 'X', address: 'Stolen street' }), 404, 'NOT_FOUND')
+    expectError(await other.put(`/api/customer/addresses/${left[0].id}`).send({ label: 'X', place: 'shahkot/shahkot-city', address: 'Stolen street' }), 404, 'NOT_FOUND')
     expectError(await other.delete(`/api/customer/addresses/${left[0].id}`), 404, 'NOT_FOUND')
     expect((await other.get('/api/customer/profile')).body.addresses).toEqual([])
   })

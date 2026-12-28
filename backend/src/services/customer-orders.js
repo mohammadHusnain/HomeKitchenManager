@@ -1,4 +1,5 @@
 // Checkout, and the orders of one customer.
+import { placeName } from '../../../shared/places.js'
 import { clearCart } from '../db/cart.js'
 import { transaction } from '../db/connection.js'
 import { findKitchen } from '../db/kitchens.js'
@@ -26,7 +27,7 @@ function find(user, reference) {
 
 export function get(user, reference) {
   const order = find(user, reference)
-  return { ...view(order), customer_name: order.customer_name, phone: order.phone, address: order.address, instructions: order.instructions, history: listSteps(order.id) }
+  return { ...view(order), customer_name: order.customer_name, phone: order.phone, area: placeName(order.place), address: order.address, instructions: order.instructions, history: listSteps(order.id) }
 }
 
 export function list(user, { state, before = Number.MAX_SAFE_INTEGER }) {
@@ -56,8 +57,8 @@ export const cancel = (user, reference) => transaction(() => {
 })
 
 /** The first page of the portal. */
-export const home = (user) => ({
+export const home = (user, place) => ({
   open_orders: listOpenOrdersOfCustomer(user.id).map(summary),
   last_orders: listOrdersOfCustomer(user.id, { state: 'finished', limit: 3 }).map(summary),
-  ...highlights(),
+  ...highlights(place),
 })

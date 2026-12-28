@@ -12,7 +12,7 @@ import * as profile from '../services/profile.js'
 const idOf = (request) => Number(request.params.id)
 
 export const customerRoutes = Router()
-  .get('/home', (request, response) => response.json(orders.home(request.user)))
+  .get('/home', (request, response) => response.json(orders.home(request.user, check(rules.placeSchema, request.query).place)))
   .get('/dishes', (request, response) => response.json(browse(check(rules.browseSchema, request.query))))
   .get('/kitchens', (request, response) => response.json(listKitchens(check(rules.kitchensSchema, request.query))))
 

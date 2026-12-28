@@ -1,6 +1,6 @@
 // Loading, error and empty states.
 import { expect, test } from '@playwright/test'
-import { breakApi, expectGoodPage, logIn, repairApi } from './helpers.js'
+import { breakApi, expectGoodPage, logIn, pickPlace, repairApi } from './helpers.js'
 
 const pages = {
   owner: ['/app', '/app/orders', '/app/menu', '/app/dishes', '/app/dishes/1', '/app/ingredients', '/app/reports', '/app/settings'],
@@ -39,6 +39,7 @@ test('a new kitchen tells its owner what to do on every page', async ({ page }, 
   await page.goto('/signup')
   await page.getByLabel('Your name').fill('Sara Iqbal')
   await page.getByLabel('Kitchen name').fill('Empty Kitchen')
+  await pickPlace(page)
   await page.getByLabel('Email').fill(`sara-${info.project.name}@example.com`)
   await page.getByLabel('Password', { exact: true }).fill('a short sentence')
   await page.getByRole('button', { name: 'Create my kitchen' }).click()

@@ -29,7 +29,7 @@ beforeAll(async () => {
   const day = '2026-12-31'
   const save = async (number, call) => { answers[number] = await call; return answers[number].body }
 
-  await save(1, visitor.post('/api/auth/signup').send({ owner_name: 'A', kitchen_name: 'B', email: 'contract@example.com', password }))
+  await save(1, visitor.post('/api/auth/signup').send({ owner_name: 'A', kitchen_name: 'B', place: 'shahkot/shahkot-city', email: 'contract@example.com', password }))
   await save(2, visitor.post('/api/auth/login').send({ email: 'admin@homekitchen.test', password }))
   await save(4, owner.get('/api/auth/me'))
   await save(3, visitor.post('/api/auth/logout'))
@@ -76,7 +76,7 @@ beforeAll(async () => {
   await save(29, owner.get('/api/reports/dashboard'))
   await save(30, owner.get('/api/reports/weekly'))
   await save(32, owner.get('/api/kitchen'))
-  await save(33, owner.put('/api/kitchen').send({ name: 'A', phone: '', area: '', delivery_fee_paisa: 0, closing_time: '20:00', menu_theme: 'teal' }))
+  await save(33, owner.put('/api/kitchen').send({ name: 'Zest Kitchen', phone: '', place: 'shahkot/shahkot-city', delivery_km: 10, delivery_fee_paisa: 0, closing_time: '20:00', menu_theme: 'teal' }))
   await save(34, owner.post('/api/kitchen/demo-upgrade').send({ plan: 'pro' }))
   await save(31, owner.get('/api/reports/weekly.csv'))
   await save(35, admin.get('/api/admin/overview'))
@@ -102,7 +102,7 @@ async function saveCustomerAnswers(save, owner, admin, biryani) {
   await save(47, visitor.get('/api/auth/google/callback'))
 
   const customer = await newCustomer()
-  const contact = { customer_name: 'Hina Tariq', phone: '03015550000', address: 'House 12, Street 4, Gulberg, Lahore', instructions: 'Please ring twice.', save_address: true }
+  const contact = { customer_name: 'Hina Tariq', phone: '03015550000', place: 'shahkot/shahkot-city', address: 'House 12, Street 4, Gulberg, Lahore', instructions: 'Please ring twice.', save_address: true }
   const [saturday, sunday] = [await addToMenu(owner, biryani, '2027-01-02'), await addToMenu(owner, biryani, '2027-01-03')]
   await save(51, customer.post('/api/customer/cart').send({ menu_item_id: sunday.id, quantity: 1 }))
   await save(53, customer.delete(`/api/customer/cart/${sunday.id}`))
@@ -132,13 +132,13 @@ async function saveCustomerAnswers(save, owner, admin, biryani) {
   await save(49, customer.get('/api/customer/dishes?search=biryani'))
 
   // The other kitchen has no dishes, so the search leaves only the one with an example.
-  await save(73, customer.get(`/api/customer/kitchens?search=${answers[49].body.dishes[0].kitchen.name}`))
+  await save(73, customer.get(`/api/customer/kitchens?place=shahkot/chak-82-rb&search=${answers[49].body.dishes[0].kitchen.name}`))
   await save(72, owner.post('/api/dishes/photo').type('image/png').send(Buffer.from('89504e470d0a1a0a', 'hex')))
 
   await save(59, customer.get('/api/customer/profile'))
   await save(60, customer.put('/api/customer/profile').send({ name: 'Hina Tariq', phone: '03015550000' }))
-  const { addresses } = await save(61, customer.post('/api/customer/addresses').send({ label: 'Office', address: 'Plaza 5, Main Boulevard, Lahore' }))
-  await save(62, customer.put(`/api/customer/addresses/${addresses[0].id}`).send({ label: 'Home', address: 'House 12, Street 4, Gulberg, Lahore', is_default: true }))
+  const { addresses } = await save(61, customer.post('/api/customer/addresses').send({ label: 'Office', place: 'shahkot/shahkot-city', address: 'Plaza 5, Main Boulevard, Lahore' }))
+  await save(62, customer.put(`/api/customer/addresses/${addresses[0].id}`).send({ label: 'Home', place: 'shahkot/shahkot-city', address: 'House 12, Street 4, Gulberg, Lahore', is_default: true }))
   await save(63, customer.delete(`/api/customer/addresses/${addresses[1].id}`))
   await save(64, customer.put('/api/customer/password').send({ old_password: password, password: 'another sentence', password_again: 'another sentence' }))
 }

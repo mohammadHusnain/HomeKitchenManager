@@ -27,6 +27,12 @@ async function type(page, target, text) {
   await page.keyboard.press('ControlOrMeta+a')
   await page.keyboard.type(text)
 }
+/** A closed list jumps to what is typed. */
+async function pick(page, list, text) {
+  await reach(page, list)
+  await page.keyboard.type(text)
+  await expect(list.locator('option:checked')).toHaveText(text)
+}
 async function logIn(page, email, password) {
   await page.goto('/login')
   await type(page, page.getByLabel('Email'), email)
@@ -42,6 +48,8 @@ test('J1 by keyboard: sign up, add an ingredient and a dish', async ({ page }, i
   await press(page, page.getByRole('main').getByRole('link', { name: 'Start free' }).first())
   await type(page, page.getByLabel('Your name'), 'Key Board')
   await type(page, page.getByLabel('Kitchen name'), 'Keyboard Kitchen')
+  await pick(page, page.getByLabel('City'), 'Shahkot')
+  await pick(page, page.getByLabel('Area or village'), 'Chak 82 RB')
   await type(page, page.getByLabel('Email'), `keys-${info.project.name}@example.com`)
   await type(page, page.getByLabel('Password', { exact: true }), 'a short sentence')
   await press(page, page.getByRole('button', { name: 'Create my kitchen' }))
@@ -68,7 +76,7 @@ test('J1 by keyboard: sign up, add an ingredient and a dish', async ({ page }, i
 
 test('J2 by keyboard: change a limit, answer an order and read the report', async ({ page, request }) => {
   const kitchen = await newKitchen(request, { kitchen_name: 'Key Owner', dish: 'Haleem', day })
-  await kitchen.post(`/public/kitchens/${kitchen.slug}/orders`, { customer_name: 'Key Customer', phone: '03011234567', address: 'House 1, Street 1', delivery_date: day, items: [{ menu_item_id: kitchen.menu_item.id, quantity: 2 }] })
+  await kitchen.post(`/public/kitchens/${kitchen.slug}/orders`, { customer_name: 'Key Customer', phone: '03011234567', place: 'shahkot/shahkot-city', address: 'House 1, Street 1', delivery_date: day, items: [{ menu_item_id: kitchen.menu_item.id, quantity: 2 }] })
   await logIn(page, kitchen.email, kitchen.password)
 
   await press(page, nav(page, /menu/i))
@@ -110,6 +118,8 @@ test('J3 by keyboard: order, follow and cancel', async ({ page, request }) => {
   const form = page.getByRole('dialog')
   await type(page, form.getByLabel('Your name'), 'Key Customer')
   await type(page, form.getByLabel('Mobile number'), '03011234567')
+  await pick(page, form.getByLabel('City'), 'Shahkot')
+  await pick(page, form.getByLabel('Area or village'), 'Shahkot city')
   await type(page, form.getByLabel('Address'), 'House 1, Street 1')
   await press(page, form.getByRole('button', { name: 'Place order' }))
   await expect(page).toHaveURL(/\/track\//)

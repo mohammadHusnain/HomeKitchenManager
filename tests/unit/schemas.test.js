@@ -5,7 +5,7 @@ const errorsOf = (schema, value) => {
   const result = schema.safeParse(value)
   return result.success ? {} : fieldErrors(result.error)
 }
-const customer = { customer_name: 'Bilal', phone: '0300 123-4567', address: 'House 12, Lahore', delivery_date: '2026-12-29', items: [{ menu_item_id: 1, quantity: 2 }] }
+const customer = { customer_name: 'Bilal', phone: '0300 123-4567', place: 'shahkot/shahkot-city', address: 'House 12, Lahore', delivery_date: '2026-12-29', items: [{ menu_item_id: 1, quantity: 2 }] }
 
 describe('Form rules', () => {
   test('phones are saved in one format', () => {
@@ -15,7 +15,7 @@ describe('Form rules', () => {
   })
 
   test('a password is 8 to 72 bytes', () => {
-    const account = { owner_name: 'Ayesha', kitchen_name: 'K', email: ' AYESHA@Example.com ', password: '12345678' }
+    const account = { owner_name: 'Ayesha', kitchen_name: 'K', place: 'shahkot/shahkot-city', email: ' AYESHA@Example.com ', password: '12345678' }
     expect(signupSchema.parse(account).email).toBe('ayesha@example.com')
     expect(errorsOf(signupSchema, { ...account, password: '1234567' })).toHaveProperty('password')
     expect(errorsOf(signupSchema, { ...account, password: 'a'.repeat(73) })).toHaveProperty('password')
@@ -35,7 +35,7 @@ describe('Form rules', () => {
   })
 
   test('kitchen settings allow an empty phone, only real times and only the six colors', () => {
-    const kitchen = { name: 'K', phone: '', area: '', delivery_fee_paisa: 0, closing_time: '21:00', menu_theme: 'teal' }
+    const kitchen = { name: 'K', phone: '', place: 'shahkot/shahkot-city', delivery_km: 10, delivery_fee_paisa: 0, closing_time: '21:00', menu_theme: 'teal' }
     expect(errorsOf(kitchenSchema, kitchen)).toEqual({})
     expect(Object.keys(errorsOf(kitchenSchema, { ...kitchen, phone: '123', closing_time: '24:00', menu_theme: '#fff' })).sort()).toEqual(['closing_time', 'menu_theme', 'phone'])
   })

@@ -57,7 +57,7 @@ for (const [who, addresses] of Object.entries(pages)) {
 test('one click on an order loads the list once, although the answer and a live event both arrive', async ({ page, request }) => {
   const day = addDays(todayInPakistan(), 3)
   const kitchen = await newKitchen(request, { kitchen_name: 'Quiet Kitchen', dish: 'Quiet Daal', day })
-  const order = { customer_name: 'Bilal Ahmed', phone: '03011234567', address: 'House 1, Street 1', delivery_date: day, items: [{ menu_item_id: kitchen.menu_item.id, quantity: 1 }] }
+  const order = { customer_name: 'Bilal Ahmed', phone: '03011234567', place: 'shahkot/shahkot-city', address: 'House 1, Street 1', delivery_date: day, items: [{ menu_item_id: kitchen.menu_item.id, quantity: 1 }] }
   expect((await request.post(`/api/public/kitchens/${kitchen.slug}/orders`, { headers: { Origin: test.info().project.use.baseURL }, data: order })).ok()).toBe(true)
   await kitchen.logIn(page)
   await page.goto('/app/orders')

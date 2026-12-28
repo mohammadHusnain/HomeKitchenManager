@@ -24,6 +24,8 @@ export const config = {
   mail: { host: env.SMTP_HOST || null, port: Number(env.SMTP_PORT || 587), user: env.SMTP_USER || null, password: env.SMTP_PASSWORD || null, from: env.MAIL_FROM || env.SMTP_USER || 'Home Kitchen Manager <no-reply@homekitchen.test>' },
   // Without a client ID there is no Google button.
   google: { clientId: env.GOOGLE_CLIENT_ID || null, clientSecret: env.GOOGLE_CLIENT_SECRET || null },
+  // Asks the internet whether the part behind the @ can receive mail. The tests use made-up addresses.
+  checksEmailDomain: env.NODE_ENV !== 'test',
   // Each step up makes guessing passwords twice as slow. The tests use the smallest one to stay fast.
   passwordCost: env.NODE_ENV === 'test' ? 4 : 12,
 }

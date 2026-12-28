@@ -5,6 +5,7 @@ import { findKitchenBySlug, findKitchenOfOwner, insertKitchen } from '../db/kitc
 import { findUser, findUserByEmail, hasUsers, insertUser } from '../db/users.js'
 import { clock } from '../lib/clock.js'
 import { AppError, conflict } from '../lib/errors.js'
+import { mustBeRealEmail } from '../lib/real-email.js'
 import { newPassword, saveCredentials } from '../lib/secrets.js'
 import { kitchenView } from './kitchens.js'
 
@@ -30,14 +31,17 @@ export function emailTaken() {
   return conflict('EMAIL_TAKEN', message, { email: message })
 }
 
-export const createOwner = ({ owner_name, kitchen_name, email }, password_hash) => transaction(() => {
+export const createOwner = ({ owner_name, kitchen_name, email, place }, password_hash) => transaction(() => {
   if (findUserByEmail(email)) throw emailTaken()
   const id = insertUser({ name: owner_name, email, password_hash, role: 'owner', created_at: now() })
-  insertKitchen(id, kitchen_name, newSlug(kitchen_name))
+  insertKitchen(id, { name: kitchen_name, slug: newSlug(kitchen_name), place })
   return findUser(id)
 })
 
-export const signUp = async (values) => createOwner(values, await hashPassword(values.password))
+export async function signUp(values) {
+  await mustBeRealEmail(values.email)
+  return createOwner(values, await hashPassword(values.password))
+}
 
 // Compared when the email is unknown, so that answer takes just as long as a wrong password.
 const nobody = bcrypt.hashSync(newPassword(), config.passwordCost)

@@ -9,10 +9,10 @@ The final run was on 28 December 2026, after the last change to the code, on Win
 | Command | Result |
 | --- | --- |
 | `npm run lint` | No errors |
-| `npm test` | 464 pass, 0 fail |
+| `npm test` | 476 pass, 0 fail |
 | `npm run build` | Works, 4 public pages are written as ready HTML |
-| `npm run test:e2e` (Chromium, 1280 and 360 px) | 190 pass, 0 fail, 2 skipped on purpose |
-| `npm run test:browsers -- --project tablet --project edge-computer --project edge-phone` | 281 pass, 0 fail, 4 skipped on purpose |
+| `npm run test:e2e` (Chromium, 1280 and 360 px) | 198 pass, 0 fail, 2 skipped on purpose |
+| `npm run test:browsers -- --project tablet --project edge-computer --project edge-phone` | 281 pass, 0 fail, 4 skipped on purpose. This was before D145 |
 | `npm audit` | 0 known problems |
 | Lighthouse, five pages, three runs, normal phone mode | In [PERFORMANCE.md](PERFORMANCE.md) |
 
@@ -21,6 +21,22 @@ Two tests are skipped where they make no sense: cards that lean toward the mouse
 In earlier runs some tests failed because of the tests themselves. One did not know uploaded photos. One counted a late request of the page before. Three long ones ran out of time while the computer was busy. The tests were corrected, only the needed test servers start now, and everything ran again.
 
 After the change to coffee and cream (D145 to D148), lint, all 464 tests, the build and all Chromium browser tests ran again and passed. Those measure the contrast of the text on every page. Tablet and Edge were **not run again** after it.
+
+### Real emails, places and more motion (D149 to D155)
+
+| No. | What was tried | Actual | Status | Evidence |
+| --- | --- | --- | --- | --- |
+| Q1 | A typing mistake, a throwaway address, a Gmail name that cannot exist, a domain without a mail server | Refused beside the field, no account, no email | Pass | `api/places`, `e2e/places` |
+| Q2 | Look up mail servers while the internet is away | The address passes, and the link still has to be opened | Pass | `api/places` |
+| Q3 | Look up real domains by hand | At first every question failed, because Node.js found a wrong DNS server on this computer, and everything passed. Now a public one is asked then (D156). gmail.com, outlook.com and riphah.edu.pk pass; a made-up domain and example.com are refused | Fixed | By hand, `api/places` |
+| Q4 | Choose a village: front page, portal, menu, kitchens | All show the kitchens that deliver there, the nearest first | Pass | `api/places`, `e2e/places` |
+| Q5 | Order from too far away, as a customer and as a guest | 409 `TOO_FAR`. The cart stays | Pass | `api/places`, `e2e/journeys` |
+| Q6 | Click a dot on the map; reload; register afterwards | The place is chosen and remembered | Pass | `e2e/places` |
+| Q7 | Choose the place by keyboard only | Works | Pass | `e2e/keyboard` |
+| Q8 | A kitchen from before this change | Takes orders, and only a filter leaves it out | Pass | `api/places` |
+| Q9 | Are the villages in the right spot? | 33 villages come from the Punjab government's map of the tehsil. Chak 81 was compared with OpenStreetMap and fits. Chak 34 differs there by about 5 km; the government's map was used | Close, not exact | [Places](CUSTOMER_PORTAL.md) |
+
+The full Chromium run of 200 tests ended with 198 pass and 2 skipped on purpose. Two tests of the landing page first ran out of time while the computer was busy; they got more time and then passed. On a tablet and in Edge at phone size the tests of the public pages, the places and the portal ran again: 70 pass, 2 skipped. The other tests, and Edge at computer size, were **not run again** there.
 
 ### The customer portal of 28 December 2026
 
