@@ -192,7 +192,15 @@ These come from blueprint section 4, not from the PRD.
 | D145 | The colors are coffee and cream, with green only for good news and small signs. The six saved names of menu colors stay: `aubergine` now shows coffee and `coriander` shows green. | The owner of the project asked for it. New names would need a change of every database, for no visible gain. |
 | D146 | The footer has links in three groups and no other text. Demo kitchens are marked beside their dishes and prices. | The owner of the project asked for it. |
 | D147 | "Log in as" and "Register as" let people choose customer or kitchen manager. The login itself stays one API, and the account decides which pages open. | Nobody can become a kitchen manager by pressing a button. Two logins would be two places for mistakes. |
-| D148 | `npm run demo` starts the website with example data in `data/demo-portal`, on port 3001. | The demo can be shown at any time and never mixes with real data. |
+| D148 | `npm run demo` starts the website with example data in `data/demo-shahkot`, on port 3001. | The demo can be shown at any time and never mixes with real data. |
+| D149 | An email is checked in two steps, for customers and for kitchen managers. First: no typing mistake, no throwaway address, a name that Gmail allows, and a domain with a mail server. A customer must then also open the link in the email before the first login. | Made-up letters are refused at once. Whether a person really owns the address, only the link can prove. |
+| D150 | If the internet is away while the domain is looked up, the address passes the first step. | The link still decides, and nobody is locked out by a slow network. |
+| D156 | If the computer's own DNS server does not answer, a public one is asked (1.1.1.1, then 8.8.8.8). It only sees the domain, never the address. | On Windows, Node.js sometimes finds the wrong DNS server. Then the check would let everything pass without a word. |
+| D151 | Places are a fixed list in `shared/places.js`: Shahkot with its 33 villages and 5 towns nearby, 21 areas of Faisalabad and 15 of Lahore. | Free text cannot be filtered or measured. One list serves the pages and the backend. |
+| D152 | A kitchen says how far it delivers: 3 to 30 km in a straight line. The backend refuses an order from farther away. | One number is easy for a cook. The road is longer than the line, so the cook chooses with that in mind. |
+| D153 | A city in the filter shows the kitchens that cook there. An area or village shows the kitchens that deliver to it. | A customer in a village wants to know who comes to them, not who lives there. |
+| D154 | The map is drawn by the page itself, without a map service. | No key, no costs, and nobody outside learns where a visitor lives. |
+| D155 | A kitchen from before this change has no place. It still takes every order, but a filter leaves it out until the owner chooses a place in the settings. | An update must not stop a kitchen that works. |
 
 ## 8. Where the PRD and the blueprint disagree
 

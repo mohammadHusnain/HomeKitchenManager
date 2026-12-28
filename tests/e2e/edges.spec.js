@@ -1,7 +1,7 @@
 // Stage 7: impatient people, slow connections, long names and two open tabs.
 import { expect, test } from '@playwright/test'
 import { addDays, todayInPakistan } from '../../shared/dates.js'
-import { expectGoodPage, logIn, newKitchen } from './helpers.js'
+import { expectGoodPage, logIn, newKitchen, pickPlace } from './helpers.js'
 
 const day = addDays(todayInPakistan(), 3)
 
@@ -19,6 +19,7 @@ async function fillOrder(page, slug, dish, name) {
   const form = page.getByRole('dialog')
   await form.getByLabel('Your name').fill(name)
   await form.getByLabel('Mobile number').fill('03011234567')
+  await pickPlace(form)
   await form.getByLabel('Address').fill('House 9, Street 1, Johar Town')
   return form
 }
@@ -136,7 +137,7 @@ for (const [kind, name] of [['very long', 'Supercalifragilistic'.repeat(4)], ['U
     test.setTimeout(60_000)
     const kitchen = await newKitchen(request, { kitchen_name: name, dish: name, description: name, ingredient: name, day })
     const { order } = await kitchen.post(`/public/kitchens/${kitchen.slug}/orders`, {
-      customer_name: name, phone: '03011234567', address: name, delivery_date: day, items: [{ menu_item_id: kitchen.menu_item.id, quantity: 2 }],
+      customer_name: name, phone: '03011234567', place: 'shahkot/shahkot-city', address: name, delivery_date: day, items: [{ menu_item_id: kitchen.menu_item.id, quantity: 2 }],
     })
     await kitchen.logIn(page)
     for (const address of [`/k/${kitchen.slug}`, `/track/${order.tracking_code}`, '/app', '/app/orders', '/app/menu', '/app/dishes', `/app/dishes/${kitchen.dish.id}`, '/app/ingredients', '/app/settings']) {
@@ -151,7 +152,7 @@ test('large amounts do not run into anything', async ({ page, request }) => {
   test.setTimeout(60_000)
   const kitchen = await newKitchen(request, { kitchen_name: 'Large Amounts', dish: 'Wedding biryani', price_paisa: 99999999, day })
   await kitchen.post(`/public/kitchens/${kitchen.slug}/orders`, {
-    customer_name: 'Hall', phone: '03011234567', address: 'Hall 1', delivery_date: day, items: [{ menu_item_id: kitchen.menu_item.id, quantity: 10 }],
+    customer_name: 'Hall', phone: '03011234567', place: 'shahkot/shahkot-city', address: 'Hall 1', delivery_date: day, items: [{ menu_item_id: kitchen.menu_item.id, quantity: 10 }],
   })
   await kitchen.logIn(page)
   const { width, height } = page.viewportSize()

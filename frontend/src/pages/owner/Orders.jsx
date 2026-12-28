@@ -60,7 +60,7 @@ export default function Orders() {
                 caption="Orders"
                 rows={data.orders}
                 columns={[
-                  { key: 'customer', label: 'Customer', lead: true, render: (order) => <span dir="auto">{order.customer_name}</span> },
+                  { key: 'customer', label: 'Customer', lead: true, render: (order) => <span dir="auto">{order.customer_name}{order.area && <span className="block font-normal text-muted">{order.area}</span>}</span> },
                   { key: 'day', label: 'For', render: (order) => <span className="whitespace-nowrap">{dayName(order.delivery_date)}, {shortDate(order.delivery_date)}</span> },
                   { key: 'portions', label: 'Portions', number: true },
                   { key: 'total', label: 'Total', number: true, render: (order) => <Money paisa={order.total_paisa} /> },

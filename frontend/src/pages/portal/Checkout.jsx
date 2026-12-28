@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router'
+import { deliversTo, isArea, placeName } from '@shared/places.js'
 import { checkoutSchema } from '@shared/schemas.js'
 import { Alert } from '../../components/Alert.jsx'
 import { Button } from '../../components/Button.jsx'
@@ -7,11 +8,13 @@ import { Field } from '../../components/Field.jsx'
 import { Checkbox, Input, Select, Textarea } from '../../components/Inputs.jsx'
 import { Money } from '../../components/Money.jsx'
 import { PageTitle } from '../../components/PageTitle.jsx'
+import { PlacePicker } from '../../components/PlacePicker.jsx'
 import { QueryView } from '../../components/QueryView.jsx'
 import { EmptyState } from '../../components/States.jsx'
 import { TextLink } from '../../components/TextLink.jsx'
 import { api } from '../../lib/api.js'
 import { longDate } from '../../lib/dates.js'
+import { currentPlace } from '../../lib/place.js'
 import { refresh, useCart, useProfile } from '../../lib/queries.js'
 import { useForm } from '../../lib/useForm.js'
 
@@ -31,10 +34,12 @@ export default function Checkout() {
 /** Only the contact is sent, and the total that was on the screen. The backend takes dishes and prices from its own cart. */
 function CheckoutForm({ account: { profile, addresses }, cart }) {
   const navigate = useNavigate()
+  const first = addresses.find((row) => row.is_default) ?? addresses[0]
+  const isSaved = (row, values) => row.address === values.address.trim() && row.place === values.place
   const form = useForm({
     schema: checkoutSchema,
-    initial: { customer_name: profile.name, phone: profile.phone, address: (addresses.find((row) => row.is_default) ?? addresses[0])?.address ?? '', instructions: '', save_address: addresses.length === 0 },
-    toRequest: (values) => ({ ...values, save_address: values.save_address && !addresses.some((row) => row.address === values.address.trim()), seen_total_paisa: cart.total_paisa }),
+    initial: { customer_name: profile.name, phone: profile.phone, place: first ? first.place : currentPlace(), address: first?.address ?? '', instructions: '', save_address: addresses.length === 0 },
+    toRequest: (values) => ({ ...values, save_address: values.save_address && !addresses.some((row) => isSaved(row, values)), seen_total_paisa: cart.total_paisa }),
     send: async (order) => {
       try {
         return await api.post('/customer/orders', order)
@@ -53,7 +58,15 @@ function CheckoutForm({ account: { profile, addresses }, cart }) {
     },
   })
   if (cart.groups.length === 0 && !form.isSending) return <EmptyState plate="chana" title="Your cart is empty" action={<Button to="/portal/menu">Open the menu</Button>}>Pick a dish before you go to the checkout.</EmptyState>
-  const saved = addresses.find((row) => row.address === form.values.address.trim())
+  const saved = addresses.find((row) => isSaved(row, form.values))
+  const { place } = form.values
+  const far = isArea(place) && cart.groups.find((group) => !deliversTo(group.kitchen, place))
+  const tooFar = far ? `${far.kitchen.name} does not deliver to ${placeName(place)}.` : undefined
+  const fillIn = (id) => {
+    const row = addresses.find((item) => String(item.id) === id)
+    form.set('address', row?.address ?? '')
+    form.set('place', row?.place ?? '')
+  }
 
   return (
     <form onSubmit={form.submit} noValidate className="grid items-start gap-6 lg:grid-cols-2">
@@ -65,13 +78,14 @@ function CheckoutForm({ account: { profile, addresses }, cart }) {
             <Field label="Mobile number" help="Such as 03001234567. The kitchen calls you if needed." error={form.errors.phone}><Input type="tel" autoComplete="tel" {...form.field('phone')} /></Field>
             {addresses.length > 0 && (
               <Field label="Saved address">
-                <Select value={saved ? String(saved.id) : ''} onChange={(event) => form.set('address', addresses.find((row) => String(row.id) === event.target.value)?.address ?? '')}>
+                <Select value={saved ? String(saved.id) : ''} onChange={(event) => fillIn(event.target.value)}>
                   <option value="">Another address</option>
                   {addresses.map((row) => <option key={row.id} value={row.id}>{row.label}</option>)}
                 </Select>
               </Field>
             )}
-            <Field label="Address" error={form.errors.address}><Textarea dir="auto" rows={2} autoComplete="street-address" {...form.field('address')} /></Field>
+            <PlacePicker value={place} onChange={(next) => form.set('place', next)} error={form.errors.place ?? tooFar} />
+            <Field label="Address" help="House, street and a landmark." error={form.errors.address}><Textarea dir="auto" rows={2} autoComplete="street-address" {...form.field('address')} /></Field>
             {!saved && <Checkbox label="Save this address in my profile" checked={form.values.save_address} onChange={(event) => form.set('save_address', event.target.checked)} />}
             <Field label="Delivery instructions" help="Optional, such as: ring twice." error={form.errors.instructions}><Textarea dir="auto" rows={2} maxLength={300} {...form.field('instructions')} /></Field>
           </div>

@@ -57,7 +57,7 @@ function Content({ order }) {
           <Card title="Delivery">
             <p dir="auto" className="font-semibold">{order.customer_name}</p>
             <p>{order.phone}</p>
-            <p dir="auto" className="whitespace-pre-line">{order.address}</p>
+            <p dir="auto" className="whitespace-pre-line">{order.address}{order.area && `, ${order.area}`}</p>
             {order.instructions && <p dir="auto" className="mt-2 text-muted">{order.instructions}</p>}
             <p className="mt-4"><TextLink to={`/portal/menu?search=${encodeURIComponent(kitchen.name)}`}>More from this kitchen</TextLink></p>
           </Card>

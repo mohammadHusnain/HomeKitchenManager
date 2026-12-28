@@ -86,6 +86,12 @@ Every message carries an id made by the browser. Sending it twice saves it once.
 - Files and pictures cannot be sent in messages.
 - Nothing is paid online. This has not changed.
 
+### Where the places come from
+
+- The villages of Shahkot: the map [Tehsil Council Shahkot](https://lgcd.punjab.gov.pk/system/files/Tehsil%20Council%20%20Shahkot.pdf) of the Punjab government.
+- Shahkot city, the towns nearby, Faisalabad and Lahore: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
+- The positions are close, not exact. They were read from a map. To correct one, change its numbers in `shared/places.js`.
+
 ## 7. Order of work
 
 1. Tables, migration and sessions.

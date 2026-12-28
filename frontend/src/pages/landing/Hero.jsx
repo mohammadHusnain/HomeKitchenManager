@@ -11,7 +11,7 @@ export function Hero() {
         <h1 className="relative z-10 text-display">
           <span className="sr-only">Sell what you cook</span>
           <span aria-hidden="true">
-            <span className="block">Sell what</span>
+            <span className="hero-line block"><span>Sell what</span></span>
             <span className="block whitespace-nowrap">
               you c
               <span className="bowl"><Plate priority name="chana" sizes="(min-width: 64rem) 130px, 10vw" /></span>
@@ -20,7 +20,7 @@ export function Hero() {
             </span>
           </span>
         </h1>
-        <div className="relative z-10 max-w-form">
+        <div className="arrive relative z-10 max-w-form">
           <p className="text-lg md:text-xl">Plan your week, take orders from one link, and see what every dish earns you.</p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Button size="large" to="/signup">Start free</Button>

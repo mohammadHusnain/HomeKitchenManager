@@ -3,6 +3,7 @@
 import { z } from 'zod'
 import { isRealDate } from './dates.js'
 import { dishPhotos } from './photos.js'
+import { deliveryDistances, isArea, isPlace } from './places.js'
 
 // Zod can build faster checks with eval, which our security headers forbid. These checks are small, so it is not needed.
 z.config({ jitless: true })
@@ -34,6 +35,9 @@ const phone = z.string({ error: phoneMessage }).transform((value) => value.repla
 
 const date = z.string({ error: 'Choose a date.' }).refine(isRealDate, 'Choose a real date.')
 
+const area = z.string({ error: 'Choose your area.' }).refine(isArea, 'Choose your area.')
+const place = z.string().refine((value) => value === '' || isPlace(value), 'Choose a place from the list.').default('')
+
 const noRepeats = (rows, key, message, context) => {
   rows.forEach((row, index) => {
     if (rows.findIndex((other) => other[key] === row[key]) < index) context.addIssue({ code: 'custom', message, path: [index, key] })
@@ -46,6 +50,7 @@ const newPassword = z.string({ error: 'Choose a password.' }).refine((value) => 
 export const signupSchema = z.object({
   owner_name: name('Enter your name.'),
   kitchen_name: name('Enter a name for your kitchen.'),
+  place: area,
   email,
   password: newPassword,
 })
@@ -66,7 +71,8 @@ export const loginSchema = z.object({
 export const kitchenSchema = z.object({
   name: name('Enter a name for your kitchen.'),
   phone: z.union([z.literal(''), phone], { error: phoneMessage }),
-  area: optionalText(100),
+  place: area,
+  delivery_km: z.literal(deliveryDistances, { error: 'Choose a distance from the list.' }),
   delivery_fee_paisa: money,
   closing_time: z.string({ error: 'Choose a time.' }).regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Choose a time.'),
   menu_theme: oneOf(themeNames, 'Choose one of the six colors.'),
@@ -114,6 +120,7 @@ export const limitSchema = z.object({ portion_limit: wholeNumber(0, 1000, 'Enter
 const customerSchema = z.object({
   customer_name: name('Enter your name.'),
   phone,
+  place: area,
   address: z.string({ error: 'Enter your address.' }).trim().min(5, 'Enter your full address.').max(300, 'Use 300 characters or fewer.'),
 })
 export const orderSchema = customerSchema.extend({
@@ -139,7 +146,7 @@ export const activeSchema = z.object({ is_active: z.boolean({ error: 'Choose on 
 // The customer portal
 const yesOrNo = z.boolean({ error: 'Choose yes or no.' })
 export const profileSchema = z.object({ name: name('Enter your name.'), phone: z.union([z.literal(''), phone], { error: phoneMessage }) })
-export const addressSchema = z.object({ label: text(40, 'Give this address a name, such as Home.'), address: customerSchema.shape.address, is_default: yesOrNo.default(false) })
+export const addressSchema = z.object({ label: text(40, 'Give this address a name, such as Home.'), place: area, address: customerSchema.shape.address, is_default: yesOrNo.default(false) })
 export const cartItemSchema = z.object({ menu_item_id: id('Choose a dish.'), quantity: wholeNumber(1, 100, 'Enter 1 to 100 portions.') })
 export const cartSchema = z.object({ quantity: wholeNumber(1, 100, 'Enter 1 to 100 portions.') })
 export const checkoutSchema = customerSchema.extend({ instructions: optionalText(300).default(''), seen_total_paisa: wholeNumber(0, Number.MAX_SAFE_INTEGER, 'The total is missing.'), save_address: yesOrNo.default(false) })
@@ -148,13 +155,14 @@ const dishOrders = ['soonest', 'popular', 'newest', 'cheapest', 'dearest']
 const pageNumber = (message) => z.string().regex(/^\d{1,9}$/, message).transform(Number).pipe(z.int().min(1, message))
 export const browseSchema = z.object({
   search: optionalText(80).default(''), category: oneOf(categoryNames, 'Choose a category.').optional(), date: date.optional(),
-  kitchen: z.string().max(100).optional(), sort: oneOf(dishOrders, 'Choose an order.').default('soonest'), page: pageNumber('Choose a page.').default(1),
+  kitchen: z.string().max(100).optional(), place, sort: oneOf(dishOrders, 'Choose an order.').default('soonest'), page: pageNumber('Choose a page.').default(1),
 })
+export const placeSchema = z.object({ place })
 export const beforeSchema = z.object({ before: pageNumber('Choose a place in the list.').optional() })
 export const customerOrdersSchema = beforeSchema.extend({ state: oneOf(['open', 'finished'], 'Choose open or finished.').optional() })
 
 // Messages
-export const kitchensSchema = z.object({ search: optionalText(80).default(''), page: pageNumber('Choose a page.').default(1) })
+export const kitchensSchema = z.object({ search: optionalText(80).default(''), place, page: pageNumber('Choose a page.').default(1) })
 export const conversationSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('support') }),
   z.object({ kind: z.literal('kitchen'), kitchen_slug: z.string({ error: 'Choose a kitchen.' }).max(100, 'Choose a kitchen.') }),
