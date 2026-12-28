@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { useParams } from 'react-router'
+import { useLocation, useParams } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { Phone } from 'lucide-react'
+import { Alert } from '../../components/Alert.jsx'
 import { Badge } from '../../components/Badge.jsx'
 import { Button } from '../../components/Button.jsx'
 import { ConfirmDialog } from '../../components/Dialog.jsx'
@@ -33,6 +34,8 @@ export default function TrackOrder() {
 function Order({ order, code }) {
   const { kitchen } = order
   const [isCancelling, setIsCancelling] = useState(false)
+  // Only known right after ordering, not when someone opens the link.
+  const seenTotal = useLocation().state?.seenTotal ?? order.total_paisa
   const client = useQueryClient()
   const cancel = useAction(() => api.post(`/public/orders/${encodeURIComponent(code)}/cancel`), {
     success: 'Your order was cancelled.',
@@ -53,6 +56,11 @@ function Order({ order, code }) {
         <p dir="auto" className="font-semibold text-primary">{kitchen.name}</p>
         <h1 className="text-3xl">Your order for {longDate(order.delivery_date)}</h1>
       </header>
+      {seenTotal !== order.total_paisa && (
+        <Alert tone="attention" title="The price changed while you were ordering">
+          You saw <Money paisa={seenTotal} />. The total is <Money paisa={order.total_paisa} /> now.{order.can_cancel && ' You can still cancel this order.'}
+        </Alert>
+      )}
       <section aria-label="Order status" aria-live="polite"><OrderSteps status={order.status} /></section>
       <section aria-labelledby="order-items">
         <div className="mb-3 flex items-center justify-between gap-4">

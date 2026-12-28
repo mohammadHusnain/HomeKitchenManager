@@ -57,7 +57,8 @@ function Menu({ data, slug }) {
     // Someone who goes back while the next page is still downloading must not order the same again.
     setPortions({})
     setIsOrdering(false)
-    navigate(`/track/${order.tracking_code}`)
+    // The backend uses today's price. The next page compares, and says so if the customer saw another total.
+    navigate(`/track/${order.tracking_code}`, { state: { seenTotal: subtotal + kitchen.delivery_fee_paisa } })
   }
 
   return (

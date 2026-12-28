@@ -11,8 +11,8 @@ The final run was on 28 December 2026, after the last change to the code, on Win
 | `npm run lint` | No errors |
 | `npm test` | 235 pass, 0 fail |
 | `npm run build` | Works, 4 public pages are written as ready HTML |
-| `npm run test:e2e` (Chromium, 1280 and 360 px) | 140 pass, 0 fail, 2 skipped on purpose |
-| `npm run test:browsers -- --project tablet --project edge-computer --project edge-phone` | 209 pass, 0 fail, 4 skipped on purpose |
+| `npm run test:e2e` (Chromium, 1280 and 360 px) | 142 pass, 0 fail, 2 skipped on purpose |
+| `npm run test:browsers -- --project tablet --project edge-computer --project edge-phone` | 212 pass, 0 fail, 4 skipped on purpose |
 | `npm audit` | 0 known problems |
 | Lighthouse, five pages, three runs, two methods | In [PERFORMANCE.md](PERFORMANCE.md) |
 
@@ -26,6 +26,7 @@ Two tests are skipped where they make no sense: the cursor trail on small screen
 | C2 | Lint and all tests in the copy | All pass | One browser test failed: it waited for a button after the page had already repaired itself. The test was wrong, not the page | Fixed |
 | C3 | `npm run dev` | Pages on 5180, requests reach the backend | They do, and another website is refused | Pass |
 | C4 | Act out the five-minute demo of [VIVA.md](VIVA.md), step by step, with a script | Every step shows what the text says | It does. The new order appeared after 15 seconds | Pass |
+| C5 | `git clone` into a new folder, then install, lint, build and `npm test` | Nothing is missing in Git | All 235 tests pass | Pass |
 
 ## 3. Functions
 
@@ -114,6 +115,7 @@ Each page was opened with real data at 1280, 768 and 360 px. Each has one main h
 | E16 | The login ends while working | Login page, then back to the wanted page | The same | Pass | `e2e/edges`, `e2e/live` |
 | E17 | The contact form is used before its script has arrived | Nothing is lost | **The message was not sent, and it was put into the address** | Fixed | `e2e/public` |
 | E18 | 20,119 orders in the database | Still fast | Slowest answer 11 ms | Pass | Script, see PERFORMANCE.md |
+| E19 | The owner raises a price while a customer is filling in the order | The customer is told | The order was saved with the new price, and nobody said so | Fixed | `e2e/edges` |
 
 ## 5. Every API, as four kinds of people
 
@@ -225,6 +227,7 @@ For each high one, a failing test was written first.
 | B7 | Low | A name of invisible characters was accepted | Only normal spaces were removed | One visible character is needed | E5 |
 | B8 | Low | An empty day said "Closed", as if ordering were closed | Wording | "No dishes yet" | Looked at |
 | B9 | Low | The minus of a negative margin looked different in the calculator | It did not use the shared function | It does now | `e2e/public` |
+| B10 | Medium | A customer could pay more than the page had shown, without a word | The backend uses today's price, which is right, but the next page did not compare the two totals | The tracking page names both totals and says that the order can still be cancelled | E19 |
 
 ## 9. Not run, and how you can do it
 
@@ -241,7 +244,7 @@ None of them is critical or high.
 
 | No. | Severity | Issue | Why it stays |
 | --- | --- | --- | --- |
-| O1 | Medium | On a really slow connection the private pages need about 4.4 s, and the menu 3.7 s | Halved in Stage 6. More needs a different architecture |
+| O1 | Medium | On a really slow connection the private pages need about 4.4 s, and the menu 3.8 s | Halved in Stage 6. More needs a different architecture |
 | O2 | Medium | The chart of the report keeps a slow phone busy for about 0.4 s | Recharts draws it in one piece. The numbers are visible before |
 | O3 | Medium | A copied login token works until its 7 days end, also after logging out | Needs a list of ended logins in the database (D68) |
 | O4 | Medium | A forgotten password cannot be reset | Sending email is outside the plan |
