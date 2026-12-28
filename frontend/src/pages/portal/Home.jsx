@@ -10,6 +10,7 @@ import { categories } from '../../lib/categories.js'
 import { useHome, useMe } from '../../lib/queries.js'
 import { SupportButton } from '../messages/StartButton.jsx'
 import { OpenOrder, OrderList } from './OrderCards.jsx'
+import { PlaceFilter } from './PlaceFilter.jsx'
 import { DishGrid } from './PortalDish.jsx'
 
 export default function Home() {
@@ -18,6 +19,7 @@ export default function Home() {
   return (
     <>
       <PageTitle title={`Hello, ${user.name.split(/\s+/)[0]}`} action={<Button to="/portal/menu">See the whole menu</Button>}>Home cooked food for the next seven days.</PageTitle>
+      <PlaceFilter />
       <QueryView query={home} rows={6}>{(data) => <Content data={data} />}</QueryView>
     </>
   )

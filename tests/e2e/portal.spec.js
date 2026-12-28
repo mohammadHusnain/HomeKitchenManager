@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
 import { addDays, todayInPakistan } from '../../shared/dates.js'
-import { expectGoodPage, logIn, newKitchen, watchErrors } from './helpers.js'
+import { expectGoodPage, logIn, newKitchen, pickPlace, watchErrors } from './helpers.js'
 
 const password = 'a short sentence'
 // Always open for orders, whatever the time is while the tests run.
@@ -126,6 +126,7 @@ test('from the menu to a delivered order, live on both sides', async ({ page, br
   await page.getByRole('button', { name: 'Place order' }).click()
   await expect(page.getByLabel('Mobile number')).toBeFocused()
   await page.getByLabel('Mobile number').fill('0301 1234567')
+  await pickPlace(page)
   await page.getByLabel('Address', { exact: true }).fill('House 4, Street 2, Model Town')
   await page.getByLabel('Delivery instructions').fill('Please call first.')
   await expectGoodPage(page)
@@ -167,7 +168,7 @@ test('customer and cook write to each other live, and both see the same history'
   const customer = await newCustomer(page, 'Zainab Noor')
   await customer.post('/customer/cart', { menu_item_id: kitchen.menu_item.id, quantity: 1 })
   const { cart } = await (await page.request.get('/api/customer/cart')).json()
-  const { orders: [order] } = await customer.post('/customer/orders', { customer_name: 'Zainab Noor', phone: '03011234567', address: 'House 4, Street 2, Model Town', seen_total_paisa: cart.total_paisa })
+  const { orders: [order] } = await customer.post('/customer/orders', { customer_name: 'Zainab Noor', phone: '03011234567', place: 'shahkot/shahkot-city', address: 'House 4, Street 2, Model Town', seen_total_paisa: cart.total_paisa })
 
   await page.goto(`/portal/orders/${order.reference}`)
   await page.getByRole('button', { name: 'Write to the kitchen' }).click()
@@ -262,6 +263,7 @@ test('profile: change the name, add and remove an address, change the password a
 
   await page.getByRole('button', { name: 'Add', exact: true }).click()
   await page.getByLabel('Name of this address').fill('Office')
+  await pickPlace(page.getByRole('dialog'), 'Shahkot', 'Chak 82 RB')
   await page.getByRole('dialog').getByLabel('Address', { exact: true }).fill('Plaza 5, Main Boulevard, Lahore')
   await page.getByRole('button', { name: 'Save address' }).click()
   await expect(page.getByRole('listitem').filter({ hasText: 'Plaza 5' })).toContainText('Used first')
@@ -356,6 +358,7 @@ test('a cook uploads a photo, a customer finds the kitchen, asks first, orders, 
   await expect(page.getByRole('link', { name: /Cart/ })).toContainText('1')
   await page.goto('/portal/orders/checkout')
   await page.getByLabel('Mobile number').fill('03011234567')
+  await pickPlace(page)
   await page.getByLabel('Address', { exact: true }).fill('House 4, Street 2, Model Town')
   await page.getByRole('button', { name: 'Place order' }).click()
   await expect(page).toHaveURL(/\/portal\/orders/)

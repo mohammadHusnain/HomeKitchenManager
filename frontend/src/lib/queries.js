@@ -3,6 +3,7 @@ import { QueryClient, keepPreviousData, useInfiniteQuery, useMutation, useQuery 
 import { matchPath } from 'react-router'
 import { useToast } from '../components/Toast.jsx'
 import { api, onLoggedOut } from './api.js'
+import { currentPlace, usePlace } from './place.js'
 import { useLiveStatus } from './live.js'
 
 const REFRESH_EVERY = 15_000
@@ -38,7 +39,7 @@ const me = {
   staleTime: 60_000,
 }
 const publicMenu = (slug) => ({ queryKey: ['public-menu', slug], queryFn: () => api.get(`/public/kitchens/${encodeURIComponent(slug)}/menu`), refetchOnWindowFocus: true })
-const home = { queryKey: ['home'], queryFn: () => api.get('/customer/home') }
+const home = (place) => ({ queryKey: ['home', place], queryFn: () => api.get(`/customer/home${query({ place })}`) })
 
 /** Live events say when something changed. Only while the live connection is missing, pages ask again by themselves. */
 export const useFallback = () => (useLiveStatus() === 'open' ? false : REFRESH_EVERY)
@@ -46,7 +47,7 @@ export const useFallback = () => (useLiveStatus() === 'open' ? false : REFRESH_E
 /** Asks for the first data while the page's code is still on its way. The page then finds the answer in the cache. */
 export function startFirstRequest(path) {
   if (/^\/(app|admin|portal)(\/|$)/.test(path)) queryClient.prefetchQuery(me)
-  if (path === '/portal') queryClient.prefetchQuery(home)
+  if (path === '/portal') queryClient.prefetchQuery(home(currentPlace()))
   const kitchen = matchPath('/k/:slug', path)
   if (kitchen) queryClient.prefetchQuery(publicMenu(kitchen.params.slug))
 }
@@ -74,7 +75,7 @@ export const useAdminMessages = () => useQuery({ queryKey: ['admin', 'messages']
 export const useAdminKitchens = (search) => useQuery({ queryKey: ['admin', 'kitchens', search], queryFn: async () => (await api.get(`/admin/kitchens${query({ search })}`)).kitchens, placeholderData: keepPreviousData })
 
 // The customer portal
-export const useHome = () => useQuery({ ...home, refetchInterval: useFallback() })
+export const useHome = () => useQuery({ ...home(usePlace()), refetchInterval: useFallback(), placeholderData: keepPreviousData })
 export const useBrowse = (filters) => useQuery({ queryKey: ['browse', filters], queryFn: () => api.get(`/customer/dishes${query(filters)}`), placeholderData: keepPreviousData })
 export const useBrowseKitchens = (filters) => useQuery({ queryKey: ['browse-kitchens', filters], queryFn: () => api.get(`/customer/kitchens${query(filters)}`), placeholderData: keepPreviousData })
 export const useCart = () => useQuery({ queryKey: ['cart'], queryFn: async () => (await api.get('/customer/cart')).cart })

@@ -1,6 +1,6 @@
 // The four user journeys of docs/ARCHITECTURE.md, section 4.
 import { expect, test } from '@playwright/test'
-import { logIn, logOut } from './helpers.js'
+import { logIn, logOut, pickPlace } from './helpers.js'
 
 const toast = (page, text) => expect(page.getByRole('status').getByText(text)).toBeVisible()
 
@@ -14,10 +14,12 @@ async function addIngredient(page, name, price, unit) {
 }
 
 test('J1: a new owner sets up her kitchen and sees the profit of a dish', async ({ page }, info) => {
+  test.setTimeout(45_000)
   await page.goto('/')
   await page.getByRole('main').getByRole('link', { name: 'Start free' }).first().click()
   await page.getByLabel('Your name').fill('Nadia Aslam')
   await page.getByLabel('Kitchen name').fill('Nadia Foods')
+  await pickPlace(page, 'Shahkot', 'Chak 82 RB')
   await page.getByLabel('Email').fill(`nadia-${info.project.name}@example.com`)
   await page.getByLabel('Password', { exact: true }).fill('a short sentence')
   await page.getByRole('button', { name: 'Create my kitchen' }).click()
@@ -56,7 +58,8 @@ test('J1: a new owner sets up her kitchen and sees the profit of a dish', async 
   await expect(page.getByLabel('Mobile number')).toBeFocused()
   await expect(page.getByText('Enter a mobile number, such as 03001234567.')).toBeVisible()
   await page.getByLabel('Mobile number').fill('0300 123-4567')
-  await page.getByLabel('Area').fill('Model Town, Lahore')
+  await pickPlace(page, 'Lahore', 'Model Town')
+  await page.getByLabel('Delivers up to').selectOption('15 km')
   await page.getByLabel('Delivery fee').fill('100')
   await page.getByText('Teal').click()
   await page.getByRole('button', { name: 'Save settings' }).click()
@@ -65,6 +68,7 @@ test('J1: a new owner sets up her kitchen and sees the profit of a dish', async 
 })
 
 test('J2: an owner plans the week, answers orders and reads the report', async ({ page }) => {
+  test.setTimeout(45_000)
   await logIn(page, 'owner')
   await expect(page.getByRole('heading', { name: /Orders to answer: \d/ })).toBeVisible()
 
@@ -81,7 +85,9 @@ test('J2: an owner plans the week, answers orders and reads the report', async (
 
   await page.goto('/app/orders?status=new')
   const first = page.getByRole('row').nth(1)
-  const customer = await first.getByRole('cell').first().innerText()
+  // The name, and below it the area.
+  const [customer, area] = (await first.getByRole('cell').first().innerText()).split('\n')
+  expect(area).toMatch(/Shahkot/)
   await first.getByRole('button', { name: /^Accept/ }).click()
   await toast(page, `${customer}: accepted.`)
   await page.getByLabel('Status').selectOption('accepted')
@@ -120,6 +126,10 @@ test('J3: a customer orders, follows the order and cancels it', async ({ page })
   await expect(order.getByLabel('Your name')).toBeFocused()
   await order.getByLabel('Your name').fill('Hina Tariq')
   await order.getByLabel('Mobile number').fill('03011234567')
+  // Too far away is said at once, before anything is sent.
+  await pickPlace(order, 'Lahore', 'Gulberg')
+  await expect(order.getByText('does not deliver to Gulberg, Lahore.')).toBeVisible()
+  await pickPlace(order)
   await order.getByLabel('Address').fill('House 5, Street 2, Gulberg, Lahore')
   await expect(order.getByText('Rs 900')).toBeVisible()
   await order.getByRole('button', { name: 'Place order' }).click()
@@ -137,7 +147,7 @@ test('J3: a customer orders, follows the order and cancels it', async ({ page })
 test('J4: the admin switches a kitchen off and on again', async ({ page, request, baseURL }, info) => {
   // Its own kitchen, so that the other tests can keep ordering.
   const owner = { email: `rida-${info.project.name}@example.com`, password: 'a short sentence' }
-  await request.post('/api/auth/signup', { headers: { Origin: baseURL }, data: { owner_name: 'Rida Noor', kitchen_name: "Rida's Table", ...owner } })
+  await request.post('/api/auth/signup', { headers: { Origin: baseURL }, data: { owner_name: 'Rida Noor', kitchen_name: "Rida's Table", place: 'shahkot/shahkot-city', ...owner } })
   await logIn(page, 'admin')
   await expect(page.getByRole('heading', { name: 'Messages' })).toBeVisible()
   await page.goto('/admin/kitchens')

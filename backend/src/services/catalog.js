@@ -1,5 +1,6 @@
 // The dishes of all kitchens together, for the landing page and the customer portal.
 import { categoryNames } from '../../../shared/schemas.js'
+import { distanceKm, servesPlace } from '../../../shared/places.js'
 import { addDays, closesAt, isClosed } from '../../../shared/dates.js'
 import { findKitchen, findKitchenBySlug, listOpenKitchens } from '../db/kitchens.js'
 import { listMenusOfOpenKitchens, listMostOrdered } from '../db/menu.js'
@@ -11,7 +12,7 @@ const LONGEST_LIST = 60
 const PAGE = 12
 
 /** What customers see of a kitchen. */
-const kitchenView = ({ name, slug, area, delivery_fee_paisa, is_demo }) => ({ name, slug, area, delivery_fee_paisa, is_demo: Boolean(is_demo) })
+const kitchenView = ({ name, slug, area, place, delivery_km, delivery_fee_paisa, is_demo }) => ({ name, slug, area, place, delivery_km, delivery_fee_paisa, is_demo: Boolean(is_demo) })
 
 /**
  * Every dish that a customer can order in the next seven days, once, with all its open days.
@@ -47,10 +48,15 @@ function openDishes() {
   return [...dishes.values()].map(withDay)
 }
 
+const dishesFor = (place) => openDishes().filter((dish) => servesPlace(dish.kitchen, place))
+
 const withDay = (dish) => ({ ...dish, ...(dish.days.find((day) => day.portions_left > 0) ?? dish.days[0]) })
 
-/** For the landing page. */
-export const getDishesForSale = () => ({ dishes: openDishes().slice(0, LONGEST_LIST).map(({ days: _days, ...dish }) => dish) })
+/** For the landing page: the dishes for one place, and where all kitchens are, for the map. */
+export const getDishesForSale = (place) => ({
+  dishes: dishesFor(place).slice(0, LONGEST_LIST).map(({ days: _days, ...dish }) => dish),
+  kitchens: listOpenKitchens().filter((kitchen) => kitchen.place).map(({ name, slug, place: at, delivery_km }) => ({ name, slug, place: at, delivery_km })),
+})
 
 const last = Number.MAX_SAFE_INTEGER
 const orders = {
@@ -72,11 +78,11 @@ const finder = (search) => {
 const pageOf = (rows, page) => ({ rows: rows.slice((page - 1) * PAGE, page * PAGE), count: { total: rows.length, page, pages: Math.max(1, Math.ceil(rows.length / PAGE)) } })
 
 /** One page of the portal's menu, of all kitchens or of one. With a day, each dish shows that day. */
-export function browse({ search, category, date, kitchen: slug, sort, page }) {
+export function browse({ search, category, date, kitchen: slug, place, sort, page }) {
   const kitchen = slug === undefined ? null : findKitchenBySlug(slug)
   if (kitchen !== null && !kitchen?.is_active) throw notFound('kitchen')
   const fits = finder(search)
-  const found = openDishes()
+  const found = dishesFor(place)
     .filter((dish) => (!kitchen || dish.kitchen.slug === kitchen.slug) && (!category || dish.category === category) && fits(dish.dish_name, dish.description, dish.kitchen.name, dish.kitchen.area))
     .flatMap((dish) => {
       if (!date) return [dish]
@@ -87,21 +93,22 @@ export function browse({ search, category, date, kitchen: slug, sort, page }) {
   return { kitchen: kitchen && kitchenView(kitchen), dishes: rows, ...count }
 }
 
-/** Every kitchen that is switched on, those with dishes to order first. */
-export function listKitchens({ search, page }) {
+/** Every kitchen that is switched on: those with dishes to order first, then the nearest. The distance is only known when an area is chosen. */
+export function listKitchens({ search, place, page }) {
   const fits = finder(search)
   const dishes = Map.groupBy(openDishes(), (dish) => dish.kitchen.slug)
-  const kitchens = listOpenKitchens().filter((kitchen) => fits(kitchen.name, kitchen.area)).map((kitchen) => {
+  const kitchens = listOpenKitchens().filter((kitchen) => servesPlace(kitchen, place) && fits(kitchen.name, kitchen.area)).map((kitchen) => {
     const own = dishes.get(kitchen.slug) ?? []
-    return { ...kitchenView(kitchen), dish_count: own.length, dishes: own.slice(0, 3).map(({ dish_name, category, photo }) => ({ dish_name, category, photo })) }
+    const distance = distanceKm(kitchen.place, place)
+    return { ...kitchenView(kitchen), distance_km: distance === null ? null : Math.round(distance), dish_count: own.length, dishes: own.slice(0, 3).map(({ dish_name, category, photo }) => ({ dish_name, category, photo })) }
   })
-  const { rows, count } = pageOf(kitchens.toSorted((a, b) => (b.dish_count > 0) - (a.dish_count > 0)), page)
+  const { rows, count } = pageOf(kitchens.toSorted((a, b) => (b.dish_count > 0) - (a.dish_count > 0) || a.distance_km - b.distance_km), page)
   return { kitchens: rows, ...count }
 }
 
 /** The dish lists of the portal's first page. */
-export function highlights() {
-  const dishes = openDishes()
+export function highlights(place) {
+  const dishes = dishesFor(place)
   return {
     next: sorted(dishes, 'soonest').slice(0, 8),
     popular: sorted(dishes.filter((dish) => dish.popularity), 'popular').slice(0, 4),

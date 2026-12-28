@@ -30,14 +30,16 @@ The next time, `npm start` is enough.
 
 ## Demo accounts
 
-The quickest way is `npm run demo`. It opens the website with example data on <http://localhost:3001>. Its data and passwords are in `data/demo-portal`, apart from your real data. For a fresh set, stop it, delete that folder and run it again.
+The quickest way is `npm run demo`. It opens the website with example data on <http://localhost:3001>. Its data and passwords are in `data/demo-shahkot`, apart from your real data. For a fresh set, stop it, delete that folder and run it again.
 
-`npm run demo-data` makes two kitchens with dishes, menus and four weeks of orders, and one customer. It also makes new passwords and writes them to `data/demo-credentials.txt`.
+`npm run demo-data` makes four kitchens with dishes, menus and four weeks of orders, and one customer. It also makes new passwords and writes them to `data/demo-credentials.txt`.
 
 | Who | Email | Good to show |
 | --- | --- | --- |
 | Ayesha, Free plan | `ayesha@example.com` | One dish loses money, one is sold out, four orders wait for an answer |
 | Bilal, Pro plan | `bilal@example.com` | The report can be downloaded as a spreadsheet |
+| Sadia, Free plan | `sadia@example.com` | A kitchen in Faisalabad |
+| Rabia, Free plan | `rabia@example.com` | A kitchen in Lahore |
 | Hina, customer | `hina@example.com` | The customer portal, with old orders, one that is cooking and two conversations |
 | Admin | `admin@homekitchen.test` | All kitchens, the messages from the contact form, and the support conversations |
 

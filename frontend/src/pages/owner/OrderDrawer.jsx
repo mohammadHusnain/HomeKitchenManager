@@ -58,7 +58,7 @@ function Details({ order, change, onMove, onStop }) {
         </div>
       )}
       <div className="flex flex-col items-start gap-2 border-t border-line pt-4">
-        <p dir="auto">{order.address}</p>
+        <p dir="auto">{order.address}{order.area && `, ${order.area}`}</p>
         {order.instructions && <p dir="auto" className="rounded-control bg-latte-tint px-3 py-2">{order.instructions}</p>}
         <div className="flex flex-wrap gap-2">
           <Button look="quiet" icon={Phone} href={`tel:${order.phone}`}>{order.phone}</Button>

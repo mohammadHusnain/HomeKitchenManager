@@ -1,6 +1,7 @@
-// Creates two fictional kitchens, twenty dishes, four weeks of orders and one customer with an account: npm run demo-data
+// Creates four fictional kitchens, twenty-eight dishes, four weeks of orders and one customer with an account: npm run demo-data
 // It uses the same services as the website and moves the clock from day to day, so every rule applies.
 import { addDays, mondayOf } from '../../shared/dates.js'
+import { cities, deliversTo } from '../../shared/places.js'
 import { closeDatabase, transaction } from './db/connection.js'
 import { findKitchenOfOwner, markAsDemo, setPlan, updateKitchen } from './db/kitchens.js'
 import { findOrderByCode } from './db/orders.js'
@@ -18,12 +19,12 @@ import { placeOrder } from './services/ordering.js'
 import * as orders from './services/orders.js'
 import { addAddress, changeProfile } from './services/profile.js'
 
-// Prices are in rupees here and are examples, not market prices. Both kitchens are marked as demo kitchens.
+// Prices are in rupees here and are examples, not market prices. All kitchens are marked as demo kitchens.
 const dish = (name, photo, category, description, price, portions, packaging, other, recipe) => ({ name, photo, category, description, price, portions, packaging, other, recipe })
 const kitchens = [
   {
-    owner: { owner_name: 'Ayesha Khan', kitchen_name: "Ayesha's Kitchen", email: 'ayesha@example.com' },
-    settings: { name: "Ayesha's Kitchen", phone: '+923001234567', area: 'Gulberg, Lahore', delivery_fee_paisa: 10000, closing_time: '21:00', menu_theme: 'aubergine' },
+    owner: { owner_name: 'Ayesha Khan', kitchen_name: "Ayesha's Kitchen", place: 'shahkot/shahkot-city', email: 'ayesha@example.com' },
+    settings: { name: "Ayesha's Kitchen", phone: '+923001234567', place: 'shahkot/shahkot-city', delivery_km: 10, delivery_fee_paisa: 10000, closing_time: '21:00', menu_theme: 'aubergine' },
     plan: 'free',
     ingredients: {
       Chicken: ['kg', 650], Rice: ['kg', 350], 'Cooking oil': ['litre', 550], 'Vegetables and yogurt': ['kg', 200], 'Spice mix': ['pack', 110], Beef: ['kg', 1200], Lentils: ['kg', 380],
@@ -48,8 +49,8 @@ const kitchens = [
     ordersOn: (day) => (day % 4 === 0 ? 2 : 1),
   },
   {
-    owner: { owner_name: 'Bilal Ahmed', kitchen_name: "Bilal's Grill", email: 'bilal@example.com' },
-    settings: { name: "Bilal's Grill", phone: '+923011234567', area: 'Johar Town, Lahore', delivery_fee_paisa: 15000, closing_time: '20:00', menu_theme: 'brick' },
+    owner: { owner_name: 'Bilal Ahmed', kitchen_name: "Bilal's Grill", place: 'shahkot/chak-82-rb', email: 'bilal@example.com' },
+    settings: { name: "Bilal's Grill", phone: '+923011234567', place: 'shahkot/chak-82-rb', delivery_km: 20, delivery_fee_paisa: 15000, closing_time: '20:00', menu_theme: 'brick' },
     plan: 'pro',
     ingredients: {
       Chicken: ['kg', 650], Beef: ['kg', 1200], Flour: ['kg', 140], Yogurt: ['kg', 240], Butter: ['kg', 1600], 'Tikka spices': ['pack', 120], Lemons: ['dozen', 180], Mangoes: ['kg', 260],
@@ -70,9 +71,37 @@ const kitchens = [
     dailyDishes: 3, otherDishes: 3,
     ordersOn: (day) => 2 + (day % 2),
   },
+  {
+    owner: { owner_name: 'Sadia Iqbal', kitchen_name: "Sadia's Handi", place: 'faisalabad/madina-town', email: 'sadia@example.com' },
+    settings: { name: "Sadia's Handi", phone: '+923021234567', place: 'faisalabad/madina-town', delivery_km: 10, delivery_fee_paisa: 12000, closing_time: '21:00', menu_theme: 'coriander' },
+    plan: 'free',
+    ingredients: { Chicken: ['kg', 650], Rice: ['kg', 350], Lentils: ['kg', 380], Flour: ['kg', 140], Potatoes: ['kg', 100], 'Cooking oil': ['litre', 550], 'Spice mix': ['pack', 110] },
+    dishes: [
+      dish('Chicken handi', 'butter-chicken', 'curry', 'Creamy, cooked in a clay pot.', 500, 8, 25, 18, { Chicken: 2, 'Cooking oil': 0.3, 'Spice mix': 0.5 }),
+      dish('Daal chawal', 'dal-tadka', 'rice', 'Lentils with plain rice.', 260, 8, 20, 10, { Lentils: 1, Rice: 1.2, 'Cooking oil': 0.2 }),
+      dish('Paratha roll', 'lachha-paratha', 'bread', 'With spiced potato inside.', 150, 10, 10, 6, { Flour: 1.2, Potatoes: 1, 'Cooking oil': 0.3 }),
+      dish('Chicken pulao', 'beef-pulao', 'rice', 'Light rice in chicken stock.', 380, 10, 20, 15, { Chicken: 1.5, Rice: 1.5, 'Spice mix': 0.5 }),
+    ],
+    dailyDishes: 2, otherDishes: 2,
+    ordersOn: () => 1,
+  },
+  {
+    owner: { owner_name: 'Rabia Nadeem', kitchen_name: "Rabia's Table", place: 'lahore/gulberg', email: 'rabia@example.com' },
+    settings: { name: "Rabia's Table", phone: '+923031234567', place: 'lahore/gulberg', delivery_km: 10, delivery_fee_paisa: 15000, closing_time: '20:00', menu_theme: 'teal' },
+    plan: 'free',
+    ingredients: { Beef: ['kg', 1200], Chickpeas: ['kg', 420], Flour: ['kg', 140], Milk: ['litre', 220], Sugar: ['kg', 160], Carrots: ['kg', 90], 'Cooking oil': ['litre', 550], 'Spice mix': ['pack', 110] },
+    dishes: [
+      dish('Nihari with naan', 'beef-nihari', 'curry', 'Slow cooked beef and two naan.', 620, 8, 25, 30, { Beef: 2, Flour: 1, 'Spice mix': 1 }),
+      dish('Lahori chanay', 'chana-masala', 'curry', 'Soft chickpeas for breakfast.', 240, 8, 20, 10, { Chickpeas: 1, 'Cooking oil': 0.2, 'Spice mix': 0.5 }),
+      dish('Hot gulab jamun', 'gulab-jamun', 'sweets', 'Two warm pieces in syrup.', 160, 10, 12, 10, { Milk: 1.5, Flour: 0.3, Sugar: 0.6, 'Cooking oil': 0.4 }),
+      dish('Carrot halwa', 'gajar-halwa', 'sweets', 'A winter sweet with milk.', 220, 8, 15, 12, { Carrots: 2, Milk: 1.5, Sugar: 0.3 }),
+    ],
+    dailyDishes: 2, otherDishes: 2,
+    ordersOn: () => 1,
+  },
 ]
 // The first customer has an account. All the others order as guests.
-const hina = { name: 'Hina Tariq', email: 'hina@example.com', phone: '+923015550000', address: 'House 12, Street 4, Gulberg, Lahore' }
+const hina = { name: 'Hina Tariq', email: 'hina@example.com', phone: '+923015550000', place: 'shahkot/shahkot-city', address: 'House 12, Street 4' }
 const customers = [hina.name, 'Usman Ali', 'Sana Malik', 'Omar Farooq', 'Zainab Noor', 'Hamza Sheikh', 'Maryam Javed']
 const paisa = (rupees) => Math.round(rupees * 100)
 const at = (date, time) => () => new Date(`${date}T${time}:00+05:00`)
@@ -81,7 +110,7 @@ function createCustomer(passwordHash) {
   const moment = clock.now().toISOString()
   const user = findUser(insertUser({ name: hina.name, email: hina.email, password_hash: passwordHash, role: 'customer', email_verified_at: moment, created_at: moment }))
   changeProfile(user, { name: hina.name, phone: hina.phone })
-  addAddress(user, { label: 'Home', address: hina.address, is_default: true })
+  addAddress(user, { label: 'Home', place: hina.place, address: hina.address, is_default: true })
   return user
 }
 
@@ -108,12 +137,18 @@ function planDay({ kitchen, dishIds }, { dailyDishes, otherDishes }, date, day) 
   return [...dishIds.slice(0, dailyDishes), ...inTurn].map((dish_id, index) => menu.add(kitchen, { dish_id, menu_date: date, portion_limit: [20, 30][index] ?? 15 }))
 }
 
-/** Every seventh order is from the customer with the account. Returns the order. */
-function order({ kitchen }, account, date, items, number) {
-  const person = number % customers.length
-  const main = { menu_item_id: items[[0, 2, 0, 3, 4][number % 5]].id, quantity: 2 + (number % 4) }
+/** The areas that a kitchen delivers to, for its guests. */
+const areasOf = ({ kitchen }) => cities.flatMap((city) => city.areas).filter((area) => deliversTo(kitchen, area.id))
+
+/** Every seventh order is from the customer with the account, when the kitchen delivers to them. Returns the order. */
+function order(made, account, date, items, number) {
+  const { kitchen } = made
+  const areas = areasOf(made)
+  const turn = number % customers.length
+  const person = turn === 0 && !deliversTo(kitchen, hina.place) ? 1 : turn
+  const main = { menu_item_id: items[[0, 2, 0, 3, 4][number % 5] % items.length].id, quantity: 2 + (number % 4) }
   const side = { menu_item_id: items[1].id, quantity: 1 + (number % 2) }
-  const contact = person === 0 ? { phone: hina.phone, address: hina.address } : { phone: `+9230155500${String(number % 100).padStart(2, '0')}`, address: `House ${10 + (number % 40)}, Street ${1 + (number % 9)}, Lahore` }
+  const contact = person === 0 ? { phone: hina.phone, place: hina.place, address: hina.address } : { phone: `+9230155500${String(number % 100).padStart(2, '0')}`, place: areas[(number * 5) % areas.length].id, address: `House ${10 + (number % 40)}, Street ${1 + (number % 9)}` }
   const placed = placeOrder(kitchen.slug, { ...contact, delivery_date: date, customer_name: customers[person], items: number % 2 ? [main, side] : [main] }, person === 0 ? account.id : null)
   return findOrderByCode(placed.tracking_code)
 }
@@ -141,7 +176,7 @@ function fillKitchen(made, account, plan, now) {
     // Tomorrow's last dish is sold out, so that this state can be seen too.
     if (date === addDays(now, 1)) {
       const item = items.at(-1)
-      placeOrder(made.kitchen.slug, { delivery_date: date, customer_name: customers[0], phone: '+923015550099', address: 'House 7, Street 3, Lahore', items: [{ menu_item_id: item.id, quantity: 2 }] })
+      placeOrder(made.kitchen.slug, { delivery_date: date, customer_name: customers[0], phone: '+923015550099', place: made.kitchen.place, address: 'House 7, Street 3', items: [{ menu_item_id: item.id, quantity: 2 }] })
       menu.changeLimit(made.kitchen, item.id, menu.getWeek(made.kitchen, date).days.find((row) => row.date === date).items.find((row) => row.id === item.id).portions_ordered)
     }
   }
@@ -153,7 +188,7 @@ function addTalks({ kitchen }, account, now) {
   // Everything before this evening was already read.
   readAll(account)
   const [item] = menu.getWeek(kitchen, mondayOf(now)).days.find((day) => day.date === now).items
-  const placed = placeOrder(kitchen.slug, { delivery_date: now, customer_name: hina.name, phone: hina.phone, address: hina.address, instructions: 'Please ring twice.', items: [{ menu_item_id: item.id, quantity: 3 }] }, account.id)
+  const placed = placeOrder(kitchen.slug, { delivery_date: now, customer_name: hina.name, phone: hina.phone, place: hina.place, address: hina.address, instructions: 'Please ring twice.', items: [{ menu_item_id: item.id, quantity: 3 }] }, account.id)
   const saved = findOrderByCode(placed.tracking_code)
   moveTo({ kitchen }, saved, 'cooking')
   const owner = findUser(kitchen.owner_id)

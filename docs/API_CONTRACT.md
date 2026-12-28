@@ -60,7 +60,8 @@ Each API below lists its own errors. These groups also apply, and are not repeat
 | --- | --- |
 | `owner_name` | Required name |
 | `kitchen_name` | Required name |
-| `email` | Required email |
+| `place` | Required. The id of an area in `shared/places.js`, such as `shahkot/chak-82-rb` |
+| `email` | Required email that can receive mail (D149) |
 | `password` | Required password |
 
 **Success: 201**, and sets the login cookie.
@@ -69,7 +70,7 @@ Each API below lists its own errors. These groups also apply, and are not repeat
 {
   "user": { "id": 2, "name": "Ayesha Khan", "email": "ayesha@example.com", "role": "owner", "picture_url": "" },
   "kitchen": {
-    "id": 1, "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "phone": "", "area": "",
+    "id": 1, "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "phone": "", "area": "Shahkot city", "place": "shahkot/shahkot-city", "delivery_km": 10,
     "delivery_fee_paisa": 0, "closing_time": "21:00", "menu_theme": "aubergine", "plan": "free", "is_active": true
   }
 }
@@ -130,7 +131,7 @@ Errors: common errors only.
 {
   "user": { "id": 2, "name": "Ayesha Khan", "email": "ayesha@example.com", "role": "owner", "picture_url": "" },
   "kitchen": {
-    "id": 1, "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "phone": "+923001234567", "area": "Gulberg, Lahore",
+    "id": 1, "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "phone": "+923001234567", "area": "Shahkot city", "place": "shahkot/shahkot-city", "delivery_km": 10,
     "delivery_fee_paisa": 10000, "closing_time": "21:00", "menu_theme": "coriander", "plan": "free", "is_active": true
   }
 }
@@ -153,7 +154,7 @@ No public API returns a cost or a profit.
 ```json
 {
   "kitchen": {
-    "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "area": "Gulberg, Lahore", "phone": "+923001234567",
+    "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "area": "Shahkot city", "place": "shahkot/shahkot-city", "delivery_km": 10, "phone": "+923001234567",
     "delivery_fee_paisa": 10000, "menu_theme": "coriander", "is_demo": false
   },
   "ordering": { "is_open": true, "reason": null },
@@ -193,6 +194,7 @@ A switched-off kitchen gives the same 404 (D57).
 | `delivery_date` | Required date |
 | `customer_name` | Required name |
 | `phone` | Required phone |
+| `place` | Required. The id of an area in `shared/places.js`, such as `shahkot/chak-82-rb` |
 | `address` | Required, 5 to 300 characters |
 | `items` | 1 to 30 rows, each dish once |
 | `items[].menu_item_id` | Required id of a dish on that day's menu |
@@ -220,6 +222,7 @@ Prices or totals sent by the browser are ignored.
 | 404 | `KITCHEN_NOT_FOUND` | This menu is not available. Please check the link with the kitchen. |
 | 409 | `MONTH_LIMIT_REACHED` | This kitchen is not taking more orders this month. |
 | 409 | `DAY_CLOSED` | Orders for this day are closed. Please pick another day. |
+| 409 | `TOO_FAR` | Ayesha's Kitchen does not deliver to Chak 26 RB, Shahkot. |
 | 409 | `ITEM_NOT_AVAILABLE` | A dish in your order is no longer on this day's menu. |
 | 409 | `SOLD_OUT` | Only 5 portions left. |
 | 429 | `TOO_MANY_ATTEMPTS` | Too many attempts. Please wait and try again. |
@@ -704,7 +707,7 @@ An unknown, hidden or other kitchen's ingredient gives `VALIDATION_FAILED` with 
   ],
   "orders": [
     {
-      "id": 31, "reference": "HK-7K2M9QXA", "customer_name": "Bilal Ahmed", "phone": "+923011234567", "delivery_date": "2026-12-29",
+      "id": 31, "reference": "HK-7K2M9QXA", "customer_name": "Bilal Ahmed", "phone": "+923011234567", "area": "Shahkot city", "delivery_date": "2026-12-29",
       "status": "new", "payment_status": "unpaid", "portions": 3, "total_paisa": 130000,
       "created_at": "2026-12-28T09:15:00.000Z", "next_statuses": ["accepted", "rejected"]
     }
@@ -726,7 +729,7 @@ An unknown, hidden or other kitchen's ingredient gives `VALIDATION_FAILED` with 
 {
   "order": {
     "id": 31, "reference": "HK-7K2M9QXA", "tracking_code": "9f2c4e7a1b8d3f60a5c2e714", "has_account": true, "instructions": "Please ring twice.", "customer_name": "Bilal Ahmed", "phone": "+923011234567",
-    "address": "House 12, Street 4, Gulberg, Lahore", "delivery_date": "2026-12-29",
+    "area": "Shahkot city", "address": "House 12, Street 4", "delivery_date": "2026-12-29",
     "status": "new", "payment_status": "unpaid", "created_at": "2026-12-28T09:15:00.000Z",
     "items": [
       { "id": 52, "dish_name": "Chicken biryani", "quantity": 3, "saved_price_paisa": 40000, "saved_cost_paisa": 26500, "line_total_paisa": 120000, "profit_paisa": 40500 }
@@ -767,7 +770,7 @@ Another kitchen's order gives the same 404.
 {
   "order": {
     "id": 31, "reference": "HK-7K2M9QXA", "tracking_code": "9f2c4e7a1b8d3f60a5c2e714", "has_account": true, "instructions": "Please ring twice.", "customer_name": "Bilal Ahmed", "phone": "+923011234567",
-    "address": "House 12, Street 4, Gulberg, Lahore", "delivery_date": "2026-12-29",
+    "area": "Shahkot city", "address": "House 12, Street 4", "delivery_date": "2026-12-29",
     "status": "accepted", "payment_status": "unpaid", "created_at": "2026-12-28T09:15:00.000Z",
     "items": [
       { "id": 52, "dish_name": "Chicken biryani", "quantity": 3, "saved_price_paisa": 40000, "saved_cost_paisa": 26500, "line_total_paisa": 120000, "profit_paisa": 40500 }
@@ -801,7 +804,7 @@ The message names the order's real status and its allowed next steps.
 {
   "order": {
     "id": 31, "reference": "HK-7K2M9QXA", "tracking_code": "9f2c4e7a1b8d3f60a5c2e714", "has_account": true, "instructions": "Please ring twice.", "customer_name": "Bilal Ahmed", "phone": "+923011234567",
-    "address": "House 12, Street 4, Gulberg, Lahore", "delivery_date": "2026-12-29",
+    "area": "Shahkot city", "address": "House 12, Street 4", "delivery_date": "2026-12-29",
     "status": "delivered", "payment_status": "paid", "created_at": "2026-12-28T09:15:00.000Z",
     "items": [
       { "id": 52, "dish_name": "Chicken biryani", "quantity": 3, "saved_price_paisa": 40000, "saved_cost_paisa": 26500, "line_total_paisa": 120000, "profit_paisa": 40500 }
@@ -915,7 +918,7 @@ Total,40,16000.00,10600.00,5400.00,33.75
 ```json
 {
   "kitchen": {
-    "id": 1, "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "phone": "+923001234567", "area": "Gulberg, Lahore",
+    "id": 1, "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "phone": "+923001234567", "area": "Shahkot city", "place": "shahkot/shahkot-city", "delivery_km": 10,
     "delivery_fee_paisa": 10000, "closing_time": "21:00", "menu_theme": "coriander", "plan": "free", "is_active": true
   },
   "usage": { "active_dishes": 6, "dish_limit": 10, "orders_this_month": 23, "order_limit": 50 }
@@ -932,17 +935,20 @@ Errors: common errors only.
 | --- | --- |
 | `name` | Required name |
 | `phone` | Phone, or empty |
-| `area` | Up to 100 characters, may be empty |
+| `place` | Required. The id of an area in `shared/places.js`, such as `shahkot/chak-82-rb` |
+| `delivery_km` | 3, 5, 10, 15, 20 or 30. Customers farther away cannot order |
 | `delivery_fee_paisa` | Required money |
 | `closing_time` | `HH:MM`, from `00:00` to `23:59` |
 | `menu_theme` | One of `aubergine`, `coriander`, `indigo`, `brick`, `teal`, `charcoal` |
+
+`area` in the answer is the name of the place.
 
 **Success: 200**
 
 ```json
 {
   "kitchen": {
-    "id": 1, "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "phone": "+923001234567", "area": "Gulberg, Lahore",
+    "id": 1, "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "phone": "+923001234567", "area": "Shahkot city", "place": "shahkot/shahkot-city", "delivery_km": 10,
     "delivery_fee_paisa": 15000, "closing_time": "20:00", "menu_theme": "teal", "plan": "free", "is_active": true
   }
 }
@@ -965,7 +971,7 @@ Errors: common errors only.
 ```json
 {
   "kitchen": {
-    "id": 1, "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "phone": "+923001234567", "area": "Gulberg, Lahore",
+    "id": 1, "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "phone": "+923001234567", "area": "Shahkot city", "place": "shahkot/shahkot-city", "delivery_km": 10,
     "delivery_fee_paisa": 10000, "closing_time": "21:00", "menu_theme": "coriander", "plan": "pro", "is_active": true
   }
 }
@@ -1025,7 +1031,7 @@ Errors: common errors only.
 {
   "kitchens": [
     {
-      "id": 1, "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "area": "Gulberg, Lahore",
+      "id": 1, "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "area": "Shahkot city",
       "owner_name": "Ayesha Khan", "owner_email": "ayesha@example.com", "plan": "free", "is_active": true, "orders_count": 38
     }
   ]
@@ -1049,7 +1055,7 @@ Errors: common errors only.
 ```json
 {
   "kitchen": {
-    "id": 1, "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "area": "Gulberg, Lahore",
+    "id": 1, "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "area": "Shahkot city",
     "owner_name": "Ayesha Khan", "owner_email": "ayesha@example.com", "plan": "free", "is_active": false, "orders_count": 38
   }
 }
@@ -1064,13 +1070,19 @@ Errors: common errors only.
 
 ### 39. GET /public/dishes
 
-**Access:** Public. Every dish that customers can order in the next seven days, from all kitchens that are switched on. No request fields.
+**Access:** Public. Every dish that customers can order in the next seven days, from all kitchens that are switched on.
+
+| Field | Rule |
+| --- | --- |
+| `place` | Optional. A city (`shahkot`) shows the kitchens that cook there, an area (`shahkot/chak-82-rb`) those that deliver to it |
 
 - A dish appears once, with its first day that is still open and has portions left. If it is sold out on every day, `portions_left` is 0.
 - `popularity` is the dish's place by portions ordered in the last 28 days, or null. The number of orders is never sent.
 - `photo` is a name from `shared/photos.js`, or empty.
-- `is_demo` is true for the two fictional kitchens. The page then says that the prices are examples.
+- `is_demo` is true for the fictional kitchens. The page then says that the prices are examples.
 - A kitchen that is switched off, or that has used its 50 orders, is left out. The list holds at most 60 dishes.
+
+- `kitchens` holds every open kitchen that has a place, whatever the filter is. The map needs them.
 
 **Success: 200.**
 
@@ -1080,9 +1092,10 @@ Errors: common errors only.
     {
       "dish_id": 5, "menu_item_id": 11, "dish_name": "Chicken biryani", "category": "rice", "description": "Served with raita.", "photo": "chicken-biryani",
       "price_paisa": 40000, "portions_left": 5, "date": "2026-12-29", "closes_at": "2026-12-28T21:00:00+05:00", "popularity": 1,
-      "kitchen": { "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "area": "Gulberg, Lahore", "delivery_fee_paisa": 10000, "is_demo": false }
+      "kitchen": { "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "area": "Shahkot city", "place": "shahkot/shahkot-city", "delivery_km": 10, "delivery_fee_paisa": 10000, "is_demo": false }
     }
-  ]
+  ],
+  "kitchens": [{ "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "place": "shahkot/shahkot-city", "delivery_km": 10 }]
 }
 ```
 
@@ -1099,7 +1112,7 @@ One table holds all accounts, and one login page serves everybody. An account th
 | Field | Rule |
 | --- | --- |
 | `name` | Required name |
-| `email` | Required email |
+| `email` | Required email that can receive mail (D149) |
 | `password` | Required password |
 | `password_again` | The same password once more |
 
@@ -1255,7 +1268,7 @@ The backend always takes the customer from the login. No address accepts a custo
 
 ### 48. GET /customer/home
 
-**Access:** Customer. No request fields. Open orders, last orders, and dishes for the first page of the portal.
+**Access:** Customer. No request fields. Open orders, last orders, and dishes for the first page of the portal. `place` in the address filters the dishes, as in `GET /customer/dishes`.
 
 **Success: 200**
 
@@ -1299,7 +1312,9 @@ The backend always takes the customer from the login. No address accepts a custo
       "kitchen": {
         "name": "Ayesha's Kitchen",
         "slug": "ayeshas-kitchen",
-        "area": "",
+        "area": "Shahkot city",
+        "place": "shahkot/shahkot-city",
+        "delivery_km": 10,
         "delivery_fee_paisa": 0,
         "is_demo": false
       },
@@ -1335,7 +1350,9 @@ The backend always takes the customer from the login. No address accepts a custo
       "kitchen": {
         "name": "Ayesha's Kitchen",
         "slug": "ayeshas-kitchen",
-        "area": "",
+        "area": "Shahkot city",
+        "place": "shahkot/shahkot-city",
+        "delivery_km": 10,
         "delivery_fee_paisa": 0,
         "is_demo": false
       },
@@ -1371,7 +1388,9 @@ The backend always takes the customer from the login. No address accepts a custo
       "kitchen": {
         "name": "Ayesha's Kitchen",
         "slug": "ayeshas-kitchen",
-        "area": "",
+        "area": "Shahkot city",
+        "place": "shahkot/shahkot-city",
+        "delivery_km": 10,
         "delivery_fee_paisa": 0,
         "is_demo": false
       },
@@ -1408,6 +1427,7 @@ Errors: common errors only.
 | Query | Rule |
 | --- | --- |
 | `search` | Optional, up to 80 characters. Looks in dish and kitchen names |
+| `place` | Optional. A city (`shahkot`) shows the kitchens that cook there, an area (`shahkot/chak-82-rb`) those that deliver to it |
 | `category` | Optional category |
 | `date` | Optional date |
 | `kitchen` | Optional, the `slug` of one kitchen. `kitchen` in the answer then describes it. Otherwise it is `null` |
@@ -1431,7 +1451,9 @@ Errors: common errors only.
       "kitchen": {
         "name": "Ayesha's Kitchen",
         "slug": "ayeshas-kitchen",
-        "area": "",
+        "area": "Shahkot city",
+        "place": "shahkot/shahkot-city",
+        "delivery_km": 10,
         "delivery_fee_paisa": 0,
         "is_demo": false
       },
@@ -1473,6 +1495,7 @@ Errors: common errors only.
 | Query | Rule |
 | --- | --- |
 | `search` | Optional, up to 80 characters. Looks in names and areas |
+| `place` | Optional. A city (`shahkot`) shows the kitchens that cook there, an area (`shahkot/chak-82-rb`) those that deliver to it |
 | `page` | Whole number from 1 |
 
 **Success: 200.** `dishes` holds up to three of them, for the pictures.
@@ -1481,7 +1504,7 @@ Errors: common errors only.
 {
   "kitchens": [
     {
-      "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "area": "", "delivery_fee_paisa": 0, "is_demo": false, "dish_count": 1,
+      "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "area": "Shahkot city", "place": "shahkot/shahkot-city", "delivery_km": 10, "distance_km": 3, "delivery_fee_paisa": 0, "is_demo": false, "dish_count": 1,
       "dishes": [{ "dish_name": "Chicken biryani", "category": "rice", "photo": "" }]
     }
   ],
@@ -1506,7 +1529,7 @@ Errors: common errors only.
   "cart": {
     "groups": [
       {
-        "kitchen": { "id": 1, "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "area": "" },
+        "kitchen": { "id": 1, "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "area": "Shahkot city", "place": "shahkot/shahkot-city", "delivery_km": 10 },
         "date": "2027-01-02",
         "closes_at": "2027-01-01T20:00:00+05:00",
         "items": [
@@ -1604,6 +1627,7 @@ Errors: common errors only.
 | --- | --- |
 | `customer_name` | Required name |
 | `phone` | Required phone |
+| `place` | Required. The id of an area in `shared/places.js`, such as `shahkot/chak-82-rb` |
 | `address` | Required, 5 to 300 characters |
 | `instructions` | Optional, up to 300 characters |
 | `save_address` | Optional `true` or `false` |
@@ -1636,6 +1660,7 @@ The dishes and prices come from the database, not from the browser. Payment is i
 | 400 | `VALIDATION_FAILED` | Please check the marked fields. |
 | 409 | `CART_EMPTY` | Your cart is empty. |
 | 409 | `CART_CHANGED` | A price in your cart has changed. Please check the new total. |
+| 409 | `TOO_FAR` | Ayesha's Kitchen does not deliver to Chak 26 RB, Shahkot. |
 | 409 | `SOLD_OUT` | Only 5 portions left. |
 | 409 | `MONTH_LIMIT_REACHED` | This kitchen is not taking more orders this month. |
 | 429 | `TOO_MANY_ATTEMPTS` | Too many attempts. Please wait and try again. |
@@ -1697,7 +1722,7 @@ The dishes and prices come from the database, not from the browser. Payment is i
     "kitchen": { "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "phone": "", "menu_theme": "teal" },
     "customer_name": "Hina Tariq",
     "phone": "+923015550000",
-    "address": "House 12, Street 4, Gulberg, Lahore",
+    "area": "Shahkot city", "address": "House 12, Street 4",
     "instructions": "Please ring twice.",
     "history": [ { "status": "new", "created_at": "2026-12-31T04:00:00.000Z" } ]
   }
@@ -1731,7 +1756,7 @@ The dishes and prices come from the database, not from the browser. Payment is i
     "kitchen": { "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "phone": "", "menu_theme": "teal" },
     "customer_name": "Hina Tariq",
     "phone": "+923015550000",
-    "address": "House 12, Street 4, Gulberg, Lahore",
+    "area": "Shahkot city", "address": "House 12, Street 4",
     "instructions": "Please ring twice.",
     "history": [
       { "status": "new", "created_at": "2026-12-31T04:00:00.000Z" },
@@ -1763,7 +1788,7 @@ The dishes and prices come from the database, not from the browser. Payment is i
     "has_password": true,
     "has_google": false
   },
-  "addresses": [ { "id": 1, "label": "Home", "address": "House 12, Street 4, Gulberg, Lahore", "is_default": true } ]
+  "addresses": [ { "id": 1, "label": "Home", "place": "shahkot/shahkot-city", "address": "House 12, Street 4", "is_default": true } ]
 }
 ```
 
@@ -1793,6 +1818,7 @@ The same answer as `GET /customer/profile`.
 | Field | Rule |
 | --- | --- |
 | `label` | Required, 1 to 40 characters |
+| `place` | Required. The id of an area in `shared/places.js`, such as `shahkot/chak-82-rb` |
 | `address` | Required, 5 to 300 characters |
 | `is_default` | Optional `true` or `false` |
 

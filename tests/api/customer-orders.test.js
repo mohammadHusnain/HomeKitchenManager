@@ -18,7 +18,7 @@ beforeEach(async () => {
 const add = (menuItem, quantity = 1, who = customer) => who.post('/api/customer/cart').send({ menu_item_id: menuItem.id, quantity })
 const cartOf = async (who = customer) => (await who.get('/api/customer/cart')).body.cart
 const checkOut = async (changes = {}, who = customer) => who.post('/api/customer/orders').send({
-  customer_name: 'Hina Tariq', phone: '03011234567', address: 'House 12, Street 4, Gulberg', instructions: 'Ring twice.', seen_total_paisa: (await cartOf(who)).total_paisa, ...changes,
+  customer_name: 'Hina Tariq', phone: '03011234567', place: 'shahkot/shahkot-city', address: 'House 12, Street 4, Gulberg', instructions: 'Ring twice.', seen_total_paisa: (await cartOf(who)).total_paisa, ...changes,
 })
 const reprice = (price_paisa) => owner.put(`/api/dishes/${dish.id}`).send(dishOf({ id: dish.recipe[0].ingredient_id }, { name: dish.name, price_paisa })).expect(200)
 
@@ -94,7 +94,7 @@ describe('cart', () => {
 describe('checkout', () => {
   test('makes one order for each kitchen and day, with its own reference and saved prices', async () => {
     const other = await newOwner('Second Kitchen')
-    await other.put('/api/kitchen').send({ name: 'Second Kitchen', phone: '', area: '', delivery_fee_paisa: 15000, closing_time: '21:00', menu_theme: 'teal' }).expect(200)
+    await other.put('/api/kitchen').send({ name: 'Second Kitchen', phone: '', place: 'shahkot/shahkot-city', delivery_km: 10, delivery_fee_paisa: 15000, closing_time: '21:00', menu_theme: 'teal' }).expect(200)
     const naan = await addToMenu(other, await addDish(other, await addIngredient(other), { name: 'Naan', price_paisa: 5000 }), tomorrow)
     await add(item, 2); await add(await addToMenu(owner, dish, later), 1); await add(naan, 4)
     const cart = await cartOf()
@@ -109,7 +109,7 @@ describe('checkout', () => {
 
     await reprice(99900)
     const saved = (await customer.get(`/api/customer/orders/${orders[0].reference}`)).body.order
-    expect(saved).toMatchObject({ status: 'new', payment_status: 'unpaid', total_paisa: 80000, instructions: 'Ring twice.', address: 'House 12, Street 4, Gulberg', items: [{ dish_name: 'Chicken karahi', quantity: 2, price_paisa: 40000 }], history: [{ status: 'new' }], can_cancel: true })
+    expect(saved).toMatchObject({ status: 'new', payment_status: 'unpaid', total_paisa: 80000, instructions: 'Ring twice.', area: 'Shahkot city', address: 'House 12, Street 4, Gulberg', items: [{ dish_name: 'Chicken karahi', quantity: 2, price_paisa: 40000 }], history: [{ status: 'new' }], can_cancel: true })
     const { profile, addresses } = (await customer.get('/api/customer/profile')).body
     expect([profile.phone, addresses[0].address, addresses[0].is_default]).toEqual(['+923011234567', 'House 12, Street 4, Gulberg', true])
     // The kitchen sees its own order with everything it needs.
@@ -166,7 +166,7 @@ describe('checkout', () => {
 
   test('missing contact details are named', async () => {
     await add(item)
-    const { body } = await checkOut({ customer_name: '', phone: '1', address: '', instructions: 'x'.repeat(301) })
+    const { body } = await checkOut({ customer_name: '', phone: '1', place: 'shahkot/shahkot-city', address: '', instructions: 'x'.repeat(301) })
     expect(Object.keys(body.error.fields).sort()).toEqual(['address', 'customer_name', 'instructions', 'phone'])
   })
 })
@@ -220,7 +220,7 @@ describe('orders', () => {
   })
 
   test('from the public link are in the portal when the customer was logged in', async () => {
-    const body = { customer_name: 'Hina', phone: '03011234567', address: 'House 12, Street 4', delivery_date: tomorrow, items: [{ menu_item_id: item.id, quantity: 1 }] }
+    const body = { customer_name: 'Hina', phone: '03011234567', place: 'shahkot/shahkot-city', address: 'House 12, Street 4', delivery_date: tomorrow, items: [{ menu_item_id: item.id, quantity: 1 }] }
     const { reference } = (await customer.post(`/api/public/kitchens/${owner.kitchen.slug}/orders`).send(body)).body.order
     await customer.get(`/api/customer/orders/${reference}`).expect(200)
     await owner.post(`/api/public/kitchens/${owner.kitchen.slug}/orders`).send(body).expect(201)

@@ -36,7 +36,7 @@ export function getCart(user) {
     }))
     const subtotal_paisa = items.reduce((sum, item) => sum + item.line_total_paisa, 0)
     return {
-      kitchen: { id: kitchen.id, name: kitchen.name, slug: kitchen.slug, area: kitchen.area }, date: rows[0].menu_date, closes_at: closesAt(rows[0].menu_date, kitchen.closing_time),
+      kitchen: { id: kitchen.id, name: kitchen.name, slug: kitchen.slug, area: kitchen.area, place: kitchen.place, delivery_km: kitchen.delivery_km }, date: rows[0].menu_date, closes_at: closesAt(rows[0].menu_date, kitchen.closing_time),
       items, subtotal_paisa, delivery_fee_paisa: kitchen.delivery_fee_paisa, total_paisa: subtotal_paisa + kitchen.delivery_fee_paisa,
     }
   })

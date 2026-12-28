@@ -1,3 +1,4 @@
+import { placeName } from '../../../shared/places.js'
 import { all, one, run } from './connection.js'
 
 export const findKitchen = (id) => one('SELECT * FROM kitchens WHERE id = ?', id)
@@ -5,11 +6,11 @@ export const findKitchenOfOwner = (ownerId) => one('SELECT * FROM kitchens WHERE
 export const findKitchenBySlug = (slug) => one('SELECT * FROM kitchens WHERE slug = ?', slug)
 export const listOpenKitchens = () => all('SELECT * FROM kitchens WHERE is_active = 1 ORDER BY name COLLATE NOCASE')
 
-export const insertKitchen = (ownerId, name, slug) => run('INSERT INTO kitchens (owner_id, name, slug) VALUES (?, ?, ?)', ownerId, name, slug)
+export const insertKitchen = (ownerId, { name, slug, place }) => run('INSERT INTO kitchens (owner_id, name, slug, place, area) VALUES (?, ?, ?, ?, ?)', ownerId, name, slug, place, placeName(place))
 
 export const updateKitchen = (id, values) => run(
-  'UPDATE kitchens SET name = ?, phone = ?, area = ?, delivery_fee_paisa = ?, closing_time = ?, menu_theme = ? WHERE id = ?',
-  values.name, values.phone, values.area, values.delivery_fee_paisa, values.closing_time, values.menu_theme, id,
+  'UPDATE kitchens SET name = ?, phone = ?, place = ?, area = ?, delivery_km = ?, delivery_fee_paisa = ?, closing_time = ?, menu_theme = ? WHERE id = ?',
+  values.name, values.phone, values.place, placeName(values.place), values.delivery_km, values.delivery_fee_paisa, values.closing_time, values.menu_theme, id,
 )
 /** What a new kitchen has already done. */
 export const findFirstSteps = (id) => one(`

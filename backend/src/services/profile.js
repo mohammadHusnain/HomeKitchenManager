@@ -49,9 +49,9 @@ export const removeAddress = (user, id) => transaction(() => {
 })
 
 /** After an order: keeps the address and the phone number when they are new. */
-export function rememberContact(user, { address, phone }) {
+export function rememberContact(user, { place, address, phone }) {
   const { profile, addresses } = getProfile(user)
   if (!profile.phone) setContact(user.id, { name: profile.name, phone })
-  const isKnown = addresses.some((row) => row.address.toLowerCase() === address.toLowerCase())
-  if (!isKnown && addresses.length < MOST_ADDRESSES) addAddress(user, { label: addresses.length === 0 ? 'Home' : `Address ${addresses.length + 1}`, address })
+  const isKnown = addresses.some((row) => row.place === place && row.address.toLowerCase() === address.toLowerCase())
+  if (!isKnown && addresses.length < MOST_ADDRESSES) addAddress(user, { label: addresses.length === 0 ? 'Home' : `Address ${addresses.length + 1}`, place, address })
 }

@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Plus } from 'lucide-react'
+import { placeName } from '@shared/places.js'
+import { MapPin, Plus } from 'lucide-react'
 import { Badge } from '../../components/Badge.jsx'
 import { Button } from '../../components/Button.jsx'
 import { DishDialog } from '../../components/DishDialog.jsx'
@@ -10,6 +11,7 @@ import { EmptyState, ErrorState } from '../../components/States.jsx'
 import { categories } from '../../lib/categories.js'
 import { cx } from '../../lib/cx.js'
 import { dayName } from '../../lib/dates.js'
+import { choosePlace } from '../../lib/place.js'
 import { orderLink } from '../../lib/order-link.js'
 import { useTilt } from '../../lib/useTilt.js'
 
@@ -24,9 +26,10 @@ function largeCards(count) {
 export function Catalog({ forSale }) {
   const [category, setCategory] = useState('all')
   const [open, setOpen] = useState(null)
-  const { status, dishes } = forSale
+  const { status, dishes, place } = forSale
   const used = categories.filter((item) => dishes.some((dish) => dish.category === item.value))
-  const shown = category === 'all' ? dishes : dishes.filter((dish) => dish.category === category)
+  // The chosen category may be missing in another place.
+  const shown = category === 'all' || !used.some((item) => item.value === category) ? dishes : dishes.filter((dish) => dish.category === category)
   const large = largeCards(shown.length)
   const hasDemo = dishes.some((dish) => dish.kitchen.is_demo)
 
@@ -40,6 +43,7 @@ export function Catalog({ forSale }) {
             {hasDemo && <> <strong className="font-semibold text-ink">These are demo kitchens, so the prices are examples.</strong></>}
           </p>
         </div>
+        {place && <Button look="quiet" icon={MapPin} onClick={() => choosePlace('')}>{placeName(place)}: show all places</Button>}
       </div>
       {used.length > 1 && (
         <div role="group" aria-label="Category" className="-mx-4 mt-8 flex gap-2 overflow-x-auto px-4 py-1 md:mx-0 md:flex-wrap md:px-0">
@@ -59,12 +63,14 @@ export function Catalog({ forSale }) {
       <div className="mt-8">
         {status === 'loading' && <LoadingCards />}
         {status === 'failed' && <ErrorState heading="h3" title="The dishes did not load" message={forSale.message} onRetry={forSale.retry} />}
-        {status === 'ready' && dishes.length === 0 && (
+        {status === 'ready' && dishes.length === 0 && (place ? (
+          <EmptyState title={`No open menu for ${placeName(place)} yet`} action={<Button onClick={() => choosePlace('')}>Show all places</Button>}>Do you cook there? Your kitchen can be the first.</EmptyState>
+        ) : (
           <EmptyState title="No kitchen has an open menu right now" action={<Button to="/signup">Be the first</Button>}>Dishes appear here as soon as a cook puts them on this week&rsquo;s menu.</EmptyState>
-        )}
+        ))}
         {shown.length > 0 && (
-          // The key starts the cards again when the category changes.
-          <Reveal key={category} as="ul" stagger className={cx('grid grid-flow-dense gap-x-4 gap-y-8 md:gap-x-6', shown.length <= 3 ? 'sm:grid-cols-3' : 'grid-cols-2 lg:grid-cols-4')}>
+          // The key starts the cards again when the category or the place changes.
+          <Reveal key={`${category} ${place}`} as="ul" stagger className={cx('grid grid-flow-dense gap-x-4 gap-y-8 md:gap-x-6', shown.length <= 3 ? 'sm:grid-cols-3' : 'grid-cols-2 lg:grid-cols-4')}>
             {shown.map((dish, index) => <DishCard key={dish.dish_id} dish={dish} large={large.has(index)} onOpen={() => setOpen(dish)} />)}
           </Reveal>
         )}

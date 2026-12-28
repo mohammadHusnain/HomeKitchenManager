@@ -7,6 +7,7 @@ import { findUser, findUserByEmail, findUserByGoogleId, insertUser, setGoogle, s
 import { clock } from '../lib/clock.js'
 import { AppError, conflict, invalid } from '../lib/errors.js'
 import { sendMail } from '../lib/mail.js'
+import { mustBeRealEmail } from '../lib/real-email.js'
 import { hashToken, newToken } from '../lib/tokens.js'
 import { disconnect } from '../live/connections.js'
 import { emailTaken, hashPassword } from './accounts.js'
@@ -39,6 +40,7 @@ const failedToSend = (error) => console.error('An email could not be sent:', err
 /** The account exists at once, but nobody can log in to it before the link in the email was opened. */
 export async function register({ name, email, password }) {
   if (config.isHttps && !config.mail.host) throw new AppError(503, 'EMAIL_OFF', 'New accounts cannot be made right now. This website cannot send emails yet.')
+  await mustBeRealEmail(email)
   const password_hash = await hashPassword(password)
   const user = transaction(() => {
     if (findUserByEmail(email)) throw emailTaken()

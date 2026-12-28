@@ -26,6 +26,12 @@ export async function logIn(page, who) {
   await expect(page).toHaveURL(new RegExp(`${home}$`), { timeout: 20_000 })
 }
 
+/** The two lists for the place, on a page or in a dialog. */
+export async function pickPlace(where, city = 'Shahkot', area = 'Shahkot city') {
+  await where.getByLabel('City').selectOption(city)
+  if (area) await where.getByLabel('Area or village').selectOption(area)
+}
+
 let kitchenCount = 0
 /** Makes a kitchen with one dish on one day, through the API. Tests that change much use their own kitchen. */
 export async function newKitchen(request, { kitchen_name, dish: dishName, description = '', price_paisa = 30000, ingredient: ingredientName = 'Lentils', day }) {
@@ -38,7 +44,7 @@ export async function newKitchen(request, { kitchen_name, dish: dishName, descri
   kitchenCount += 1
   const email = `owner-${screen}-${test.info().workerIndex}-${kitchenCount}@example.com`
   const password = 'a short sentence'
-  const { kitchen } = await post('/auth/signup', { owner_name: 'Test Owner', kitchen_name, email, password })
+  const { kitchen } = await post('/auth/signup', { owner_name: 'Test Owner', kitchen_name, place: 'shahkot/shahkot-city', email, password })
   const { ingredient } = await post('/ingredients', { name: ingredientName, unit: 'kg', unit_price_paisa: 38000 })
   const { dish } = await post('/dishes', { name: dishName, category: 'curry', description, price_paisa, portions_per_batch: 10, packaging_cost_paisa: 2000, other_cost_paisa: 1000, recipe: [{ ingredient_id: ingredient.id, quantity: 2 }] })
   const { menu_item } = await post('/menu', { dish_id: dish.id, menu_date: day, portion_limit: 20 })

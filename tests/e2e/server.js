@@ -7,5 +7,7 @@ import { ensureAdmin } from '../../backend/src/services/accounts.js'
 
 // Hashing a password takes one second on purpose. The tests make many accounts at the same moment, so here it is quick.
 config.passwordCost = 4
+// The tests register addresses at example.com, which receives no mail. tests/api/places.test.js checks that rule.
+config.checksEmailDomain = false
 ensureAdmin()
 attachLive(createApp({ hasLimits: false }).listen(config.port))

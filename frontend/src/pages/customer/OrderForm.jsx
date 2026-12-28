@@ -1,14 +1,17 @@
 import { useQueryClient } from '@tanstack/react-query'
+import { deliversTo, isArea, placeName } from '@shared/places.js'
 import { orderSchema } from '@shared/schemas.js'
 import { Alert } from '../../components/Alert.jsx'
 import { Button } from '../../components/Button.jsx'
 import { Field } from '../../components/Field.jsx'
 import { Input, NumberInput, Textarea } from '../../components/Inputs.jsx'
 import { Money } from '../../components/Money.jsx'
+import { PlacePicker } from '../../components/PlacePicker.jsx'
 import { DishPhoto } from '../../components/Photo.jsx'
 import { TextLink } from '../../components/TextLink.jsx'
 import { TotalRows } from '../../components/TotalRows.jsx'
 import { api } from '../../lib/api.js'
+import { currentPlace } from '../../lib/place.js'
 import { useForm } from '../../lib/useForm.js'
 
 /** Name, phone and address. Only the choices are sent: the backend looks up every price itself. */
@@ -16,7 +19,7 @@ export default function OrderForm({ slug, kitchen, date, items, subtotal, hasOth
   const client = useQueryClient()
   const form = useForm({
     schema: orderSchema,
-    initial: { customer_name: '', phone: '', address: '' },
+    initial: { customer_name: '', phone: '', place: currentPlace(), address: '' },
     toRequest: (values) => ({ ...values, delivery_date: date, items: items.map((item) => ({ menu_item_id: item.menu_item_id, quantity: item.quantity })) }),
     send: async (order) => {
       try {
@@ -30,6 +33,8 @@ export default function OrderForm({ slug, kitchen, date, items, subtotal, hasOth
     onDone: ({ order }) => onDone(order),
   })
 
+  const { place } = form.values
+  const tooFar = isArea(place) && !deliversTo(kitchen, place) ? `${kitchen.name} does not deliver to ${placeName(place)}.` : undefined
   return (
     <form onSubmit={form.submit} noValidate className="flex flex-col gap-4">
       {form.failure && <Alert tone="bad">{form.failure}</Alert>}
@@ -52,7 +57,8 @@ export default function OrderForm({ slug, kitchen, date, items, subtotal, hasOth
       <TotalRows subtotal={subtotal} delivery={kitchen.delivery_fee_paisa} total={subtotal + kitchen.delivery_fee_paisa} />
       <Field label="Your name" error={form.errors.customer_name}><Input autoComplete="name" {...form.field('customer_name')} /></Field>
       <Field label="Mobile number" help="Such as 03001234567. The kitchen calls you if needed." error={form.errors.phone}><Input type="tel" autoComplete="tel" {...form.field('phone')} /></Field>
-      <Field label="Address" error={form.errors.address}><Textarea rows={2} autoComplete="street-address" {...form.field('address')} /></Field>
+      <PlacePicker value={place} onChange={(next) => form.set('place', next)} error={form.errors.place ?? tooFar} />
+      <Field label="Address" help="House, street and a landmark." error={form.errors.address}><Textarea rows={2} autoComplete="street-address" {...form.field('address')} /></Field>
       <Button type="submit" size="large" loading={form.isSending} loadingText="Placing your order…" disabled={items.length === 0}>Place order</Button>
       <p className="text-sm text-muted">You pay the kitchen when the food arrives. Only this kitchen sees your phone and address. With <TextLink to="/join" state={{ from: '/portal/menu' }}>a free account</TextLink> you see all your orders in one place and can write to the cook.</p>
     </form>

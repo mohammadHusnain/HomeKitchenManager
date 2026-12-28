@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { LogOut, Pencil, Plus, Trash2 } from 'lucide-react'
+import { placeName } from '@shared/places.js'
 import { addressSchema, passwordSchema, profileSchema } from '@shared/schemas.js'
 import { Alert } from '../../components/Alert.jsx'
 import { Avatar } from '../../components/Avatar.jsx'
@@ -11,6 +12,7 @@ import { Field } from '../../components/Field.jsx'
 import { IconButton } from '../../components/IconButton.jsx'
 import { Checkbox, Input, PasswordInput, Textarea } from '../../components/Inputs.jsx'
 import { PageTitle } from '../../components/PageTitle.jsx'
+import { PlacePicker } from '../../components/PlacePicker.jsx'
 import { QueryView } from '../../components/QueryView.jsx'
 import { TextLink } from '../../components/TextLink.jsx'
 import { useToast } from '../../components/Toast.jsx'
@@ -90,7 +92,7 @@ function Addresses({ addresses }) {
             <li key={row.id} className="flex items-start gap-2 border-t border-line py-3 last:pb-0">
               <span className="min-w-0 flex-1">
                 <span className="flex flex-wrap items-center gap-2"><span dir="auto" className="font-semibold">{row.label}</span>{row.is_default && <Badge tone="primary">Used first</Badge>}</span>
-                <span dir="auto" className="whitespace-pre-line text-muted">{row.address}</span>
+                <span dir="auto" className="whitespace-pre-line text-muted">{row.address}{row.place && `, ${placeName(row.place)}`}</span>
               </span>
               <IconButton label={`Change ${row.label}`} icon={Pencil} onClick={() => setEditing(row)} />
               <IconButton label={`Remove ${row.label}`} icon={Trash2} look="danger" onClick={() => setRemoving(row)} />
@@ -107,7 +109,7 @@ function Addresses({ addresses }) {
 function AddressForm({ row, onDone }) {
   const form = useForm({
     schema: addressSchema,
-    initial: { label: row.label ?? '', address: row.address ?? '', is_default: row.is_default ?? false },
+    initial: { label: row.label ?? '', place: row.place ?? '', address: row.address ?? '', is_default: row.is_default ?? false },
     send: (values) => (row.id ? api.put(`/customer/addresses/${row.id}`, values) : api.post('/customer/addresses', values)),
     onDone: async () => { await refresh('profile'); onDone() },
   })
@@ -115,7 +117,8 @@ function AddressForm({ row, onDone }) {
     <form onSubmit={form.submit} noValidate className="flex flex-col gap-4">
       {form.failure && <Alert tone="bad">{form.failure}</Alert>}
       <Field label="Name of this address" help="Such as Home or Office." error={form.errors.label}><Input dir="auto" {...form.field('label')} /></Field>
-      <Field label="Address" error={form.errors.address}><Textarea dir="auto" rows={3} autoComplete="street-address" {...form.field('address')} /></Field>
+      <PlacePicker value={form.values.place} onChange={(place) => form.set('place', place)} error={form.errors.place} />
+      <Field label="Address" help="House, street and a landmark." error={form.errors.address}><Textarea dir="auto" rows={3} autoComplete="street-address" {...form.field('address')} /></Field>
       <Checkbox label="Use this address first" checked={form.values.is_default} onChange={(event) => form.set('is_default', event.target.checked)} />
       <Button type="submit" loading={form.isSending}>Save address</Button>
     </form>

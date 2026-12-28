@@ -68,7 +68,7 @@ describe('order management', () => {
 describe('reports', () => {
   /** 40 delivered portions on two days of one week, one of them in January. */
   async function deliverForty() {
-    await owner.put('/api/kitchen').send({ name: 'Test', phone: '', area: '', delivery_fee_paisa: 10000, closing_time: '21:00', menu_theme: 'teal' }).expect(200)
+    await owner.put('/api/kitchen').send({ name: 'Test', phone: '', place: 'shahkot/shahkot-city', delivery_km: 10, delivery_fee_paisa: 10000, closing_time: '21:00', menu_theme: 'teal' }).expect(200)
     const [december, january] = [await addToMenu(owner, biryani, '2026-12-30', 100), await addToMenu(owner, biryani, '2027-01-02', 100)]
     await moveTo(owner, await newOrder(owner, [[december, 25]], '2026-12-30'), 'delivered')
     await moveTo(owner, await newOrder(owner, [[january, 15]], '2027-01-02'), 'delivered')

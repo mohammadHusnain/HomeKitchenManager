@@ -41,6 +41,8 @@ CREATE TABLE IF NOT EXISTS customer_addresses (
   user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   label      TEXT NOT NULL,
   address    TEXT NOT NULL,
+  -- The id of an area in shared/places.js. Empty in rows from before there were places.
+  place      TEXT NOT NULL DEFAULT '',
   is_default INTEGER NOT NULL DEFAULT 0 CHECK (is_default IN (0, 1))
 ) STRICT;
 CREATE INDEX IF NOT EXISTS customer_addresses_user ON customer_addresses (user_id);
@@ -51,7 +53,10 @@ CREATE TABLE IF NOT EXISTS kitchens (
   name               TEXT NOT NULL,
   slug               TEXT NOT NULL UNIQUE,
   phone              TEXT NOT NULL DEFAULT '',
+  -- The name of the place, for reading and searching.
   area               TEXT NOT NULL DEFAULT '',
+  place              TEXT NOT NULL DEFAULT '',
+  delivery_km        INTEGER NOT NULL DEFAULT 10 CHECK (delivery_km > 0),
   delivery_fee_paisa INTEGER NOT NULL DEFAULT 0 CHECK (delivery_fee_paisa >= 0),
   closing_time       TEXT NOT NULL DEFAULT '21:00' CHECK (closing_time GLOB '[0-2][0-9]:[0-5][0-9]'),
   menu_theme         TEXT NOT NULL DEFAULT 'aubergine'
@@ -112,6 +117,7 @@ CREATE TABLE IF NOT EXISTS orders (
   customer_name      TEXT NOT NULL,
   phone              TEXT NOT NULL,
   address            TEXT NOT NULL,
+  place              TEXT NOT NULL DEFAULT '',
   instructions       TEXT NOT NULL DEFAULT '',
   delivery_date      TEXT NOT NULL CHECK (delivery_date IS date(delivery_date)),
   status             TEXT NOT NULL DEFAULT 'new'

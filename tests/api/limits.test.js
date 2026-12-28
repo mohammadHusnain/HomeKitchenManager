@@ -22,7 +22,7 @@ test('the old password of a customer cannot be guessed through an open login', a
 })
 
 test('password guessing stops after 10 wrong tries, and right ones are not counted', async () => {
-  await newBrowser().post('/api/auth/signup').send({ owner_name: 'A', kitchen_name: 'K', email: 'limit@example.com', password }).expect(201)
+  await newBrowser().post('/api/auth/signup').send({ owner_name: 'A', kitchen_name: 'K', place: 'shahkot/shahkot-city', email: 'limit@example.com', password }).expect(201)
   const logIn = (secret) => newBrowser().post('/api/auth/login').send({ email: 'limit@example.com', password: secret })
   expect(await answers(12, () => logIn(password))).toEqual(Array(12).fill(200))
   expect(await answers(10, () => logIn('wrong password'))).toEqual(Array(10).fill(401))

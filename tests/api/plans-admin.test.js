@@ -31,9 +31,9 @@ describe('plans and settings', () => {
   })
 
   test('settings are cleaned and saved, and only listed fields can change', async () => {
-    const values = { name: 'New name', phone: '0300-123 4567', area: ' Model Town ', delivery_fee_paisa: 15000, closing_time: '20:00', menu_theme: 'teal' }
+    const values = { name: 'New name', phone: '0300-123 4567', place: 'lahore/model-town', delivery_km: 15, delivery_fee_paisa: 15000, closing_time: '20:00', menu_theme: 'teal' }
     const { body } = await owner.put('/api/kitchen').send({ ...values, plan: 'pro', slug: 'stolen', is_active: false, owner_id: 1 })
-    expect(body.kitchen).toEqual({ ...owner.kitchen, ...values, phone: '+923001234567', area: 'Model Town' })
+    expect(body.kitchen).toEqual({ ...owner.kitchen, ...values, phone: '+923001234567', area: 'Model Town, Lahore' })
     for (const wrong of [{ menu_theme: 'pink' }, { menu_theme: 'red;}' }, { closing_time: '24:00' }, { phone: '123' }, { delivery_fee_paisa: -1 }]) {
       expectError(await owner.put('/api/kitchen').send({ ...values, ...wrong }), 400, 'VALIDATION_FAILED')
     }

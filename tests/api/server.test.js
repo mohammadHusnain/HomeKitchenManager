@@ -31,13 +31,13 @@ test('two servers sell the last portion once, data survives a restart, and the l
   expect(readFileSync(join(process.env.DATA_DIR, 'demo-credentials.txt'), 'utf8').match(/admin@/g)).toHaveLength(1)
 
   const login = { email: 'restart@example.com', password: 'a long sentence' }
-  const { body: { kitchen } } = await first.send('POST', '/auth/signup', { owner_name: 'Owner', kitchen_name: 'Restart Kitchen', ...login })
+  const { body: { kitchen } } = await first.send('POST', '/auth/signup', { owner_name: 'Owner', kitchen_name: 'Restart Kitchen', place: 'shahkot/shahkot-city', ...login })
   const { body: { ingredient } } = await first.send('POST', '/ingredients', { name: 'Chicken', unit: 'kg', unit_price_paisa: 65000 })
   const { body: { dish } } = await first.send('POST', '/dishes', { name: 'Karahi', category: 'curry', description: '', price_paisa: 40000, portions_per_batch: 10, packaging_cost_paisa: 0, other_cost_paisa: 0, recipe: [{ ingredient_id: ingredient.id, quantity: 1 }] })
   const day = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
   const { body: { menu_item } } = await first.send('POST', '/menu', { dish_id: dish.id, menu_date: day, portion_limit: 1 })
 
-  const order = { customer_name: 'Secret Name', phone: '03015550123', address: 'Secret Street 5', delivery_date: day, items: [{ menu_item_id: menu_item.id, quantity: 1 }] }
+  const order = { customer_name: 'Secret Name', phone: '03015550123', place: 'shahkot/shahkot-city', address: 'Secret Street 5', delivery_date: day, items: [{ menu_item_id: menu_item.id, quantity: 1 }] }
   const answers = await Promise.all(Array.from({ length: 10 }, (_, index) => (index % 2 ? first : second).send('POST', `/public/kitchens/${kitchen.slug}/orders`, order)))
   expect(answers.map((answer) => answer.status).sort()).toEqual([201, ...Array(9).fill(409)])
 
