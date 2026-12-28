@@ -1,15 +1,29 @@
+import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 const fromRoot = (path) => fileURLToPath(new URL(`../../${path}`, import.meta.url))
 
+// Private settings, such as the password of the mail account, are in the file .env. Git ignores it. The tests never read it.
+if (process.env.NODE_ENV !== 'test' && existsSync(fromRoot('.env'))) process.loadEnvFile(fromRoot('.env'))
+const env = process.env
+
+const isDev = process.argv.includes('--dev')
+const port = Number(env.PORT ?? 3000)
+
 /** Everything that may differ between computers. All of it works without changes. */
 export const config = {
-  port: Number(process.env.PORT ?? 3000),
-  dataDir: process.env.DATA_DIR ?? fromRoot('data'),
+  port,
+  dataDir: env.DATA_DIR ?? fromRoot('data'),
   frontendDir: fromRoot('frontend/dist'),
   // Set SITE_HTTPS=true when the site is hosted behind HTTPS.
-  isHttps: process.env.SITE_HTTPS === 'true',
-  isDev: process.argv.includes('--dev'),
+  isHttps: env.SITE_HTTPS === 'true',
+  isDev,
+  // Links in emails start with this. It is never taken from a request, because a request can lie about it.
+  siteUrl: (env.SITE_URL || `http://localhost:${isDev ? 5180 : port}`).replace(/\/+$/, ''),
+  // Without a mail server, emails are saved as files in data/outbox.
+  mail: { host: env.SMTP_HOST || null, port: Number(env.SMTP_PORT || 587), user: env.SMTP_USER || null, password: env.SMTP_PASSWORD || null, from: env.MAIL_FROM || env.SMTP_USER || 'Home Kitchen Manager <no-reply@homekitchen.test>' },
+  // Without a client ID there is no Google button.
+  google: { clientId: env.GOOGLE_CLIENT_ID || null, clientSecret: env.GOOGLE_CLIENT_SECRET || null },
   // Each step up makes guessing passwords twice as slow. The tests use the smallest one to stay fast.
-  passwordCost: process.env.NODE_ENV === 'test' ? 4 : 12,
+  passwordCost: env.NODE_ENV === 'test' ? 4 : 12,
 }

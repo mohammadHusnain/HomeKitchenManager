@@ -9,7 +9,7 @@ export const kitchenView = (kitchen) => ({
   closing_time: kitchen.closing_time, menu_theme: kitchen.menu_theme, plan: kitchen.plan, is_active: Boolean(kitchen.is_active),
 })
 
-export const ordersThisMonth = (kitchen) => countOrdersSince(kitchen.id, monthStart())
+const ordersThisMonth = (kitchen) => countOrdersSince(kitchen.id, monthStart())
 
 /** True when the Free plan's orders of this month are used up. */
 export function isMonthFull(kitchen) {

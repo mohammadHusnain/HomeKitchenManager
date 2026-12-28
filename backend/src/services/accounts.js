@@ -3,6 +3,7 @@ import { config } from '../config.js'
 import { transaction } from '../db/connection.js'
 import { findKitchenBySlug, findKitchenOfOwner, insertKitchen } from '../db/kitchens.js'
 import { findUser, findUserByEmail, hasUsers, insertUser } from '../db/users.js'
+import { clock } from '../lib/clock.js'
 import { AppError, conflict } from '../lib/errors.js'
 import { newPassword, saveCredentials } from '../lib/secrets.js'
 import { kitchenView } from './kitchens.js'
@@ -20,13 +21,18 @@ function newSlug(name) {
 /** Who is logged in, as the pages see it. The password hash never leaves the backend. */
 export function accountView(user) {
   const kitchen = findKitchenOfOwner(user.id)
-  return { user: { id: user.id, name: user.name, email: user.email, role: user.role }, kitchen: kitchen ? kitchenView(kitchen) : null }
+  return { user: { id: user.id, name: user.name, email: user.email, role: user.role, picture_url: user.picture_url }, kitchen: kitchen ? kitchenView(kitchen) : null }
+}
+
+const now = () => clock.now().toISOString()
+export function emailTaken() {
+  const message = 'An account with this email already exists. Try logging in.'
+  return conflict('EMAIL_TAKEN', message, { email: message })
 }
 
 export const createOwner = ({ owner_name, kitchen_name, email }, password_hash) => transaction(() => {
-  const taken = 'An account with this email already exists. Try logging in.'
-  if (findUserByEmail(email)) throw conflict('EMAIL_TAKEN', taken, { email: taken })
-  const id = insertUser({ name: owner_name, email, password_hash, role: 'owner' })
+  if (findUserByEmail(email)) throw emailTaken()
+  const id = insertUser({ name: owner_name, email, password_hash, role: 'owner', created_at: now() })
   insertKitchen(id, kitchen_name, newSlug(kitchen_name))
   return findUser(id)
 })
@@ -41,6 +47,7 @@ export async function logIn({ email, password }) {
   const isRight = await bcrypt.compare(password, user?.password_hash ?? nobody)
   // bcrypt reads only 72 bytes. No account can have a longer password, so a longer one is wrong.
   if (!user || !isRight || bcrypt.truncates(password)) throw new AppError(401, 'WRONG_LOGIN', 'The email or password is wrong.')
+  if (user.role === 'customer' && !user.email_verified_at) throw new AppError(403, 'EMAIL_NOT_VERIFIED', 'Please confirm your email first. Open the link that we sent you.')
   return user
 }
 
@@ -48,7 +55,7 @@ export async function logIn({ email, password }) {
 export const ensureAdmin = () => transaction(() => {
   if (hasUsers('admin')) return false
   const password = newPassword()
-  insertUser({ name: 'Admin', email: 'admin@homekitchen.test', password_hash: bcrypt.hashSync(password, config.passwordCost), role: 'admin' })
+  insertUser({ name: 'Admin', email: 'admin@homekitchen.test', password_hash: bcrypt.hashSync(password, config.passwordCost), role: 'admin', created_at: now() })
   saveCredentials('Admin', 'admin@homekitchen.test', password)
   return true
 })

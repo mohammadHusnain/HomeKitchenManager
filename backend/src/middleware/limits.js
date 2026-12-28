@@ -18,7 +18,15 @@ const limit = (max, minutes, counts) => rateLimit({
 export function addLimits(app) {
   app.post('/api/auth/login', limit(10, 15, (status) => status === 401))
   app.post('/api/auth/signup', limit(10, 60, (status) => status !== 400))
+  app.post('/api/auth/register', limit(10, 60, (status) => status !== 400))
+  // Sending emails, and guessing the links in them.
+  app.post(['/api/auth/resend-verification', '/api/auth/forgot-password'], limit(10, 60, (status) => status === 200))
+  app.post(['/api/auth/verify-email', '/api/auth/reset-password'], limit(20, 15, (status) => status === 400))
+  app.get('/api/auth/google/callback', limit(30, 15, () => true))
+  app.put('/api/customer/password', limit(10, 15, (status) => status === 400))
+  app.post('/api/customer/orders', limit(20, 15, (status) => status === 201))
   app.post('/api/public/kitchens/:slug/orders', limit(20, 15, (status) => status === 201))
+  app.post('/api/dishes/photo', limit(60, 15, (status) => status === 201))
   app.use('/api/public/orders/:code', limit(20, 15, (status) => status === 404))
   app.post('/api/public/contact', limit(5, 60, (status) => status === 201))
 }

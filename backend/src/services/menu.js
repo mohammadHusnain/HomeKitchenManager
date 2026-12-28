@@ -6,7 +6,7 @@ import { clock, today } from '../lib/clock.js'
 import { conflict, notFound } from '../lib/errors.js'
 
 const view = (item) => ({
-  id: item.id, dish_id: item.dish_id, dish_name: item.dish_name, category: item.category, price_paisa: item.price_paisa, is_hidden: Boolean(item.is_hidden),
+  id: item.id, dish_id: item.dish_id, dish_name: item.dish_name, category: item.category, photo: item.photo, price_paisa: item.price_paisa, is_hidden: Boolean(item.is_hidden),
   portion_limit: item.portion_limit, portions_ordered: item.portions_ordered, portions_left: item.portion_limit - item.portions_ordered,
 })
 

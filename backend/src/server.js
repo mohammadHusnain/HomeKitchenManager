@@ -2,7 +2,9 @@ import { createApp } from './app.js'
 import { config } from './config.js'
 import { closeDatabase } from './db/connection.js'
 import { isBuilt } from './frontend.js'
+import { outbox } from './lib/mail.js'
 import { credentialsFile } from './lib/secrets.js'
+import { attachLive } from './live/server.js'
 import { ensureAdmin } from './services/accounts.js'
 
 if (ensureAdmin()) console.log(`An admin account was created. Its password is in ${credentialsFile}`)
@@ -18,8 +20,12 @@ const server = createApp().listen(config.port, (error) => {
   console.log(`Backend ready on http://localhost:${server.address().port}`)
 })
 
+const closeLive = attachLive(server)
+if (!config.mail.host) console.log(`Emails are not sent yet. They are saved in ${outbox}. See .env.example`)
+
 /** Finishes the running requests and closes the database before stopping. */
 function stop() {
+  closeLive()
   server.close(() => { closeDatabase(); process.exit(0) })
   server.closeIdleConnections()
 }

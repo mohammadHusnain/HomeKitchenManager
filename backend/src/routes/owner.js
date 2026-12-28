@@ -1,5 +1,5 @@
 // Everything an owner can do. app.js checks the login first, so request.kitchen is always the owner's own kitchen.
-import { Router } from 'express'
+import { raw, Router } from 'express'
 import * as rules from '../../../shared/schemas.js'
 import { check } from '../lib/check.js'
 import * as dishes from '../services/dishes.js'
@@ -7,6 +7,7 @@ import * as ingredients from '../services/ingredients.js'
 import * as kitchens from '../services/kitchens.js'
 import * as menu from '../services/menu.js'
 import * as orders from '../services/orders.js'
+import { savePhoto } from '../services/photos.js'
 import * as reports from '../services/reports.js'
 
 const idOf = (request) => Number(request.params.id)
@@ -20,6 +21,8 @@ export const ingredientRoutes = Router()
 export const dishRoutes = Router()
   .get('/', (request, response) => response.json(dishes.list(request.kitchen)))
   .post('/', (request, response) => response.status(201).json({ dish: dishes.add(request.kitchen, check(rules.dishSchema, request.body)) }))
+  // The photo itself is the body. The browser makes it small first.
+  .post('/photo', raw({ type: 'image/*', limit: '3mb' }), (request, response) => response.status(201).json({ photo: savePhoto(request.kitchen, request.body) }))
   .get('/:id', (request, response) => response.json({ dish: dishes.get(request.kitchen, idOf(request)) }))
   .put('/:id', (request, response) => response.json({ dish: dishes.change(request.kitchen, idOf(request), check(rules.dishSchema, request.body)) }))
   .delete('/:id', (request, response) => response.json({ result: dishes.remove(request.kitchen, idOf(request)) }))

@@ -8,11 +8,15 @@ import { AppError } from './lib/errors.js'
 import { handleErrors } from './middleware/errors.js'
 import { addLimits } from './middleware/limits.js'
 import { sameOrigin } from './middleware/same-origin.js'
-import { requireAdmin, requireOwner } from './middleware/session.js'
+import { requireAdmin, requireCustomer, requireLogin, requireOwner } from './middleware/session.js'
 import { adminRoutes } from './routes/admin.js'
 import { auth } from './routes/auth.js'
+import { conversationRoutes } from './routes/conversations.js'
+import { customerRoutes } from './routes/customer.js'
+import { notificationRoutes } from './routes/notifications.js'
 import { dishRoutes, ingredientRoutes, kitchenRoutes, menuRoutes, orderRoutes, reportRoutes } from './routes/owner.js'
 import { open } from './routes/public.js'
+import { uploads } from './services/photos.js'
 
 /** Which files, scripts and pages the browser may use: only our own. */
 const securityHeaders = helmet({
@@ -23,7 +27,8 @@ const securityHeaders = helmet({
       styleSrc: ["'self'"],
       // React writes positions, such as the price bar, into style attributes.
       styleSrcAttr: ["'unsafe-inline'"],
-      imgSrc: ["'self'", 'data:'],
+      // Profile pictures of customers who log in with Google.
+      imgSrc: ["'self'", 'data:', 'https://*.googleusercontent.com'],
       fontSrc: ["'self'"],
       objectSrc: ["'none'"],
       baseUri: ["'none'"],
@@ -60,8 +65,13 @@ export function createApp({ hasLimits = true } = {}) {
   app.use('/api/reports', requireOwner, reportRoutes)
   app.use('/api/kitchen', requireOwner, kitchenRoutes)
   app.use('/api/admin', requireAdmin, adminRoutes)
+  app.use('/api/customer', requireCustomer, customerRoutes)
+  app.use('/api/conversations', requireLogin, conversationRoutes)
+  app.use('/api/notifications', requireLogin, notificationRoutes)
   app.use('/api', () => { throw new AppError(404, 'NOT_FOUND', 'This address does not exist.') })
 
+  // A photo never changes, because every upload gets a new name.
+  app.use('/uploads', express.static(uploads, { index: false, immutable: true, maxAge: '1y' }))
   serveFrontend(app)
   app.use(handleErrors)
   return app

@@ -4,9 +4,10 @@ import { transaction } from '../db/connection.js'
 import { countActiveDishes, deleteDish, findDish, findDishByName, hideDish, insertDish, listDishes, listRecipe, listRecipes, replaceRecipe, updateDish, wasDishOnMenu } from '../db/dishes.js'
 import { findIngredient } from '../db/ingredients.js'
 import { AppError, conflict, invalid, notFound } from '../lib/errors.js'
+import { isOwnUpload } from './photos.js'
 
 const rowView = (dish, recipe) => ({
-  id: dish.id, name: dish.name, category: dish.category, description: dish.description, price_paisa: dish.price_paisa,
+  id: dish.id, name: dish.name, category: dish.category, description: dish.description, photo: dish.photo, price_paisa: dish.price_paisa,
   portions_per_batch: dish.portions_per_batch, packaging_cost_paisa: dish.packaging_cost_paisa, other_cost_paisa: dish.other_cost_paisa,
   costing: dishCosting(dish, recipe),
 })
@@ -42,6 +43,7 @@ function checkDish(kitchen, values, old) {
   const taken = 'You already have a dish with this name.'
   const other = findDishByName(kitchen.id, values.name)
   if (other && other.id !== old?.id) throw conflict('NAME_TAKEN', taken, { name: taken })
+  if (values.photo.startsWith('upload-') && !isOwnUpload(kitchen, values.photo)) throw invalid({ photo: 'Choose the photo again.' })
   // A deleted ingredient may stay in the recipe that already has it, but not enter a new one.
   const kept = new Set(old ? listRecipe(old.id).map((row) => row.ingredient_id) : [])
   const wrong = values.recipe.map((row, index) => [index, kept.has(row.ingredient_id) || findIngredient(kitchen.id, row.ingredient_id)]).filter(([, isFine]) => !isFine)

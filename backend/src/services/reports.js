@@ -2,6 +2,7 @@
 import { salesTotals } from '../../../shared/costing.js'
 import { addDays, mondayOf } from '../../../shared/dates.js'
 import { plans } from '../../../shared/plans.js'
+import { findFirstSteps } from '../db/kitchens.js'
 import { countOrdersForDay, listNewOrders, listPortionsToCook, listSales } from '../db/orders.js'
 import { today } from '../lib/clock.js'
 import { AppError } from '../lib/errors.js'
@@ -27,8 +28,10 @@ export function dashboard(kitchen) {
   const toCook = listPortionsToCook(kitchen.id, day, day)
   const { week_start, week_end, totals, dishes } = weekly(kitchen)
   const best = dishes[0]
+  const steps = Object.entries(findFirstSteps(kitchen.id)).map(([name, isDone]) => [name, Boolean(isDone)])
   return {
     today: day,
+    first_steps: Object.fromEntries(steps),
     today_orders_count: countOrdersForDay(kitchen.id, day),
     portions_to_cook: toCook.reduce((sum, row) => sum + row.portions, 0),
     dishes_to_cook: toCook.map(({ dish_name, portions }) => ({ dish_name, portions })),
