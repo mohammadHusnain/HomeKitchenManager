@@ -1,6 +1,6 @@
 // The four user journeys of docs/ARCHITECTURE.md, section 4.
 import { expect } from '@playwright/test'
-import { logIn, logOut, pickPlace, test } from './helpers.js'
+import { logIn, logOut, firstLogin, pickPlace, test } from './helpers.js'
 
 const toast = (page, text) => expect(page.getByRole('status').getByText(text)).toBeVisible()
 
@@ -24,7 +24,9 @@ test('J1: a new owner sets up her kitchen and sees the profit of a dish', async 
   await page.getByLabel('Password', { exact: true }).fill('a short sentence')
   await page.getByRole('button', { name: 'Create my kitchen' }).click()
 
-  await expect(page).toHaveURL(/\/app$/)
+  await expect(page.getByText('Nadia Foods is ready')).toBeVisible()
+  await firstLogin(page, 'a short sentence')
+  await expect(page).toHaveURL(/\/app$/, { timeout: 20_000 })
   await expect(page.getByRole('heading', { name: 'Set up your kitchen' })).toBeVisible()
   await page.getByRole('link', { name: 'Open: Add your ingredients' }).click()
   await expect(page.getByRole('heading', { name: 'Add your first ingredient' })).toBeVisible()

@@ -35,6 +35,14 @@ export async function logIn(page, who) {
   await expect(page).toHaveURL(new RegExp(`${home}$`), { timeout: 20_000 })
 }
 
+/** After registering, the login page opens by itself with the new email. Only the password is missing. */
+export async function firstLogin(page, password) {
+  await expect(page).toHaveURL(/\/login\?as=(customer|kitchen)$/)
+  await expect(page.getByLabel('Email')).toHaveValue(/@/)
+  await page.getByLabel('Password', { exact: true }).fill(password)
+  await page.getByRole('main').getByRole('button', { name: 'Log in' }).click()
+}
+
 /** The two lists for the place, on a page or in a dialog. */
 export async function pickPlace(where, city = 'Shahkot', area = 'Shahkot city') {
   await where.getByLabel('City').selectOption(city)
@@ -54,6 +62,7 @@ export async function newKitchen(request, { kitchen_name, dish: dishName, descri
   const email = `owner-${screen}-${test.info().workerIndex}-${kitchenCount}@example.com`
   const password = 'a short sentence'
   const { kitchen } = await post('/auth/signup', { owner_name: 'Test Owner', kitchen_name, place: 'shahkot/shahkot-city', email, password })
+  await post('/auth/login', { email, password })
   const { ingredient } = await post('/ingredients', { name: ingredientName, unit: 'kg', unit_price_paisa: 38000 })
   const { dish } = await post('/dishes', { name: dishName, category: 'curry', description, price_paisa, portions_per_batch: 10, packaging_cost_paisa: 2000, other_cost_paisa: 1000, recipe: [{ ingredient_id: ingredient.id, quantity: 2 }] })
   const { menu_item } = await post('/menu', { dish_id: dish.id, menu_date: day, portion_limit: 20 })

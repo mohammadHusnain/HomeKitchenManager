@@ -7,19 +7,24 @@ beforeAll(() => setTime('2026-12-28T09:00'))
 const signUp = (values = {}) => newBrowser().post('/api/auth/signup').send({ owner_name: 'Ayesha Khan', kitchen_name: "Ayesha's Kitchen", place: 'shahkot/shahkot-city', email: 'ayesha@example.com', password, ...values })
 
 describe('sign up', () => {
-  test('X1: a new owner is logged in and her kitchen is empty', async () => {
+  test('X1: a new owner logs in after signing up, and her kitchen is empty', async () => {
     const browser = newBrowser()
     const response = await browser.post('/api/auth/signup').send({ owner_name: ' Ayesha Khan ', kitchen_name: "Ayesha's Kitchen", place: 'shahkot/shahkot-city', email: 'Ayesha@Example.com', password })
     expect(response.status).toBe(201)
     expect(response.body.user).toMatchObject({ name: 'Ayesha Khan', email: 'ayesha@example.com', role: 'owner' })
     expect(response.body.kitchen).toMatchObject({ slug: 'ayeshas-kitchen', plan: 'free', closing_time: '21:00', is_active: true })
+    // Signing up alone opens nothing.
+    expect(response.headers['set-cookie']).toBeUndefined()
+    expectError(await browser.get('/api/dishes'), 401, 'NOT_LOGGED_IN')
+    await browser.post('/api/auth/login').send({ email: 'ayesha@example.com', password }).expect(200)
     expect((await browser.get('/api/dishes')).body.dishes).toEqual([])
     expect((await browser.get('/api/ingredients')).body.ingredients).toEqual([])
     expect((await browser.get('/api/orders')).body).toEqual({ days: [], orders: [] })
   })
 
   test('the login cookie is hidden from scripts, stays on this site and lasts 7 days', async () => {
-    const cookie = (await signUp({ email: 'cookie@example.com' })).headers['set-cookie'][0]
+    await signUp({ email: 'cookie@example.com' })
+    const cookie = (await newBrowser().post('/api/auth/login').send({ email: 'cookie@example.com', password })).headers['set-cookie'][0]
     expect(cookie).toMatch(/^session=/)
     for (const part of ['HttpOnly', 'SameSite=Lax', 'Max-Age=604800', 'Path=/']) expect(cookie).toContain(part)
   })

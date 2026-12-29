@@ -32,12 +32,8 @@ auth.get('/me', requireLogin, (request, response) => {
 /** What the login pages need to know before anyone is logged in. */
 auth.get('/options', (_request, response) => response.json({ google: hasGoogle(), emails: config.mail.host ? 'sent' : 'saved_as_files' }))
 
-// Owners
-auth.post('/signup', async (request, response) => {
-  const user = await signUp(check(signupSchema, request.body))
-  startSession(response, user)
-  response.status(201).json(accountView(user))
-})
+// Owners. Making a kitchen does not log in: the page leads to the login, as it does for customers.
+auth.post('/signup', async (request, response) => response.status(201).json(accountView(await signUp(check(signupSchema, request.body)))))
 
 // Customers
 auth.post('/register', async (request, response) => response.status(201).json({ result: await customers.register(check(registerSchema, request.body)) }))

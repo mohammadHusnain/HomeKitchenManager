@@ -44,10 +44,13 @@ A color never carries a meaning alone. A word, an icon or a number always says t
 
 ## Motion
 
-- The hero, the login and the register pages build up once when they open: lines rise, the form follows, the bowl rolls in and steams twice. Text only moves and never fades. On the map, the dots of the villages drop in, and the chosen place gets a pin.
+- The hero and the account pages build up once when they open: lines rise and the form follows. Text only moves and never fades.
+- The picture beside an account form answers to the form (`pages/account/scenes.jsx`). Log in: the lid of the pot opens with every answer, and falls shut after a wrong password. Register as a customer: every right answer puts a bowl on the thali. Register a kitchen: the sign of the shop shows the name while it is typed, and the shop opens when the form is complete.
+- Every section of the landing page has one movement of its own that says what the section is about: order tickets hang on a rail, bowls roll along the line of dishes, a line leads from the nearest kitchen to the chosen village, dishes glide to their new places, the three best dishes stand on steps, the costs fall onto a pile, checks are drawn, a lid slides off the pan.
+- Between two states of a page the browser makes the movement itself (`viewTransition`, `lib/morph.js`). The header stays still.
 
 - 120 ms for feedback, 200 ms for menus, 400 ms for a reveal, 700 ms for a scene. One easing curve.
-- Animate only opacity, transform, clip-path and color. All of it is in `styles/motion.css`.
+- Animate only opacity, transform, clip-path and color. The one exception is the line on the map, which is drawn. All of it is in `styles/motion.css`, `styles/account.css` and `styles/map.css`.
 - Scroll effects are CSS scroll timelines, so no script runs while scrolling. A browser without them shows the finished state.
 - Cards lean toward a mouse (`lib/useTilt.js`), never toward a finger.
 - With reduced motion, nothing moves, nothing is hidden and the film waits for a click.
@@ -69,7 +72,7 @@ A color never carries a meaning alone. A word, an icon or a number always says t
 | Admin | Three colored numbers, then messages or kitchens |
 | Public menu | A header in the kitchen's color, photo cards, a bar with the total |
 | Track order | Steps beside a paper receipt |
-| Login, sign up | Form beside one large bowl |
+| Login, sign up | Form beside a picture that answers to it: a pot with a lid, a thali or a small shop. On a phone the picture is a band above the form |
 | How it works, pricing, contact | Very large headline, colored panels, plain rows |
 
 ## Words

@@ -54,7 +54,7 @@ Each API below lists its own errors. These groups also apply, and are not repeat
 
 ### 1. POST /auth/signup
 
-**Access:** Public. Creates an owner and her empty kitchen, then logs her in.
+**Access:** Public. Creates an owner and her empty kitchen. It does not log in (D159).
 
 | Field | Rule |
 | --- | --- |
@@ -64,7 +64,7 @@ Each API below lists its own errors. These groups also apply, and are not repeat
 | `email` | Required email that can receive mail (D149) |
 | `password` | Required password |
 
-**Success: 201**, and sets the login cookie.
+**Success: 201**
 
 ```json
 {
