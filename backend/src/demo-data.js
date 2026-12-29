@@ -21,7 +21,7 @@ import { addAddress, changeProfile } from './services/profile.js'
 
 // Prices are in rupees here and are examples, not market prices. All kitchens are marked as demo kitchens.
 const dish = (name, photo, category, description, price, portions, packaging, other, recipe) => ({ name, photo, category, description, price, portions, packaging, other, recipe })
-const kitchens = [
+export const kitchens = [
   {
     owner: { owner_name: 'Ayesha Khan', kitchen_name: "Ayesha's Kitchen", place: 'shahkot/shahkot-city', email: 'ayesha@example.com' },
     settings: { name: "Ayesha's Kitchen", phone: '+923001234567', place: 'shahkot/shahkot-city', delivery_km: 10, delivery_fee_paisa: 10000, closing_time: '21:00', menu_theme: 'aubergine' },
@@ -114,7 +114,7 @@ function createCustomer(passwordHash) {
   return user
 }
 
-function createKitchen(plan, passwordHash) {
+export function createKitchen(plan, passwordHash) {
   const owner = createOwner(plan.owner, passwordHash)
   const { id } = findKitchenOfOwner(owner.id)
   updateKitchen(id, plan.settings)

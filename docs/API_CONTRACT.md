@@ -1431,7 +1431,7 @@ Errors: common errors only.
 | `category` | Optional category |
 | `date` | Optional date |
 | `kitchen` | Optional, the `slug` of one kitchen. `kitchen` in the answer then describes it. Otherwise it is `null` |
-| `sort` | `soonest` (normal), `popular`, `newest`, `cheapest` or `dearest` |
+| `sort` | `soonest` (normal), `popular`, `newest`, `cheapest` or `dearest`. Between equal dishes, the kitchen nearest to the chosen area comes first |
 | `page` | Whole number from 1 |
 
 **Success: 200**

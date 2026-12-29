@@ -47,6 +47,14 @@ The menu that customers see is at <http://localhost:3000/k/ayeshas-kitchen>.
 
 The demo data is made around today's date. To get a fresh set, for example on the morning of a presentation, stop the website, delete the folder `data`, and run `npm run demo-data` again. **This deletes every account, dish and order.** The command refuses to run when a kitchen already exists, so it can never overwrite real work.
 
+### A kitchen in every area
+
+`npm run sample-kitchens` puts one fictional kitchen with three dishes, prices and a menu into each of the 75 areas of Shahkot, Faisalabad and Lahore. It only adds, so it also works in a database that is in use, and running it again changes nothing.
+
+Every kitchen can log in as a kitchen manager. The email is the area and the city, such as `chak-44-rb.shahkot@example.com` or `gulberg.lahore@example.com`. All of them have the same password. It is in `data/demo-credentials.txt`.
+
+The menus of demo and sample kitchens renew themselves while the website runs, so there is always something to order for the next seven days. An order for a day closes the evening before, at 21:00 in the sample kitchens.
+
 ## Change the code
 
 ```

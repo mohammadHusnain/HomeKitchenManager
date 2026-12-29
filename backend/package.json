@@ -7,7 +7,8 @@
     "dev": "node --watch --disable-warning=ExperimentalWarning src/server.js --dev",
     "start": "node --disable-warning=ExperimentalWarning src/server.js",
     "demo": "node --disable-warning=ExperimentalWarning src/demo.js",
-    "demo-data": "node --disable-warning=ExperimentalWarning src/demo-data.js"
+    "demo-data": "node --disable-warning=ExperimentalWarning src/demo-data.js",
+    "sample-kitchens": "node --disable-warning=ExperimentalWarning src/sample-kitchens.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

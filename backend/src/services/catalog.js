@@ -67,8 +67,11 @@ const orders = {
   cheapest: (a, b) => a.price_paisa - b.price_paisa,
   dearest: (a, b) => b.price_paisa - a.price_paisa,
 }
-/** Whatever the order is, sold out dishes come last. */
-const sorted = (dishes, order) => dishes.toSorted((a, b) => (a.portions_left === 0) - (b.portions_left === 0) || orders[order](a, b) || a.dish_id - b.dish_id)
+/** Whatever the order is, sold out dishes come last. Between equal dishes, the kitchen nearest to the chosen area comes first. */
+const sorted = (dishes, order, place) => {
+  const distance = ({ kitchen }) => distanceKm(kitchen.place, place) ?? 0
+  return dishes.toSorted((a, b) => (a.portions_left === 0) - (b.portions_left === 0) || orders[order](a, b) || distance(a) - distance(b) || a.dish_id - b.dish_id)
+}
 
 /** Every typed word must be somewhere in the text. */
 const finder = (search) => {
@@ -89,7 +92,7 @@ export function browse({ search, category, date, kitchen: slug, place, sort, pag
       const days = dish.days.filter((day) => day.date === date)
       return days.length > 0 ? [{ ...dish, ...days[0] }] : []
     })
-  const { rows, count } = pageOf(sorted(found, sort), page)
+  const { rows, count } = pageOf(sorted(found, sort, place), page)
   return { kitchen: kitchen && kitchenView(kitchen), dishes: rows, ...count }
 }
 
@@ -110,9 +113,9 @@ export function listKitchens({ search, place, page }) {
 export function highlights(place) {
   const dishes = dishesFor(place)
   return {
-    next: sorted(dishes, 'soonest').slice(0, 8),
-    popular: sorted(dishes.filter((dish) => dish.popularity), 'popular').slice(0, 4),
-    newest: sorted(dishes, 'newest').slice(0, 4),
+    next: sorted(dishes, 'soonest', place).slice(0, 8),
+    popular: sorted(dishes.filter((dish) => dish.popularity), 'popular', place).slice(0, 4),
+    newest: sorted(dishes, 'newest', place).slice(0, 4),
     categories: categoryNames.map((name) => ({ name, dishes: dishes.filter((dish) => dish.category === name).length })).filter((row) => row.dishes > 0),
   }
 }

@@ -6,8 +6,12 @@ import { outbox } from './lib/mail.js'
 import { credentialsFile } from './lib/secrets.js'
 import { attachLive } from './live/server.js'
 import { ensureAdmin } from './services/accounts.js'
+import { renewDemoMenus } from './services/menu.js'
 
 if (ensureAdmin()) console.log(`An admin account was created. Its password is in ${credentialsFile}`)
+
+renewDemoMenus()
+setInterval(renewDemoMenus, 60 * 60 * 1000).unref()
 
 if (!config.isDev && !isBuilt()) console.log('The pages are not built yet. Stop with Ctrl+C, run "npm run build" and start again.')
 

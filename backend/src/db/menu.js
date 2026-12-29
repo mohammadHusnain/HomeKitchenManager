@@ -15,6 +15,9 @@ export const findAnyMenuItem = (id) => one(`${menuRows()} WHERE m.id = ?`, id)
 export const isOnMenu = (dishId, date) => one('SELECT 1 FROM menu_items WHERE dish_id = ? AND menu_date = ?', dishId, date) !== undefined
 export const hasOrders = (id) => one('SELECT 1 FROM order_items WHERE menu_item_id = ?', id) !== undefined
 
+/** The last day that has a menu, or null. */
+export const findLastMenuDate = (kitchenId) => one('SELECT MAX(menu_date) AS date FROM menu_items WHERE kitchen_id = ?', kitchenId).date
+
 /** The menus of all kitchens that are switched on. */
 export const listMenusOfOpenKitchens = (from, to) => all(`${menuRows()} JOIN kitchens k ON k.id = m.kitchen_id
   WHERE k.is_active = 1 AND d.is_hidden = 0 AND m.menu_date BETWEEN ? AND ? ORDER BY m.menu_date, m.id`, from, to)

@@ -17,6 +17,7 @@ export const findFirstSteps = (id) => one(`
   SELECT EXISTS (SELECT 1 FROM ingredients WHERE kitchen_id = k.id AND is_hidden = 0) AS ingredients, EXISTS (SELECT 1 FROM dishes WHERE kitchen_id = k.id AND is_hidden = 0) AS dish,
     k.phone <> '' AS details, EXISTS (SELECT 1 FROM menu_items WHERE kitchen_id = k.id) AS menu
   FROM kitchens k WHERE k.id = ?`, id)
+export const listDemoKitchens = () => all('SELECT * FROM kitchens WHERE is_demo = 1 AND is_active = 1')
 export const setPlan = (id, plan) => run('UPDATE kitchens SET plan = ? WHERE id = ?', plan, id)
 export const setActive = (id, isActive) => run('UPDATE kitchens SET is_active = ? WHERE id = ?', isActive ? 1 : 0, id)
 /** Its dishes and prices are examples, and the website says so. */
