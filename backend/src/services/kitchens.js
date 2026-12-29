@@ -5,7 +5,7 @@ import { countOrdersSince } from '../db/orders.js'
 import { monthStart } from '../lib/clock.js'
 
 export const kitchenView = (kitchen) => ({
-  id: kitchen.id, name: kitchen.name, slug: kitchen.slug, phone: kitchen.phone, area: kitchen.area, place: kitchen.place, delivery_km: kitchen.delivery_km, delivery_fee_paisa: kitchen.delivery_fee_paisa,
+  id: kitchen.id, name: kitchen.name, slug: kitchen.slug, phone: kitchen.phone, area: kitchen.area, place: kitchen.place, address: kitchen.address, delivery_km: kitchen.delivery_km, delivery_fee_paisa: kitchen.delivery_fee_paisa,
   closing_time: kitchen.closing_time, menu_theme: kitchen.menu_theme, plan: kitchen.plan, is_active: Boolean(kitchen.is_active),
 })
 

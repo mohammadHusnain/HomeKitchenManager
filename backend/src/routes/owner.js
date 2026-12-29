@@ -45,7 +45,10 @@ export const menuRoutes = Router()
 export const orderRoutes = Router()
   .get('/', (request, response) => response.json(orders.list(request.kitchen, check(rules.orderFilterSchema, request.query))))
   .get('/:id', (request, response) => response.json({ order: orders.get(request.kitchen, idOf(request)) }))
-  .patch('/:id/status', (request, response) => response.json({ order: orders.changeStatus(request.kitchen, idOf(request), check(rules.statusSchema, request.body).status) }))
+  .patch('/:id/status', (request, response) => {
+    const { status, reason } = check(rules.statusSchema, request.body)
+    response.json({ order: orders.changeStatus(request.kitchen, idOf(request), status, reason) })
+  })
   .patch('/:id/payment', (request, response) => response.json({ order: orders.changePayment(request.kitchen, idOf(request), check(rules.paymentSchema, request.body).payment_status) }))
 
 export const reportRoutes = Router()

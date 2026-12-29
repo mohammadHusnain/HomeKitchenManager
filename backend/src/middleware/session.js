@@ -58,6 +58,7 @@ const requireRole = (role) => [requireLogin, (request, _response, next) => {
 export const requireOwner = requireRole('owner')
 export const requireAdmin = requireRole('admin')
 export const requireCustomer = requireRole('customer')
+export const requireRider = requireRole('rider')
 
 /** For pages that are open to everyone: the customer who is logged in, or null. */
 export function customerOf(request) {

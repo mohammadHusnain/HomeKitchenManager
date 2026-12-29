@@ -8,7 +8,9 @@ import { closeDatabase, run } from '../../backend/src/db/connection.js'
 import { clock } from '../../backend/src/lib/clock.js'
 import { outbox } from '../../backend/src/lib/mail.js'
 import { attachLive } from '../../backend/src/live/server.js'
+import { findRiderOfCity } from '../../backend/src/db/riders.js'
 import { hashPassword } from '../../backend/src/services/accounts.js'
+import { ensureRiders } from '../../backend/src/services/riders.js'
 
 export const password = 'a long sentence'
 
@@ -65,6 +67,16 @@ export async function newAdmin() {
   const browser = newBrowser()
   await browser.post('/api/auth/login').send({ email: 'admin@homekitchen.test', password }).expect(200)
   return browser
+}
+
+/** The rider of a city, logged in and offline, as after the first start of the server. */
+export async function newRider(city = 'shahkot') {
+  ensureRiders()
+  const { user_id, email } = findRiderOfCity(city)
+  run('UPDATE users SET password_hash = ? WHERE id = ?', await hashPassword(password), user_id)
+  const browser = newBrowser()
+  const { body } = await browser.post('/api/auth/login').send({ email, password }).expect(200)
+  return Object.assign(browser, { user: body.user, state: (state) => browser.put('/api/rider/state').send({ state }), move: (order, status, reason) => browser.post(`/api/rider/deliveries/${order.reference}/status`).send({ status, reason }) })
 }
 
 const ok = async (call) => {

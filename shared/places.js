@@ -81,6 +81,9 @@ export const isArea = (id) => byId.has(id)
 /** True for an area, and for a whole city, such as "shahkot". */
 export const isPlace = (id) => isArea(id) || cities.some((city) => city.id === id)
 
+/** "shahkot" for "shahkot/chak-82-rb". An order from before there were places has none. */
+export const cityOf = (id) => cities.find((city) => city.id === id?.split('/')[0]) ?? null
+
 /** "Chak 82 RB, Shahkot". Without an area the answer is empty. */
 export function placeName(id) {
   const area = findArea(id)

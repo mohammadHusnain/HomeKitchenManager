@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto'
 import { addDays, closesAt, isClosed, sevenDays } from '../../../shared/dates.js'
 import { deliversTo, placeName } from '../../../shared/places.js'
 import { transaction } from '../db/connection.js'
+import { findDelivery } from '../db/deliveries.js'
 import { findDish } from '../db/dishes.js'
 import { findKitchen, findKitchenBySlug } from '../db/kitchens.js'
 import { findMenuItem, listMenu } from '../db/menu.js'
@@ -103,15 +104,17 @@ export function view(order) {
     subtotal_paisa: order.total_paisa - order.delivery_fee_paisa, delivery_fee_paisa: order.delivery_fee_paisa, total_paisa: order.total_paisa,
     can_cancel: order.status === 'new',
     kitchen: { name: kitchen.name, slug: kitchen.slug, phone: kitchen.phone, menu_theme: kitchen.menu_theme },
+    // Only the step. Who the rider is and where, only the customer's own account shows.
+    delivery_status: findDelivery(order.id)?.status ?? null,
   }
 }
 
 export const track = (code) => view(findByCode(code))
 
 /** Both kinds of customers may cancel until the kitchen has answered. */
-export function cancelOrder(order) {
+export function cancelOrder(order, user) {
   if (order.status !== 'new') throw conflict('CANNOT_CANCEL', 'The kitchen has already answered this order. Please call them to change it.')
-  moveOrder(order, 'cancelled', { byCustomer: true })
+  moveOrder(order, 'cancelled', { actor: { id: user?.id, role: 'customer' } })
 }
 export const cancel = (code) => transaction(() => {
   cancelOrder(findByCode(code))

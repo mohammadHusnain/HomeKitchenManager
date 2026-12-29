@@ -1,6 +1,7 @@
 import { all, one, run } from './connection.js'
 
 export const findOrder = (kitchenId, id) => one('SELECT * FROM orders WHERE kitchen_id = ? AND id = ?', kitchenId, id)
+export const findOrderById = (id) => one('SELECT * FROM orders WHERE id = ?', id)
 export const findOrderByCode = (code) => one('SELECT * FROM orders WHERE tracking_code = ?', code)
 export const findOrderByReference = (reference) => one('SELECT * FROM orders WHERE reference = ?', reference)
 export const findOrderOfCustomer = (customerId, reference) => one('SELECT * FROM orders WHERE customer_id = ? AND reference = ?', customerId, reference)
@@ -8,8 +9,8 @@ export const listOrderItems = (orderId) => all('SELECT * FROM order_items WHERE 
 
 /** `to` and `status` may be null, which means "any". New orders come first. */
 export const listOrders = (kitchenId, { from, to = null, status = null }) => all(`
-  SELECT o.*, (SELECT SUM(quantity) FROM order_items WHERE order_id = o.id) AS portions
-  FROM orders o
+  SELECT o.*, (SELECT SUM(quantity) FROM order_items WHERE order_id = o.id) AS portions, d.status AS delivery_status, r.name AS rider_name
+  FROM orders o LEFT JOIN deliveries d ON d.order_id = o.id LEFT JOIN users r ON r.id = d.rider_id
   WHERE o.kitchen_id = ? AND o.delivery_date >= ? AND (? IS NULL OR o.delivery_date <= ?) AND (? IS NULL OR o.status = ?)
   ORDER BY (o.status = 'new') DESC, o.delivery_date, o.id`, kitchenId, from, to, to, status, status)
 
@@ -34,10 +35,10 @@ export const countAllOrders = (since) => one('SELECT COUNT(*) AS total, COALESCE
 
 /** The newest first. `before` is the id where the page before ended. `state` is "open", "finished" or null for all. */
 export const listOrdersOfCustomer = (customerId, { state = null, before = Number.MAX_SAFE_INTEGER, limit }) => all(`
-  SELECT * FROM orders WHERE customer_id = ? AND id < ? AND (? IS NULL OR (status IN ('delivered', 'rejected', 'cancelled')) = (? = 'finished'))
+  SELECT * FROM orders WHERE customer_id = ? AND id < ? AND (? IS NULL OR (status IN ('delivered', 'rejected', 'cancelled', 'returned')) = (? = 'finished'))
   ORDER BY id DESC LIMIT ?`, customerId, before, state, state, limit)
 export const listOpenOrdersOfCustomer = (customerId) => all(`
-  SELECT * FROM orders WHERE customer_id = ? AND status NOT IN ('delivered', 'rejected', 'cancelled') ORDER BY delivery_date, id LIMIT 6`, customerId)
+  SELECT * FROM orders WHERE customer_id = ? AND status NOT IN ('delivered', 'rejected', 'cancelled', 'returned') ORDER BY delivery_date, id LIMIT 6`, customerId)
 
 /** The sold rows of delivered orders. The oldest order comes first. */
 export const listSales = (kitchenId, from, to) => all(`
