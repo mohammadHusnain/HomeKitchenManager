@@ -5,8 +5,9 @@ import { NumberInput } from '../../components/Inputs.jsx'
 import { Money } from '../../components/Money.jsx'
 import { PriceBar } from '../../components/PriceBar.jsx'
 import { StatNumber, StatRow } from '../../components/StatNumber.jsx'
-import { Headline } from '../../components/Reveal.jsx'
+import { Headline, Reveal } from '../../components/Reveal.jsx'
 import { formatPercent, rupeesToPaisa } from '../../lib/money.js'
+import { useIsReady } from '../../lib/useIsReady.js'
 import { CostPile } from './CostPile.jsx'
 
 const example = { price: '400', ingredients: '230', packaging: '20' }
@@ -21,12 +22,13 @@ const problemWith = (text) => {
 
 export function CostDemo() {
   const [values, setValues] = useState(example)
+  const isReady = useIsReady()
   const errors = Object.fromEntries(Object.entries(values).map(([name, text]) => [name, problemWith(text)]))
-  const isReady = Object.values(errors).every((error) => !error)
+  const isRight = Object.values(errors).every((error) => !error)
 
   const input = (name, label) => (
     <Field label={label} error={errors[name]}>
-      <NumberInput before="Rs" steps stepSize={10} max={HIGHEST} name={label.toLowerCase()} value={values[name]} onChange={(text) => setValues({ ...values, [name]: text })} />
+      <NumberInput before="Rs" steps disabled={!isReady} stepSize={10} max={HIGHEST} name={label.toLowerCase()} value={values[name]} onChange={(text) => setValues({ ...values, [name]: text })} />
     </Field>
   )
 
@@ -40,7 +42,7 @@ export function CostDemo() {
             {input('ingredients', 'Ingredients for one portion')}
             {input('packaging', 'Packaging')}
           </div>
-          {isReady ? <Result values={values} /> : <p className="text-lg text-muted lg:col-span-8">Correct the marked number to see the profit.</p>}
+          {isRight ? <Result values={values} /> : <p className="text-lg text-muted lg:col-span-8">Correct the marked number to see the profit.</p>}
         </div>
       </div>
     </section>
@@ -56,7 +58,7 @@ function Result({ values }) {
   )
   return (
     <>
-      <div className="lg:col-span-3"><CostPile price={price} ingredients={result.ingredient_cost_paisa} packaging={packaging} other={OTHER_COST} /></div>
+      <Reveal className="lg:col-span-3"><CostPile price={price} ingredients={result.ingredient_cost_paisa} packaging={packaging} other={OTHER_COST} /></Reveal>
       <div className="min-w-0 lg:col-span-5">
         <div aria-live="polite" className="mb-6">
           <StatRow>

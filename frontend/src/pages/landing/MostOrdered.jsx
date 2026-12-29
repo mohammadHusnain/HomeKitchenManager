@@ -6,8 +6,8 @@ import { cx } from '../../lib/cx.js'
 import { orderLink } from '../../lib/order-link.js'
 import { useTilt } from '../../lib/useTilt.js'
 
-// The winner stands in the middle on computers. Phones and screen readers keep the order 1, 2, 3.
-const places = ['lg:order-2', 'lg:order-1 lg:mt-24', 'lg:order-3 lg:mt-32']
+// The winner stands in the middle and highest on computers. Phones and screen readers keep the order 1, 2, 3.
+const places = ['md:order-2', 'md:order-1', 'md:order-3']
 
 /** The three dishes with the most ordered portions of the last four weeks. Without three such dishes, the section is left out. */
 export function MostOrdered({ forSale }) {
@@ -15,10 +15,10 @@ export function MostOrdered({ forSale }) {
   if (forSale.status !== 'loading' && top.length < 3) return null
   return (
     <section aria-labelledby="popular-title" className="overflow-clip bg-coffee text-surface">
-      <div className="mx-auto max-w-page px-4 py-24 md:px-6 lg:py-32">
+      <div className="mx-auto max-w-page px-4 pt-24 md:px-6 lg:pt-32">
         <Headline id="popular-title" className="max-w-text text-5xl">Ordered most in the last four weeks</Headline>
         {top.length === 3 ? (
-          <Reveal as="ol" stagger className="mt-12 grid gap-12 md:grid-cols-3 md:gap-6 lg:mt-0 lg:gap-8">
+          <Reveal as="ol" stagger className="mt-12 grid items-end gap-12 md:grid-cols-3 md:gap-6 lg:gap-8">
             {top.map((dish, index) => <Place key={dish.dish_id} dish={dish} index={index} />)}
           </Reveal>
         ) : <div className="mt-12 h-column" />}
@@ -32,8 +32,7 @@ function Place({ dish, index }) {
   return (
     <li className={cx('space', places[index])}>
       <article ref={card} className="tilt">
-        <p aria-hidden="true" className="near mb-2 text-6xl font-medium text-latte">{index + 1}</p>
-        <div className="curtain shine relative aspect-4/5 overflow-hidden rounded-card bg-coffee-soft">
+        <div className="curtain shine relative aspect-square overflow-hidden rounded-card bg-coffee-soft">
           <DishPhoto dish={dish} sizes="(min-width: 82rem) 420px, (min-width: 48rem) 32vw, 94vw" />
         </div>
         <div className="near mt-4 flex items-end justify-between gap-4">
@@ -44,6 +43,8 @@ function Place({ dish, index }) {
           <Button look="accent" to={orderLink(dish)} aria-label={`Order ${dish.dish_name}, number ${index + 1}`}>Order</Button>
         </div>
       </article>
+      {/* The step under the dish. The first place has the highest one. */}
+      <p aria-hidden="true" className="podium mt-6 rounded-t-card bg-latte text-6xl font-medium text-ink" data-step={index + 1}>{index + 1}</p>
     </li>
   )
 }

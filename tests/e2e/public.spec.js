@@ -102,7 +102,11 @@ test('the dishes, prices and photos are the ones of the backend', async ({ page 
   const cards = page.locator('#dishes li')
   await expect(cards.first()).toBeVisible()
   expect(dishes.length).toBeGreaterThanOrEqual(20)
+  // Ten dishes come first, so the page stays short. The button brings the others and hands them the focus.
+  await expect(cards).toHaveCount(10)
+  await page.getByRole('button', { name: `Show all ${dishes.length} dishes` }).click()
   await expect(cards).toHaveCount(dishes.length)
+  await expect(cards.nth(10).getByRole('button')).toBeFocused()
   const shown = await cards.evaluateAll((list) => list.map((card) => [card.querySelector('h3').textContent, card.textContent.match(/Rs [\d,.]*\d/)[0], card.querySelector('img')?.src.match(/assets\/.+?(?=-960)|uploads\/.+/)[0].replace(/^\w+\//, '') ?? '']))
   const saved = dishes.map((dish) => [dish.dish_name, `Rs ${(dish.price_paisa / 100).toLocaleString('en-US')}`, dish.photo])
   expect(shown.map(String).sort()).toEqual(saved.map(String).sort())
@@ -204,6 +208,22 @@ test('the contact form waits for its script, so nothing typed is lost or put int
   await expect(page.getByText('Enter your email.')).toBeVisible()
   await expect(name).toHaveValue('Sana Malik')
   await expect(page).toHaveURL(/\/contact$/)
+})
+
+test('the places, the calculator and the four steps wait for their script too, so no choice is lost', async ({ page }) => {
+  let release
+  const held = new Promise((done) => { release = done })
+  await page.route('**/assets/*.js', async (route) => { await held; await route.continue() })
+  await page.goto('/', { waitUntil: 'commit' })
+  await expect(page.getByLabel('City')).toBeDisabled()
+  await expect(page.getByRole('textbox', { name: 'Selling price' })).toBeDisabled()
+  await expect(page.getByRole('button', { name: /^Know what you earned/ })).toBeDisabled()
+  release()
+  await page.getByLabel('City').selectOption('Lahore')
+  await expect(page.getByLabel('Area or village')).toBeEnabled()
+  await page.getByRole('textbox', { name: 'Selling price' }).fill('500')
+  await expect(page.getByText('Rs 235').first()).toBeVisible()
+  await expect(page.getByLabel('City')).toHaveValue('lahore')
 })
 
 test('people log in and register as a customer or as a kitchen manager, and the footer leads there', async ({ page }) => {

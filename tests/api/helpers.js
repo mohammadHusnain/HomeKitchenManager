@@ -31,11 +31,13 @@ export const { address, newBrowser } = startApp()
 export const cookieOf = (browser) => browser.jar.getCookies({ path: '/', domain: '127.0.0.1', secure: false, script: false }).toValueString()
 
 let count = 0
-/** Signs up a new owner and returns their logged-in browser and kitchen. */
+/** Signs up a new owner, logs in and returns their browser and kitchen. */
 export async function newOwner(kitchen_name = 'Test Kitchen') {
   count += 1
   const browser = newBrowser()
-  const { body } = await browser.post('/api/auth/signup').send({ owner_name: 'Test Owner', kitchen_name, place: 'shahkot/shahkot-city', email: `owner${count}@example.com`, password }).expect(201)
+  const email = `owner${count}@example.com`
+  await browser.post('/api/auth/signup').send({ owner_name: 'Test Owner', kitchen_name, place: 'shahkot/shahkot-city', email, password }).expect(201)
+  const { body } = await browser.post('/api/auth/login').send({ email, password }).expect(200)
   return Object.assign(browser, { user: body.user, kitchen: body.kitchen })
 }
 

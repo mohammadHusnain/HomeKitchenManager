@@ -1,4 +1,5 @@
 import { Plus } from 'lucide-react'
+import { Reveal } from './Reveal.jsx'
 
 const questions = {
   cost: ['Does it cost anything?', 'No. The Free plan costs nothing, and the Pro plan is a demonstration that takes no money.'],
@@ -12,7 +13,7 @@ const questions = {
 /** A list of questions that open one by one. It works without JavaScript. */
 export function Questions({ names }) {
   return (
-    <div className="border-t border-control">
+    <Reveal stagger className="border-t border-control">
       {names.map((name) => {
         const [title, answer] = questions[name]
         return (
@@ -25,6 +26,6 @@ export function Questions({ names }) {
           </details>
         )
       })}
-    </div>
+    </Reveal>
   )
 }

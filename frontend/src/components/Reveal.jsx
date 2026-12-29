@@ -3,10 +3,11 @@ import { cx } from '../lib/cx.js'
 
 /**
  * Lifts its content into place once, when it scrolls into view. With `stagger`, its children come one after the other.
- * The content is visible by default. Only a running script hides it, and only while it is below the screen.
+ * `listRef` is for a parent that needs the element. The content is visible by default. Only a running script hides it, and only while it is below the screen.
  */
-export function Reveal({ as: Tag = 'div', stagger = false, className, children, ...rest }) {
-  const box = useRef(null)
+export function Reveal({ as: Tag = 'div', stagger = false, listRef, className, children, ...rest }) {
+  const own = useRef(null)
+  const box = listRef ?? own
   useEffect(() => {
     const element = box.current
     const staysStill = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -23,7 +24,7 @@ export function Reveal({ as: Tag = 'div', stagger = false, className, children, 
       observer.disconnect()
       delete element.dataset.reveal
     }
-  }, [])
+  }, [box])
   return <Tag ref={box} className={cx(stagger && 'stagger', className)} {...rest}>{children}</Tag>
 }
 

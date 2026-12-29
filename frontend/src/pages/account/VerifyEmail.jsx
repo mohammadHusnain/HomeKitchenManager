@@ -5,6 +5,7 @@ import { TextLink } from '../../components/TextLink.jsx'
 import { api } from '../../lib/api.js'
 import { useAction } from '../../lib/queries.js'
 import { AccountPage } from '../AccountPage.jsx'
+import { Pot } from './scenes.jsx'
 
 /**
  * Opened from the email. The token is behind the "#" in the address.
@@ -15,7 +16,7 @@ export default function VerifyEmail() {
   const [problem, setProblem] = useState(token ? '' : 'This link is not complete. Please open the whole link from the email.')
   const verify = useAction(() => api.post('/auth/verify-email', { token }), { onFail: (error) => setProblem(error.message) })
   return (
-    <AccountPage side="Almost at the table" sideLook="bg-latte" plate="dal" title={verify.isSuccess ? 'Your email is confirmed' : 'Confirm your email'} text={verify.isSuccess ? 'You can log in and order now.' : 'One click, and your account is ready.'} after={<>Need a new link? <TextLink to="/login">Log in</TextLink> and we offer you one.</>}>
+    <AccountPage side="Almost at the table" sideLook="bg-latte" scene={<Pot plate="dal" open={verify.isSuccess ? 3 : 1} isStuck={Boolean(problem)} />} title={verify.isSuccess ? 'Your email is confirmed' : 'Confirm your email'} text={verify.isSuccess ? 'You can log in and order now.' : 'One click, and your account is ready.'} after={<>Need a new link? <TextLink to="/login">Log in</TextLink> and we offer you one.</>}>
       <div className="flex flex-col gap-4">
         {problem && <Alert tone="bad">{problem}</Alert>}
         {verify.isSuccess

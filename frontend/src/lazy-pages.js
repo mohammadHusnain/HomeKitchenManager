@@ -74,6 +74,10 @@ downloads.push({
   load: async () => (await import('./lib/queries.js')).startFirstRequest(window.location.pathname),
 })
 
+/** Registering and logging in follow each other, so one page fetches the others in advance. */
+const accountPages = ['/login', '/join', '/signup']
+export const downloadAccountPages = () => Promise.all(accountPages.map(downloadFirstPage)).catch(() => {})
+
 /**
  * Downloads everything that the first page needs, at the same time.
  * Without this, the page would wait for its layout, and the layout for its own frame.
