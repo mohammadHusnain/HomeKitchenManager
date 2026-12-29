@@ -64,9 +64,10 @@ export default function Login() {
     >
       {made && (
         <div ref={moveFocusHere} tabIndex={-1} className="mb-6 outline-none">
-          {made.role === 'customer'
+          {made.role === 'kitchen' && <Alert tone="good" title={`${made.name} is ready`}>Log in to add your first dish.</Alert>}
+          {made.role === 'customer' && (made.needsLink
             ? <CheckEmail title={`Your account is made, ${made.name.split(' ')[0]}`} email={made.email} hasFailed={made.hasFailed} />
-            : <Alert tone="good" title={`${made.name} is ready`}>Log in to add your first dish.</Alert>}
+            : <Alert tone="good" title={`Your account is made, ${made.name.split(' ')[0]}`}>Log in to order your first meal.</Alert>)}
         </div>
       )}
       <RoleChoice legend="Log in as" value={role} links={{ customer: '/login?as=customer', kitchen: '/login?as=kitchen' }} state={{ from: wanted }} />

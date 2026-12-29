@@ -1,6 +1,6 @@
 // Limits against guessing and flooding (D65). This file starts the app with its limits switched on.
 import { expect, test } from 'vitest'
-import { mailsTo, expectError, password, startApp, tokenIn } from './helpers.js'
+import { expectError, password, startApp } from './helpers.js'
 
 const { newBrowser } = startApp({ hasLimits: true })
 const answers = async (count, send) => {
@@ -14,7 +14,6 @@ test('the old password of a customer cannot be guessed through an open login', a
   const email = 'open@example.com'
   const customer = newBrowser()
   await customer.post('/api/auth/register').send({ name: 'Hina', email, password, password_again: password }).expect(201)
-  await customer.post('/api/auth/verify-email').send({ token: tokenIn(mailsTo(email)[0]) }).expect(200)
   await customer.post('/api/auth/login').send({ email, password }).expect(200)
   const change = (old_password) => customer.put('/api/customer/password').send({ old_password, password: 'a new sentence', password_again: 'a new sentence' })
   expect(await answers(10, (index) => change(`guess ${index}`))).toEqual(Array(10).fill(400))

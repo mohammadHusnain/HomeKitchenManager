@@ -22,7 +22,7 @@ export default function Join() {
   const form = useForm({
     schema: registerSchema,
     initial: { name: '', email: '', password: '', password_again: '' },
-    send: (account) => api.post('/auth/register', account).then(({ result }) => ({ role: 'customer', name: account.name, email: account.email, hasFailed: result === 'email_failed' })),
+    send: (account) => api.post('/auth/register', account).then(({ result }) => ({ role: 'customer', name: account.name, email: account.email, needsLink: result !== 'ready', hasFailed: result === 'email_failed' })),
     onDone: (made) => navigate('/login?as=customer', { replace: true, viewTransition: true, state: { from, made } }),
   })
   if (me.data) return <Navigate to={from ?? homeOf(me.data)} replace />
@@ -41,7 +41,7 @@ export default function Join() {
       <form onSubmit={form.submit} noValidate className="flex flex-col gap-4">
         {form.failure && <Alert tone="bad">{form.failure}</Alert>}
         <Field label="Your name" done={done.name} error={form.errors.name}><Input autoComplete="name" {...form.field('name')} /></Field>
-        <Field label="Email" done={done.email} help="We send you a link to confirm it." error={form.errors.email}><Input type="email" autoComplete="email" {...form.field('email')} /></Field>
+        <Field label="Email" done={done.email} error={form.errors.email}><Input type="email" autoComplete="email" {...form.field('email')} /></Field>
         <Field label="Password" done={done.password} help="At least 8 characters. A short sentence is easy to remember." error={form.errors.password}><PasswordInput autoComplete="new-password" {...form.field('password')} /></Field>
         <Field label="Password again" done={done.password_again} error={form.errors.password_again}><PasswordInput autoComplete="new-password" {...form.field('password_again')} /></Field>
         <Button type="submit" size="large" loading={form.isSending} loadingText="Creating your account…">Create account</Button>

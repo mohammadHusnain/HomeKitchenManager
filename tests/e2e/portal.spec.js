@@ -32,7 +32,6 @@ async function newCustomer(page, name = 'Sana Malik') {
     return answer.json()
   }
   await post('/auth/register', { name, email, password, password_again: password })
-  await post('/auth/verify-email', { token: (await linkIn(email)).split('#')[1] })
   await post('/auth/login', { email, password })
   return { email, post }
 }
@@ -43,7 +42,7 @@ const write = async (page, text) => {
   await page.getByRole('button', { name: 'Send', exact: true }).click()
 }
 
-test('a new customer registers, confirms the email, logs in and changes a forgotten password', async ({ page }) => {
+test('a new customer registers, comes to the login and gets in without an email', async ({ page }) => {
   test.setTimeout(45_000)
   const errors = watchErrors(page)
   const email = newEmail()
@@ -60,14 +59,38 @@ test('a new customer registers, confirms the email, logs in and changes a forgot
   await page.getByRole('button', { name: 'Create account' }).click()
   // The login page opens by itself and says what comes next.
   await expect(page.getByText('Your account is made, Maryam')).toBeVisible()
+  await expect(page.locator(':focus')).toContainText('Log in to order your first meal')
+  await expect(page.getByLabel('Email')).toHaveValue(email)
+  await expectGoodPage(page)
+  await firstLogin(page, password)
+  await expect(page.getByRole('heading', { name: 'Hello, Maryam' })).toBeVisible({ timeout: 20_000 })
+  expect(errors).toEqual([])
+})
+
+test('when the website asks for a confirmation, the pages explain it', async ({ page }) => {
+  // The confirmation is off on this server, so these two answers are the ones of a server that has it on. The API tests check that side.
+  const answer = (path, status, body) => page.route(`**/api/auth/${path}`, (route) => route.fulfill({ status, json: body }))
+  await answer('register', 201, { result: 'check_email' })
+  await answer('login', 403, { error: { code: 'EMAIL_NOT_VERIFIED', message: 'Please confirm your email first. Open the link that we sent you.', fields: {} } })
+  await page.goto('/join')
+  await page.getByLabel('Your name').fill('Maryam Javed')
+  await page.getByLabel('Email').fill(newEmail())
+  await page.getByLabel('Password', { exact: true }).fill(password)
+  await page.getByLabel('Password again').fill(password)
+  await page.getByRole('button', { name: 'Create account' }).click()
   await expect(page.locator(':focus')).toContainText('data/outbox')
   await expectGoodPage(page)
-
-  // Nobody gets in before the link was opened.
   await firstLogin(page, password)
   await expect(page.getByText('Please confirm your email first')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Send a new link' })).toBeVisible()
+})
 
+test('a customer confirms the email with the link and changes a forgotten password', async ({ page }) => {
+  test.setTimeout(45_000)
+  const errors = watchErrors(page)
+  const { email, post } = await newCustomer(page, 'Maryam Javed')
+  await post('/auth/resend-verification', { email })
+  await post('/auth/logout')
   const link = await linkIn(email)
   await page.goto(link)
   await expectGoodPage(page)

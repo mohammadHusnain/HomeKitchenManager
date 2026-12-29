@@ -36,7 +36,7 @@ Outside the portal: `/join`, `/verify-email`, `/forgot-password` and `/reset-pas
 2. **The cart is in the database.** It survives a reload and is the same on the phone and the computer.
 3. **The customer's total is only compared.** The backend calculates the total from today's prices. If the customer saw another one, nothing is ordered and the page shows the new total.
 4. **Sessions are rows in the database.** The cookie holds a random text, and the database holds only its hash. Logging out deletes the row, so a copied cookie stops working at once. A session lasts 7 days and gets a new cookie every day. Scripts never see a token, so there are no separate access and refresh tokens.
-5. **Real verification.** A new customer cannot log in until the link in the email was opened. Without mail settings, the email is saved as a file in `data/outbox`. It is never skipped.
+5. **Confirming the email is a setting, and it is off for now (D163).** A new customer registers, comes to the login page and can log in at once. With `EMAIL_CONFIRMATION=true` the first login needs the link from the email. The database never marks an email as confirmed when it was not.
 6. **Google login** uses the official OpenID Connect flow on the backend. The button appears only when a client ID is set.
 7. **A Google login never takes over a kitchen or admin account** with the same email.
 8. **Two sides in every conversation:** the customer and the staff. For an order the staff is the kitchen's owner, for support it is the admin. The admin does not read conversations about orders.

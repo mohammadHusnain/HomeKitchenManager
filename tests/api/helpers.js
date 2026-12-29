@@ -1,8 +1,9 @@
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import request from 'supertest'
 import { afterAll, expect } from 'vitest'
 import { createApp } from '../../backend/src/app.js'
+import { config } from '../../backend/src/config.js'
 import { closeDatabase, run } from '../../backend/src/db/connection.js'
 import { clock } from '../../backend/src/lib/clock.js'
 import { outbox } from '../../backend/src/lib/mail.js'
@@ -45,16 +46,16 @@ export async function newOwner(kitchen_name = 'Test Kitchen') {
 export const logInAgain = (browser) => browser.post('/api/auth/login').send({ email: browser.user.email, password }).expect(200)
 
 /** The emails to one address, the newest last. Without a mail server they are files. */
-export const mailsTo = (email) => readdirSync(outbox).sort().map((name) => readFileSync(join(outbox, name), 'utf8')).filter((text) => text.startsWith(`To: ${email}\n`))
+export const mailsTo = (email) => (existsSync(outbox) ? readdirSync(outbox) : []).sort().map((name) => readFileSync(join(outbox, name), 'utf8')).filter((text) => text.startsWith(`To: ${email}\n`))
 export const tokenIn = (mail) => mail.match(/#([\w-]+)/)[1]
 
-/** Makes a customer the way a person does: register, open the link in the email, log in. */
+/** Makes a customer the way a person does: register, open the link in the email if there is one, log in. */
 export async function newCustomer(name = 'Hina Tariq') {
   count += 1
   const email = `customer${count}@example.com`
   const browser = newBrowser()
   await browser.post('/api/auth/register').send({ name, email, password, password_again: password }).expect(201)
-  await browser.post('/api/auth/verify-email').send({ token: tokenIn(mailsTo(email).at(-1)) }).expect(200)
+  if (config.confirmsEmail) await browser.post('/api/auth/verify-email').send({ token: tokenIn(mailsTo(email).at(-1)) }).expect(200)
   const { body } = await browser.post('/api/auth/login').send({ email, password }).expect(200)
   return Object.assign(browser, { user: body.user })
 }
