@@ -92,6 +92,7 @@ async function saveCustomerAnswers(save, owner, admin, biryani) {
   const email = 'new-customer@example.com'
   await save(40, visitor.post('/api/auth/register').send({ name: 'Hina Tariq', email, password, password_again: password }))
   await save(41, visitor.post('/api/auth/resend-verification').send({ email }))
+  await vi.waitFor(() => expect(mailsTo(email)).toHaveLength(1))
   await save(42, visitor.post('/api/auth/verify-email').send({ token: tokenIn(mailsTo(email).at(-1)) }))
   await save(43, visitor.post('/api/auth/forgot-password').send({ email }))
   await vi.waitFor(() => expect(mailsTo(email)).toHaveLength(2))

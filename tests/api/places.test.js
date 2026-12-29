@@ -82,10 +82,10 @@ test('a kitchen from before there were places still takes orders, and only a fil
 
 describe('Only real email addresses', () => {
   const realFind = mailServers.find
-  afterEach(() => { mailServers.find = realFind; config.checksEmailDomain = false })
+  afterEach(() => { mailServers.find = realFind; config.checksEmailDomain = false; config.confirmsEmail = false })
   const join = (email) => newBrowser().post('/api/auth/register').send({ name: 'Hina', email, password, password_again: password })
   const start = (email) => newBrowser().post('/api/auth/signup').send({ owner_name: 'A', kitchen_name: 'K', place: 'shahkot/shahkot-city', email, password })
-  const answer = (result) => { config.checksEmailDomain = true; mailServers.find = vi.fn(async () => { if (result instanceof Error) throw result; return result }) }
+  const answer = (result) => { config.checksEmailDomain = true; config.confirmsEmail = true; mailServers.find = vi.fn(async () => { if (result instanceof Error) throw result; return result }) }
   const failure = (code) => Object.assign(new Error(code), { code })
 
   test.each([
@@ -106,7 +106,7 @@ describe('Only real email addresses', () => {
     answer([{ exchange: 'mail.riphah.example', priority: 10 }])
     await join('real.person@riphah.example').expect(201)
     expect(mailServers.find.mock.calls).toEqual([['riphah.example']])
-    // Without the link from the email, the right password does not open the account.
+    // With the confirmation on, the right password does not open the account before the link was opened.
     expect((await newBrowser().post('/api/auth/login').send({ email: 'real.person@riphah.example', password }).expect(403)).body.error.code).toBe('EMAIL_NOT_VERIFIED')
   })
   test('a public DNS server is asked only when the own one does not work', async () => {

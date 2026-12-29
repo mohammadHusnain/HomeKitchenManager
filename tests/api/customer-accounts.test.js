@@ -8,11 +8,36 @@ import { all, one, run } from '../../backend/src/db/connection.js'
 import { google } from '../../backend/src/services/google.js'
 import { expectError, mailsTo, newBrowser, newCustomer, newOwner, password, setTime, tokenIn } from './helpers.js'
 
-beforeEach(() => setTime('2026-12-28T09:00'))
+// These tests are about the links, so the confirmation is on. The first group below is the normal case.
+beforeEach(() => { setTime('2026-12-28T09:00'); config.confirmsEmail = true })
 
 const register = (values = {}) => newBrowser().post('/api/auth/register').send({ name: 'Hina Tariq', email: 'hina@example.com', password, password_again: password, ...values })
 const logIn = (email, secret = password) => newBrowser().post('/api/auth/login').send({ email, password: secret })
 const verify = (token) => newBrowser().post('/api/auth/verify-email').send({ token })
+
+describe('without the confirmation', () => {
+  beforeEach(() => { config.confirmsEmail = false })
+
+  test('a new customer logs in right after registering, and no email is sent', async () => {
+    const answer = await register({ email: 'quick@example.com' })
+    expect([answer.status, answer.body, answer.headers['set-cookie']]).toEqual([201, { result: 'ready' }, undefined])
+    expect(mailsTo('quick@example.com')).toEqual([])
+    expectError(await logIn('quick@example.com', 'a wrong password'), 401, 'WRONG_LOGIN')
+    expect((await logIn('quick@example.com').expect(200)).body.user.role).toBe('customer')
+    // Nobody has confirmed this email, and the database does not pretend it.
+    expect(one('SELECT email_verified_at FROM users WHERE email = ?', 'quick@example.com')).toMatchObject({ email_verified_at: null })
+  })
+
+  test('turning it on later asks these customers for the link too', async () => {
+    await register({ email: 'later@example.com' }).expect(201)
+    config.confirmsEmail = true
+    expectError(await logIn('later@example.com'), 403, 'EMAIL_NOT_VERIFIED')
+    await newBrowser().post('/api/auth/resend-verification').send({ email: 'later@example.com' }).expect(200)
+    await expect.poll(() => mailsTo('later@example.com').length).toBe(1)
+    await verify(tokenIn(mailsTo('later@example.com')[0])).expect(200)
+    await logIn('later@example.com').expect(200)
+  })
+})
 
 describe('email and password', () => {
   test('an account works only after the link in the email was opened, and the link works once', async () => {
@@ -216,6 +241,15 @@ describe('Google', () => {
     await comeBack({ sub: 'g-3', email: 'victim@example.com' })
     expectError(await logIn('victim@example.com', 'attacker password'), 401, 'WRONG_LOGIN')
     expectError(await verify(link), 400, 'LINK_NOT_VALID')
+
+    // Without the confirmation the stranger can even be logged in already. That login ends too.
+    config.confirmsEmail = false
+    await register({ email: 'victim2@example.com' }).expect(201)
+    const stranger2 = newBrowser()
+    await stranger2.post('/api/auth/login').send({ email: 'victim2@example.com', password }).expect(200)
+    await comeBack({ sub: 'g-6', email: 'victim2@example.com' })
+    expectError(await stranger2.get('/api/auth/me'), 401, 'NOT_LOGGED_IN')
+    expectError(await logIn('victim2@example.com'), 401, 'WRONG_LOGIN')
   })
 
   test('Google never opens an owner or admin account, nor one of another Google user', async () => {

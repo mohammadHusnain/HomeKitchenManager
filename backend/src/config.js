@@ -22,6 +22,8 @@ export const config = {
   siteUrl: (env.SITE_URL || `http://localhost:${isDev ? 5180 : port}`).replace(/\/+$/, ''),
   // Without a mail server, emails are saved as files in data/outbox.
   mail: { host: env.SMTP_HOST || null, port: Number(env.SMTP_PORT || 587), user: env.SMTP_USER || null, password: env.SMTP_PASSWORD || null, from: env.MAIL_FROM || env.SMTP_USER || 'Home Kitchen Manager <no-reply@homekitchen.test>' },
+  // Off: a new customer can log in right after registering. On: only after opening the link in an email. See D163.
+  confirmsEmail: env.EMAIL_CONFIRMATION === 'true',
   // Without a client ID there is no Google button.
   google: { clientId: env.GOOGLE_CLIENT_ID || null, clientSecret: env.GOOGLE_CLIENT_SECRET || null },
   // Asks the internet whether the part behind the @ can receive mail. The tests use made-up addresses.

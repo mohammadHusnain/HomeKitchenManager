@@ -1,4 +1,4 @@
-// How customers get an account: with a verified email and a password, or with Google.
+// How customers get an account: with an email and a password, or with Google.
 import bcrypt from 'bcryptjs'
 import { config } from '../config.js'
 import { transaction } from '../db/connection.js'
@@ -37,15 +37,16 @@ async function sendLink(user, purpose) {
 
 const failedToSend = (error) => console.error('An email could not be sent:', error.code ?? error.message)
 
-/** The account exists at once, but nobody can log in to it before the link in the email was opened. */
+/** The account exists at once. With `confirmsEmail`, nobody can log in to it before the link in the email was opened. */
 export async function register({ name, email, password }) {
-  if (config.isHttps && !config.mail.host) throw new AppError(503, 'EMAIL_OFF', 'New accounts cannot be made right now. This website cannot send emails yet.')
+  if (config.confirmsEmail && config.isHttps && !config.mail.host) throw new AppError(503, 'EMAIL_OFF', 'New accounts cannot be made right now. This website cannot send emails yet.')
   await mustBeRealEmail(email)
   const password_hash = await hashPassword(password)
   const user = transaction(() => {
     if (findUserByEmail(email)) throw emailTaken()
     return findUser(insertUser({ name, email, password_hash, role: 'customer', created_at: later(0) }))
   })
+  if (!config.confirmsEmail) return 'ready'
   try {
     await sendLink(user, 'verify')
     return 'check_email'
@@ -110,10 +111,12 @@ export const logInWithGoogle = (person) => transaction(() => {
   if (!sameEmail) return findUser(insertUser({ ...person, role: 'customer', email_verified_at: later(0), created_at: later(0) }))
   // Owners and the admin have more rights, and their email was never checked. Google must not open those accounts.
   if (sameEmail.role !== 'customer' || sameEmail.google_id) throw conflict('EMAIL_TAKEN', 'This email already belongs to another account. Log in with its password.')
-  // An unverified account may have been made by someone else. Its password must not open the real person's account.
+  // An unverified account may have been made by someone else. Neither its password nor its open logins may stay.
   if (!sameEmail.email_verified_at) {
     setPassword(sameEmail.id, null)
     deleteEmailTokensOf(sameEmail.id, 'verify')
+    deleteSessionsOf(sameEmail.id)
+    disconnect(sameEmail.id)
   }
   setVerified(sameEmail.id, later(0))
   setGoogle(sameEmail.id, person.google_id, person.picture_url)

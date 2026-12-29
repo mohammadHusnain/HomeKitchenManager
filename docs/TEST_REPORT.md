@@ -9,7 +9,7 @@ The final run was on 28 December 2026, after the last change to the code, on Win
 | Command | Result |
 | --- | --- |
 | `npm run lint` | No errors |
-| `npm test` | 476 pass, 0 fail |
+| `npm test` | 478 pass, 0 fail |
 | `npm run build` | Works, 4 public pages are written as ready HTML |
 | `npm run test:e2e` (Chromium, 1280 and 360 px) | 213 pass, 1 fail, 2 skipped on purpose. The failure was repaired and its tests pass now, see R9 |
 | `npm run test:browsers -- --project tablet --project edge-computer --project edge-phone` | 281 pass, 0 fail, 4 skipped on purpose. This was before D145 |
@@ -46,7 +46,7 @@ The full Chromium run of 200 tests ended with 198 pass and 2 skipped on purpose.
 
 | No. | What was tried | Actual | Status | Evidence |
 | --- | --- | --- | --- | --- |
-| R1 | Register as a customer | The login page opens by itself with the email filled in. It says that the link in the email comes first | Pass | `e2e/portal` |
+| R1 | Register as a customer | The login page opens by itself with the email filled in | Pass | `e2e/portal` |
 | R2 | Register a kitchen, also by keyboard only | The login page opens by itself, the focus is on the message, and the password is enough to get in | Pass | `api/accounts`, `e2e/journeys`, `e2e/keyboard` |
 | R3 | Ask for the dishes right after registering a kitchen, without a login | 401. Registering opens nothing | Pass | `api/accounts` |
 | R4 | Fill the forms, correct an answer, log in with a wrong password | Bowls come and go, the shop opens, the lid falls shut and opens again | Pass | `e2e/accounts` |
@@ -55,8 +55,11 @@ The full Chromium run of 200 tests ended with 198 pass and 2 skipped on purpose.
 | R7 | Choose a village on the map | A line leads there from the nearest kitchen | Pass | `e2e/places` |
 | R8 | Choose a city or type a price before the script of the page has loaded | Before, the choice was lost without a word (O8). Now the fields wait for the script | Fixed | `e2e/public` |
 | R9 | Press one of the four steps of the week before the script or the dishes have loaded | Before, the press was lost, or the page took another step by itself. Now the pressed step stays | Fixed | by hand with a slow script and slow data, `e2e/public` |
+| R10 | Register as a customer and log in at once, without any email (D163) | Works. Turning `EMAIL_CONFIRMATION` on later asks for the link again | Pass | `api/customer-accounts`, `e2e/portal` |
 
 The last full Chromium run (216 tests) had 213 pass, 2 skipped on purpose and 1 failure, which showed the problem in R9. After that repair all tests of the public pages, the places, the account pictures and the edge cases ran again on both sizes: 91 pass, 1 skipped, 0 fail. The other browser tests were **not run again** after it, because it changed only that one section. Tablet and Edge were **not run** after D159 to D162.
+
+After D163 all 478 unit and API tests pass, and the browser tests of the portal, the accounts, the four journeys and the keyboard pass on both sizes (50 of 50). The other browser tests were **not run again**.
 
 ### The customer portal of 28 December 2026
 
@@ -66,7 +69,7 @@ The portal changed the login, the orders and the database, so all automatic test
 
 | No. | What was tried | Actual | Status | Evidence |
 | --- | --- | --- | --- | --- |
-| K1 | Register, log in before the email was confirmed, open the link, log in | Refused first, then allowed. The link works once and for 24 hours | Pass | `api/customer-accounts`, `e2e/portal` |
+| K1 | With `EMAIL_CONFIRMATION=true`: register, log in before the email was confirmed, open the link, log in | Refused first, then allowed. The link works once and for 24 hours. Off for now, see R10 | Pass | `api/customer-accounts` |
 | K2 | Wrong email, short password, two different passwords, an email that is taken | A message beside the field | Pass | `api/customer-accounts`, `e2e/portal` |
 | K3 | Send `role: admin` or "already confirmed" with the registration | Ignored | Pass | `api/customer-accounts` |
 | K4 | Forgot the password | New password by link, for one hour. Every open login ends | Pass | the same |
