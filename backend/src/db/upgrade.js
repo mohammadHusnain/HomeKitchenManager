@@ -29,33 +29,52 @@ function rebuild(db, schema, tables) {
 /** Places came later than these tables. */
 function addPlaces(db) {
   for (const table of ['kitchens', 'orders', 'customer_addresses']) if (sqlOf(db, table)) addColumn(db, table, 'place', "TEXT NOT NULL DEFAULT ''")
-  if (sqlOf(db, 'kitchens')) addColumn(db, 'kitchens', 'delivery_km', 'INTEGER NOT NULL DEFAULT 10 CHECK (delivery_km > 0)')
+  if (sqlOf(db, 'kitchens')) {
+    addColumn(db, 'kitchens', 'delivery_km', 'INTEGER NOT NULL DEFAULT 10 CHECK (delivery_km > 0)')
+    addColumn(db, 'kitchens', 'address', "TEXT NOT NULL DEFAULT ''")
+  }
+}
+
+/** The history with names came later. What was known before is copied into it, and it says that the name is missing. */
+const copyHistory = `
+  INSERT INTO order_events (order_id, event, order_status, actor_role, reason, created_at)
+  SELECT order_id, status, status, 'system', 'From before the history had names.', created_at FROM order_status_history ORDER BY id`
+
+/** Which roles the database knows says how old it is: null (up to date), "customer-portal" or "riders" (what it does not have yet). */
+function missingPart(db) {
+  const users = sqlOf(db, 'users')
+  if (users === null) return null
+  if (!users.includes("'customer'")) return 'customer-portal'
+  return users.includes("'rider'") ? null : 'riders'
 }
 
 /** Creates the tables of a new database, or changes an older one. All of it happens, or nothing. */
 export function prepareDatabase(db, schema, file) {
-  const isOlder = () => {
-    const users = sqlOf(db, 'users')
-    return users !== null && !users.includes("'customer'")
-  }
-  if (isOlder()) {
-    const copy = file.replace(/\.db$/, '-before-customer-portal.db')
+  if (missingPart(db)) {
+    const copy = file.replace(/\.db$/, `-before-${missingPart(db)}.db`)
     if (!existsSync(copy)) db.prepare('VACUUM INTO ?').run(copy)
   }
   // While a table is replaced, the links to it must not be checked or renamed.
   db.exec('PRAGMA foreign_keys = OFF; PRAGMA legacy_alter_table = ON; BEGIN IMMEDIATE')
   try {
     addPlaces(db)
-    if (isOlder()) {
+    // Asked again, because now nobody else can write.
+    const missing = missingPart(db)
+    if (missing === 'customer-portal') {
       addColumn(db, 'dishes', 'photo', "TEXT NOT NULL DEFAULT ''")
       addColumn(db, 'kitchens', 'is_demo', 'INTEGER NOT NULL DEFAULT 0 CHECK (is_demo IN (0, 1))')
       rebuild(db, schema, { users: {}, orders: { reference: "'HK-' || upper(hex(randomblob(4)))" } })
       // The older version did not save when an order changed. Only its first moment is known.
       db.exec("INSERT INTO order_status_history (order_id, status, created_at) SELECT id, 'new', created_at FROM orders")
-      const broken = db.prepare('PRAGMA foreign_key_check').all()
-      if (broken.length > 0) throw new Error(`The database could not be brought up to date: ${broken.length} rows point to nothing.`)
+    } else if (missing === 'riders') {
+      rebuild(db, schema, { users: {}, orders: {}, conversations: {}, chat_messages: {} })
     } else {
       db.exec(schema)
+    }
+    if (missing) {
+      db.exec(copyHistory)
+      const broken = db.prepare('PRAGMA foreign_key_check').all()
+      if (broken.length > 0) throw new Error(`The database could not be brought up to date: ${broken.length} rows point to nothing.`)
     }
     db.exec('COMMIT')
   } catch (error) {

@@ -64,9 +64,11 @@ The code is in `shared/costing.js`. The test is in `tests/unit/costing.test.js`.
 
 **With more time, show the customer portal.** Log in as Hina in the private window and open one of her orders. Press **Write to the kitchen** and write something. In Ayesha's window, open **Messages**. The message is already there. Answer it, and watch "Sent" change to "Read".
 
+**To show a delivery.** Log in as `rider.shahkot@homekitchen.test` in a third window and press **Available**. In Ayesha's window press **Mark ready** on Hina's order. The rider is asked at once. Accept it, allow the location, and show Hina's window: the rider is on the map.
+
 **If something fails:** play the film on the front page. It tells the same story in 12 seconds.
 
-## 56 questions and answers
+## 62 questions and answers
 
 ### The idea
 
@@ -247,9 +249,29 @@ They can ask the cook in a conversation. The website does not change a price by 
 **55. How do you keep the number of requests small?**
 Each page asks only for what it shows. The numbers in the menu are one small request. While the live connection is open, nothing is asked on a timer. A test counts the requests of every page.
 
+### Riders
+
+**56. Who decides which rider gets an order?**
+The backend. It takes the city of the customer's address and asks the one rider of that city, if they are available and have room. If not, the order waits and says why. See `problemOf` in `backend/src/services/deliveries.js`.
+
+**57. Two kitchens press "ready" at the same moment, and the rider has room for one. What happens?**
+Each press is one transaction, so the database handles them one after the other. The first is given to the rider. The second sees a full bag and waits.
+
+**58. How does the customer see the rider on the map?**
+The rider's browser reads the GPS and sends the place to the backend. The backend looks up who waits for this rider and tells only them. The place is deleted when the last delivery is over.
+
+**59. Can a rider be followed in their free time?**
+No. Without an accepted delivery the page does not ask the GPS, and the backend would refuse the place.
+
+**60. How do you make sure that nobody skips a step?**
+All allowed steps are in one table in `shared/delivery.js`. The pages use it to show buttons, and the backend uses it to refuse everything else. A test tries every step that is not in the table.
+
+**61. Why is the arrival time so rough?**
+We know only the straight distance and no roads. So the page shows a span of minutes, says that it is a guess, and shows nothing when the place is old.
+
 ### Working method
 
-**56. Did you use AI?**
+**62. Did you use AI?**
 Yes. See [AI_USE.md](AI_USE.md). Say honestly what it did and what you did. Then show a part that you changed yourself, and explain it.
 
 ## Small changes to practice

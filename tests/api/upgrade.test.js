@@ -78,3 +78,32 @@ test('when something goes wrong, the old database stays as it was', () => {
   expect(existsSync(copy)).toBe(true)
   db.close()
 })
+
+test('a database from before the riders keeps every row, and its messages and history go on', () => {
+  const file = join(process.env.DATA_DIR, 'portal.db')
+  const db = new DatabaseSync(file)
+  // The file is the schema as it was then.
+  db.exec(readFileSync('tests/api/schema-before-riders.sql', 'utf8'))
+  db.exec(`
+    INSERT INTO users (id, name, email, role) VALUES (1, 'Ayesha', 'a@example.com', 'owner'), (2, 'Hina', 'h@example.com', 'customer');
+    INSERT INTO kitchens (id, owner_id, name, slug) VALUES (1, 1, 'K', 'k');
+    INSERT INTO orders (id, kitchen_id, tracking_code, reference, customer_id, customer_name, phone, address, delivery_date, status, delivery_fee_paisa, total_paisa, created_at) VALUES (7, 1, 'c', 'HK-1', 2, 'Hina', '+92', 'Street', '2026-12-30', 'ready', 0, 100, '2026-12-28T05:00:00.000Z');
+    INSERT INTO order_status_history (order_id, status, created_at) VALUES (7, 'new', '2026-12-28T05:00:00.000Z'), (7, 'ready', '2026-12-28T06:00:00.000Z');
+    INSERT INTO conversations (id, kind, customer_id, kitchen_id, order_id) VALUES (3, 'order', 2, 1, 7);
+    INSERT INTO chat_messages (conversation_id, sender_id, side, client_id, body, created_at) VALUES (3, 2, 'customer', 'client-1', 'Salam', '2026-12-28T05:00:00.000Z');`)
+  prepareDatabase(db, schema, file)
+  expect(existsSync(join(process.env.DATA_DIR, 'portal-before-riders.db'))).toBe(true)
+  expect(db.prepare('SELECT status, reference FROM orders').get()).toMatchObject({ status: 'ready', reference: 'HK-1' })
+  expect(db.prepare('SELECT m.body, c.order_id FROM chat_messages m JOIN conversations c ON c.id = m.conversation_id').get()).toMatchObject({ body: 'Salam', order_id: 7 })
+  expect(db.prepare('SELECT event, actor_role, created_at FROM order_events ORDER BY id').all()).toMatchObject([{ event: 'new', actor_role: 'system' }, { event: 'ready', created_at: '2026-12-28T06:00:00.000Z' }])
+  db.exec("UPDATE orders SET status = 'failed'; INSERT INTO users (id, name, email, role) VALUES (3, 'R', 'r@example.com', 'rider'); INSERT INTO riders (user_id, city) VALUES (3, 'shahkot')")
+
+  const fresh = new DatabaseSync(':memory:')
+  prepareDatabase(fresh, schema, ':memory:')
+  expect(sqlOf(db).map((row) => row.name)).toEqual(sqlOf(fresh).map((row) => row.name))
+  const after = sqlOf(db)
+  prepareDatabase(db, schema, file)
+  expect(sqlOf(db)).toEqual(after)
+  expect(db.prepare('SELECT COUNT(*) AS count FROM order_events').get().count).toBe(2)
+  db.close(); fresh.close()
+})

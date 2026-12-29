@@ -166,7 +166,7 @@ test('from the menu to a delivered order, live on both sides', async ({ page, br
   const drawer = owner.getByRole('dialog')
   await expect(drawer.getByText('Please call first.')).toBeVisible()
   const now = page.locator('[aria-current="step"]')
-  for (const [step, status] of [['Accept', 'Confirmed'], ['Start cooking', 'Preparing'], ['Mark ready', 'Ready'], ['Send out', 'On the way']]) {
+  for (const [step, status] of [['Accept', 'Confirmed'], ['Start cooking', 'Preparing'], ['Mark ready', 'Ready'], ['Deliver it myself', 'On the way']]) {
     await drawer.getByRole('button', { name: step }).click()
     await expect(now).toContainText(status)
   }

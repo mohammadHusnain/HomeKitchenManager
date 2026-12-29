@@ -6,8 +6,16 @@ import { outbox } from './lib/mail.js'
 import { credentialsFile } from './lib/secrets.js'
 import { attachLive } from './live/server.js'
 import { ensureAdmin } from './services/accounts.js'
+import { releaseUnanswered } from './services/deliveries.js'
+import { renewDemoMenus } from './services/menu.js'
+import { ensureRiders } from './services/riders.js'
 
 if (ensureAdmin()) console.log(`An admin account was created. Its password is in ${credentialsFile}`)
+if (ensureRiders()) console.log(`Every city has its rider now. The passwords are in ${credentialsFile}`)
+
+renewDemoMenus()
+setInterval(renewDemoMenus, 60 * 60 * 1000).unref()
+setInterval(releaseUnanswered, 60 * 1000).unref()
 
 if (!config.isDev && !isBuilt()) console.log('The pages are not built yet. Stop with Ctrl+C, run "npm run build" and start again.')
 

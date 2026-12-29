@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { beforeAll, expect, test, vi } from 'vitest'
 import { config } from '../../backend/src/config.js'
-import { addBiryani, addToMenu, dishOf, mailsTo, moveTo, newAdmin, newBrowser, newCustomer, newOrder, newOwner, orderOf, password, setTime, tokenIn } from './helpers.js'
+import { addBiryani, addToMenu, dishOf, mailsTo, moveTo, newAdmin, newBrowser, newCustomer, newOrder, newOwner, newRider, orderOf, password, setTime, tokenIn } from './helpers.js'
 
 const contract = readFileSync('docs/API_CONTRACT.md', 'utf8')
 const sections = contract.split(/^### (?=\d+\. )/m).slice(1).map((text) => {
@@ -83,6 +83,7 @@ beforeAll(async () => {
   await save(36, admin.get('/api/admin/messages'))
   await save(37, admin.get('/api/admin/kitchens'))
   await saveCustomerAnswers(save, owner, admin, biryani)
+  await saveRiderAnswers(save, owner, admin, biryani)
   await save(38, admin.patch(`/api/admin/kitchens/${owner.kitchen.id}/active`).send({ is_active: false }))
 })
 
@@ -144,7 +145,28 @@ async function saveCustomerAnswers(save, owner, admin, biryani) {
   await save(64, customer.put('/api/customer/password').send({ old_password: password, password: 'another sentence', password_again: 'another sentence' }))
 }
 
-test('the contract holds 74 operations', () => expect(sections.map((section) => section.number).sort((a, b) => a - b)).toEqual(Array.from({ length: 74 }, (_, index) => index + 1)))
+/** One order from the kitchen to the door, with its rider. */
+async function saveRiderAnswers(save, owner, admin, biryani) {
+  const rider = await newRider()
+  await save(76, rider.state('available'))
+  const order = await newOrder(owner, [[await addToMenu(owner, biryani, '2027-01-04'), 1]], '2027-01-04')
+  await moveTo(owner, order, 'ready')
+  const at = `/api/admin/deliveries/${order.reference}`
+  await save(86, admin.post(`${at}/assign`).send({ rider_id: rider.user.id }))
+  await save(80, rider.move(order, 'accepted'))
+  await save(77, rider.post('/api/rider/location').send({ lat: 31.571, lng: 73.483, accuracy_m: 12 }))
+  await save(75, rider.get('/api/rider/me'))
+  await save(78, rider.get('/api/rider/deliveries'))
+  await save(79, rider.get(`/api/rider/deliveries/${order.reference}`))
+  await save(82, admin.get('/api/admin/riders'))
+  await save(84, admin.get('/api/admin/deliveries'))
+  await save(85, admin.get(at))
+  await save(87, admin.post(`${at}/status`).send({ status: 'pending', reason: 'The rider is ill.' }))
+  await save(83, admin.put(`/api/admin/riders/${rider.user.id}`).send({ name: 'Bilal Ahmed', phone: '03001234567', city: 'shahkot', state: 'available', capacity: 3, is_active: true }))
+  await save(81, rider.put('/api/rider/password').send({ old_password: password, password: 'another sentence', password_again: 'another sentence' }))
+}
+
+test('the contract holds 87 operations', () => expect(sections.map((section) => section.number).sort((a, b) => a - b)).toEqual(Array.from({ length: 87 }, (_, index) => index + 1)))
 
 test.each(sections)('$name answers as the contract says', ({ number, status, example }) => {
   expect(answers[number].status).toBe(status)

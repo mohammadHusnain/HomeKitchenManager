@@ -74,7 +74,7 @@ describe('strange texts', () => {
     expectError(await newBrowser().get(`/api/public/kitchens/${encodeURIComponent(everything)}/menu`), 404, 'KITCHEN_NOT_FOUND')
     expectError(await owner.get('/api/orders').query({ date: everything }), 400, 'VALIDATION_FAILED')
     expectError(await owner.get('/api/orders').query({ status: everything }), 400, 'VALIDATION_FAILED')
-    expect(all("SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")).toHaveLength(17)
+    expect(all("SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")).toHaveLength(20)
   })
 })
 

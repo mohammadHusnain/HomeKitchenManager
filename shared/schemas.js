@@ -3,7 +3,8 @@
 import { z } from 'zod'
 import { isRealDate } from './dates.js'
 import { dishPhotos } from './photos.js'
-import { deliveryDistances, isArea, isPlace } from './places.js'
+import { deliveryStatuses } from './delivery.js'
+import { cities, deliveryDistances, isArea, isPlace } from './places.js'
 
 // Zod can build faster checks with eval, which our security headers forbid. These checks are small, so it is not needed.
 z.config({ jitless: true })
@@ -72,6 +73,7 @@ export const kitchenSchema = z.object({
   name: name('Enter a name for your kitchen.'),
   phone: z.union([z.literal(''), phone], { error: phoneMessage }),
   place: area,
+  address: optionalText(200).default(''),
   delivery_km: z.literal(deliveryDistances, { error: 'Choose a distance from the list.' }),
   delivery_fee_paisa: money,
   closing_time: z.string({ error: 'Choose a time.' }).regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Choose a time.'),
@@ -129,9 +131,10 @@ export const orderSchema = customerSchema.extend({
     .min(1, 'Choose at least one dish.').max(30, 'Choose 30 dishes or fewer.')
     .superRefine((rows, context) => noRepeats(rows, 'menu_item_id', 'This dish is already in the order.', context)),
 })
-const statuses = ['new', 'accepted', 'cooking', 'ready', 'on_the_way', 'delivered', 'rejected', 'cancelled']
+const statuses = ['new', 'accepted', 'cooking', 'ready', 'on_the_way', 'delivered', 'rejected', 'cancelled', 'failed', 'returned']
+const reason = optionalText(300).default('')
 export const orderFilterSchema = z.object({ date: date.optional(), status: oneOf(statuses, 'Choose a status.').optional() })
-export const statusSchema = z.object({ status: oneOf(statuses.slice(1), 'Choose a status.') })
+export const statusSchema = z.object({ status: oneOf(statuses.slice(1), 'Choose a status.'), reason })
 export const paymentSchema = z.object({ payment_status: oneOf(['paid', 'unpaid'], 'Choose paid or unpaid.') })
 
 // Contact and admin
@@ -166,7 +169,8 @@ export const kitchensSchema = z.object({ search: optionalText(80).default(''), p
 export const conversationSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('support') }),
   z.object({ kind: z.literal('kitchen'), kitchen_slug: z.string({ error: 'Choose a kitchen.' }).max(100, 'Choose a kitchen.') }),
-  z.object({ kind: z.literal('order'), order_reference: z.string({ error: 'Choose an order.' }).max(20, 'Choose an order.') }),
+  // About one order: the customer and the kitchen, or one of them and the rider.
+  ...['order', 'customer_rider', 'kitchen_rider'].map((kind) => z.object({ kind: z.literal(kind), order_reference: z.string({ error: 'Choose an order.' }).max(20, 'Choose an order.') })),
 ], { error: 'Choose support, a kitchen or an order.' })
 export const messageSchema = z.object({
   body: text(2000, 'Write a message.'),
@@ -174,6 +178,21 @@ export const messageSchema = z.object({
 })
 export const conversationIdSchema = z.object({ conversation_id: id('Choose a conversation.') })
 export const readSchema = z.object({ message_id: id('Choose a message.') })
+
+// Riders and deliveries
+const states = ['available', 'busy', 'offline']
+export const stateSchema = z.object({ state: oneOf(states, 'Choose available, busy or offline.') })
+export const moveSchema = z.object({ status: oneOf(deliveryStatuses, 'Choose a step.'), reason })
+export const riderListSchema = z.object({ state: oneOf(['requests', 'active', 'completed', 'cancelled'], 'Choose a list.').default('active') })
+const position = (furthest) => z.number({ error: 'The place is not complete.' }).min(-furthest, 'This place does not exist.').max(furthest, 'This place does not exist.')
+export const locationSchema = z.object({ lat: position(90), lng: position(180), accuracy_m: z.number({ error: 'The place is not complete.' }).min(0).max(100_000).transform(Math.round) })
+const city = oneOf(cities.map((row) => row.id), 'Choose a city.')
+export const riderSchema = z.object({
+  name: name('Enter the name of the rider.'), phone: z.union([z.literal(''), phone], { error: phoneMessage }), city, swaps: yesOrNo.default(false),
+  state: stateSchema.shape.state, capacity: wholeNumber(1, 10, 'Enter a whole number from 1 to 10.'), is_active: yesOrNo,
+})
+export const deliveryFilterSchema = z.object({ state: oneOf(['waiting', 'running', 'problems', 'finished'], 'Choose a list.').default('running'), city: z.union([z.literal(''), city]).default('') })
+export const assignSchema = z.object({ rider_id: id('Choose a rider.'), reason })
 
 /** Turns Zod's result into { field: 'message' }, with one message for each field. */
 export function fieldErrors(error) {

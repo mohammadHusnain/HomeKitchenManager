@@ -8,7 +8,7 @@ import { AppError } from './lib/errors.js'
 import { handleErrors } from './middleware/errors.js'
 import { addLimits } from './middleware/limits.js'
 import { sameOrigin } from './middleware/same-origin.js'
-import { requireAdmin, requireCustomer, requireLogin, requireOwner } from './middleware/session.js'
+import { requireAdmin, requireCustomer, requireLogin, requireOwner, requireRider } from './middleware/session.js'
 import { adminRoutes } from './routes/admin.js'
 import { auth } from './routes/auth.js'
 import { conversationRoutes } from './routes/conversations.js'
@@ -16,6 +16,7 @@ import { customerRoutes } from './routes/customer.js'
 import { notificationRoutes } from './routes/notifications.js'
 import { dishRoutes, ingredientRoutes, kitchenRoutes, menuRoutes, orderRoutes, reportRoutes } from './routes/owner.js'
 import { open } from './routes/public.js'
+import { riderRoutes } from './routes/rider.js'
 import { uploads } from './services/photos.js'
 
 /** Which files, scripts and pages the browser may use: only our own. */
@@ -66,6 +67,7 @@ export function createApp({ hasLimits = true } = {}) {
   app.use('/api/kitchen', requireOwner, kitchenRoutes)
   app.use('/api/admin', requireAdmin, adminRoutes)
   app.use('/api/customer', requireCustomer, customerRoutes)
+  app.use('/api/rider', requireRider, riderRoutes)
   app.use('/api/conversations', requireLogin, conversationRoutes)
   app.use('/api/notifications', requireLogin, notificationRoutes)
   app.use('/api', () => { throw new AppError(404, 'NOT_FOUND', 'This address does not exist.') })

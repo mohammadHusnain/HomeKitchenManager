@@ -7,6 +7,8 @@ import { findOrderOfCustomer, listOpenOrdersOfCustomer, listOrderItems, listOrde
 import { conflict, notFound } from '../lib/errors.js'
 import { getCart } from './cart.js'
 import { highlights } from './catalog.js'
+import { trackingOf } from './deliveries.js'
+import { historyOf } from './order-events.js'
 import { cancelOrder, createOrder, view } from './ordering.js'
 import { rememberContact } from './profile.js'
 
@@ -27,7 +29,7 @@ function find(user, reference) {
 
 export function get(user, reference) {
   const order = find(user, reference)
-  return { ...view(order), customer_name: order.customer_name, phone: order.phone, area: placeName(order.place), address: order.address, instructions: order.instructions, history: listSteps(order.id) }
+  return { ...view(order), customer_name: order.customer_name, phone: order.phone, area: placeName(order.place), address: order.address, instructions: order.instructions, history: listSteps(order.id), events: historyOf(order.id, { forCustomer: true }), delivery: trackingOf(order.id) }
 }
 
 export function list(user, { state, before = Number.MAX_SAFE_INTEGER }) {
@@ -52,7 +54,7 @@ export const checkOut = (user, { seen_total_paisa, save_address, ...contact }) =
 })
 
 export const cancel = (user, reference) => transaction(() => {
-  cancelOrder(find(user, reference))
+  cancelOrder(find(user, reference), user)
   return get(user, reference)
 })
 

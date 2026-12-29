@@ -4,6 +4,8 @@ A website for people who cook at home and sell their food. The cook enters dishe
 
 This is a final year project. It runs on one computer. It never takes real payments, and all demo data is fictional.
 
+Each city has one **rider**. When a kitchen has food ready, the rider of that city is asked, brings it, and the customer follows them on the map. How this works is in [RIDERS.md](docs/RIDERS.md).
+
 Customers can order as a guest with the link of a kitchen. Or they make an account and use the **customer portal**: all kitchens in one menu, one cart, live tracking, and messages with any cook, before or after an order, and the support team.
 
 ## What you need
@@ -41,11 +43,22 @@ The quickest way is `npm run demo`. It opens the website with example data on <h
 | Sadia, Free plan | `sadia@example.com` | A kitchen in Faisalabad |
 | Rabia, Free plan | `rabia@example.com` | A kitchen in Lahore |
 | Hina, customer | `hina@example.com` | The customer portal, with old orders, one that is cooking and two conversations |
-| Admin | `admin@homekitchen.test` | All kitchens, the messages from the contact form, and the support conversations |
+| Riders | `rider.shahkot@homekitchen.test`, `rider.faisalabad@homekitchen.test`, `rider.lahore@homekitchen.test` | Accept and deliver orders of their own city, with map and messages |
+| Admin | `admin@homekitchen.test` | All kitchens, riders and deliveries, the messages from the contact form, and the support conversations |
 
 The menu that customers see is at <http://localhost:3000/k/ayeshas-kitchen>.
 
 The demo data is made around today's date. To get a fresh set, for example on the morning of a presentation, stop the website, delete the folder `data`, and run `npm run demo-data` again. **This deletes every account, dish and order.** The command refuses to run when a kitchen already exists, so it can never overwrite real work.
+
+The server makes the three rider accounts by itself, also in a database that is in use. Everybody uses the same login page.
+
+### A kitchen in every area
+
+`npm run sample-kitchens` puts one fictional kitchen with three dishes, prices and a menu into each of the 75 areas of Shahkot, Faisalabad and Lahore. It only adds, so it also works in a database that is in use, and running it again changes nothing.
+
+Every kitchen can log in as a kitchen manager. The email is the area and the city, such as `chak-44-rb.shahkot@example.com` or `gulberg.lahore@example.com`. All of them have the same password. It is in `data/demo-credentials.txt`.
+
+The menus of demo and sample kitchens renew themselves while the website runs, so there is always something to order for the next seven days. An order for a day closes the evening before, at 21:00 in the sample kitchens.
 
 ## Change the code
 
@@ -120,6 +133,7 @@ Both are off until you set them up. Copy `.env.example` to `.env`, fill in the l
 | You forgot a password | Press "Forgot your password?" on the login page. For demo accounts, look in `data/demo-credentials.txt` |
 | The email with the link does not arrive | Without mail settings it is a file in `data/outbox`. See "Real emails" above |
 | An error about `ws`, `nodemailer` or `leaflet` after an update | Run `npm install` once. The portal and the map need these packages |
+| The rider's place is not shown | Browsers give the place only on an address with `https`, or on `localhost`. A phone that opens the website of your computer over WiFi gets none. See the end of [RIDERS.md](docs/RIDERS.md) |
 | The reports of the demo kitchen are empty | The demo data is older than four weeks. Make a fresh set, as described above |
 
 ## Credits

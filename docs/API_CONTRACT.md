@@ -1,6 +1,6 @@
 # API contract
 
-74 operations and one WebSocket. The frontend and the backend both follow this file, and `tests/api/contract.test.js` compares every example with a real answer. If it turns out to be wrong, fix it here first and note why in [DECISIONS.md](DECISIONS.md).
+87 operations and one WebSocket. The frontend and the backend both follow this file, and `tests/api/contract.test.js` compares every example with a real answer. If it turns out to be wrong, fix it here first and note why in [DECISIONS.md](DECISIONS.md).
 
 All names, phone numbers and prices in the examples are fictional.
 
@@ -32,8 +32,8 @@ Each API below lists its own errors. These groups also apply, and are not repeat
 | Every POST, PUT and PATCH with a body | 400 | `BAD_JSON` | The request could not be read. |
 | Every POST, PUT and PATCH with a body | 413 | `TOO_LARGE` | This request is too large. |
 | Any other address | 404 | `NOT_FOUND` | This address does not exist. |
-| Logged in, Owner, Customer and Admin APIs | 401 | `NOT_LOGGED_IN` | Please log in to continue. |
-| Owner, Customer and Admin APIs | 403 | `NOT_ALLOWED` | Your account cannot open this page. |
+| Logged in, Owner, Customer, Rider and Admin APIs | 401 | `NOT_LOGGED_IN` | Please log in to continue. |
+| Owner, Customer, Rider and Admin APIs | 403 | `NOT_ALLOWED` | Your account cannot open this page. |
 
 `VALIDATION_FAILED` always has status 400 and the message "Please check the marked fields."
 
@@ -71,7 +71,7 @@ Each API below lists its own errors. These groups also apply, and are not repeat
   "user": { "id": 2, "name": "Ayesha Khan", "email": "ayesha@example.com", "role": "owner", "picture_url": "" },
   "kitchen": {
     "id": 1, "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "phone": "", "area": "Shahkot city", "place": "shahkot/shahkot-city", "delivery_km": 10,
-    "delivery_fee_paisa": 0, "closing_time": "21:00", "menu_theme": "aubergine", "plan": "free", "is_active": true
+    "delivery_fee_paisa": 0, "closing_time": "21:00", "menu_theme": "aubergine", "plan": "free", "is_active": true, "address": ""
   }
 }
 ```
@@ -132,7 +132,7 @@ Errors: common errors only.
   "user": { "id": 2, "name": "Ayesha Khan", "email": "ayesha@example.com", "role": "owner", "picture_url": "" },
   "kitchen": {
     "id": 1, "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "phone": "+923001234567", "area": "Shahkot city", "place": "shahkot/shahkot-city", "delivery_km": 10,
-    "delivery_fee_paisa": 10000, "closing_time": "21:00", "menu_theme": "coriander", "plan": "free", "is_active": true
+    "delivery_fee_paisa": 10000, "closing_time": "21:00", "menu_theme": "coriander", "plan": "free", "is_active": true, "address": ""
   }
 }
 ```
@@ -207,11 +207,11 @@ Prices or totals sent by the browser are ignored.
 ```json
 {
   "order": {
-    "tracking_code": "9f2c4e7a1b8d3f60a5c2e714", "reference": "HK-7K2M9QXA", "status": "new", "payment_status": "unpaid",
-    "delivery_date": "2026-12-29", "created_at": "2026-12-28T09:15:00.000Z",
-    "items": [{ "dish_name": "Chicken biryani", "quantity": 3, "price_paisa": 40000, "line_total_paisa": 120000 }],
-    "subtotal_paisa": 120000, "delivery_fee_paisa": 10000, "total_paisa": 130000, "can_cancel": true,
-    "kitchen": { "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "phone": "+923001234567", "menu_theme": "coriander" }
+    "tracking_code": "9f2c4e7a1b8d3f60a5c2e714", "reference": "HK-7K2M9QXA", "status": "new", "payment_status": "unpaid", "delivery_date": "2026-12-29",
+    "created_at": "2026-12-28T09:15:00.000Z",
+    "items": [{ "dish_name": "Chicken biryani", "quantity": 3, "price_paisa": 40000, "line_total_paisa": 120000 }], "subtotal_paisa": 120000, "delivery_fee_paisa": 10000,
+    "total_paisa": 130000, "can_cancel": true,
+    "kitchen": { "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "phone": "+923001234567", "menu_theme": "coriander" }, "delivery_status": null
   }
 }
 ```
@@ -242,11 +242,11 @@ Prices or totals sent by the browser are ignored.
 ```json
 {
   "order": {
-    "tracking_code": "9f2c4e7a1b8d3f60a5c2e714", "reference": "HK-7K2M9QXA", "status": "accepted", "payment_status": "unpaid",
-    "delivery_date": "2026-12-29", "created_at": "2026-12-28T09:15:00.000Z",
-    "items": [{ "dish_name": "Chicken biryani", "quantity": 3, "price_paisa": 40000, "line_total_paisa": 120000 }],
-    "subtotal_paisa": 120000, "delivery_fee_paisa": 10000, "total_paisa": 130000, "can_cancel": false,
-    "kitchen": { "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "phone": "+923001234567", "menu_theme": "coriander" }
+    "tracking_code": "9f2c4e7a1b8d3f60a5c2e714", "reference": "HK-7K2M9QXA", "status": "accepted", "payment_status": "unpaid", "delivery_date": "2026-12-29",
+    "created_at": "2026-12-28T09:15:00.000Z",
+    "items": [{ "dish_name": "Chicken biryani", "quantity": 3, "price_paisa": 40000, "line_total_paisa": 120000 }], "subtotal_paisa": 120000, "delivery_fee_paisa": 10000,
+    "total_paisa": 130000, "can_cancel": false,
+    "kitchen": { "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "phone": "+923001234567", "menu_theme": "coriander" }, "delivery_status": null
   }
 }
 ```
@@ -265,11 +265,11 @@ Prices or totals sent by the browser are ignored.
 ```json
 {
   "order": {
-    "tracking_code": "9f2c4e7a1b8d3f60a5c2e714", "reference": "HK-7K2M9QXA", "status": "cancelled", "payment_status": "unpaid",
-    "delivery_date": "2026-12-29", "created_at": "2026-12-28T09:15:00.000Z",
-    "items": [{ "dish_name": "Chicken biryani", "quantity": 3, "price_paisa": 40000, "line_total_paisa": 120000 }],
-    "subtotal_paisa": 120000, "delivery_fee_paisa": 10000, "total_paisa": 130000, "can_cancel": false,
-    "kitchen": { "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "phone": "+923001234567", "menu_theme": "coriander" }
+    "tracking_code": "9f2c4e7a1b8d3f60a5c2e714", "reference": "HK-7K2M9QXA", "status": "cancelled", "payment_status": "unpaid", "delivery_date": "2026-12-29",
+    "created_at": "2026-12-28T09:15:00.000Z",
+    "items": [{ "dish_name": "Chicken biryani", "quantity": 3, "price_paisa": 40000, "line_total_paisa": 120000 }], "subtotal_paisa": 120000, "delivery_fee_paisa": 10000,
+    "total_paisa": 130000, "can_cancel": false,
+    "kitchen": { "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "phone": "+923001234567", "menu_theme": "coriander" }, "delivery_status": null
   }
 }
 ```
@@ -696,20 +696,18 @@ An unknown, hidden or other kitchen's ingredient gives `VALIDATION_FAILED` with 
 | Query | Rule |
 | --- | --- |
 | `date` | Optional date. If missing, today and later (D46) |
-| `status` | Optional: `new`, `accepted`, `cooking`, `ready`, `on_the_way`, `delivered`, `rejected` or `cancelled` |
+| `status` | Optional: `new`, `accepted`, `cooking`, `ready`, `on_the_way`, `delivered`, `rejected`, `cancelled`, `failed` or `returned` |
 
 **Success: 200.** `days` counts accepted and cooking orders (D45), and does not change with the status filter. New orders come first, then the earliest delivery day, then the oldest order.
 
 ```json
 {
-  "days": [
-    { "date": "2026-12-29", "portions_to_cook": 12, "dishes": [{ "dish_name": "Chicken biryani", "portions": 12 }] }
-  ],
+  "days": [{ "date": "2026-12-29", "portions_to_cook": 12, "dishes": [{ "dish_name": "Chicken biryani", "portions": 12 }] }],
   "orders": [
     {
-      "id": 31, "reference": "HK-7K2M9QXA", "customer_name": "Bilal Ahmed", "phone": "+923011234567", "area": "Shahkot city", "delivery_date": "2026-12-29",
-      "status": "new", "payment_status": "unpaid", "portions": 3, "total_paisa": 130000,
-      "created_at": "2026-12-28T09:15:00.000Z", "next_statuses": ["accepted", "rejected"]
+      "id": 31, "reference": "HK-7K2M9QXA", "customer_name": "Bilal Ahmed", "phone": "+923011234567", "area": "Shahkot city", "delivery_date": "2026-12-29", "status": "new",
+      "payment_status": "unpaid", "portions": 3, "total_paisa": 130000, "created_at": "2026-12-28T09:15:00.000Z",
+      "next_statuses": ["accepted", "rejected"], "delivery_status": null, "rider_name": null
     }
   ]
 }
@@ -728,15 +726,22 @@ An unknown, hidden or other kitchen's ingredient gives `VALIDATION_FAILED` with 
 ```json
 {
   "order": {
-    "id": 31, "reference": "HK-7K2M9QXA", "tracking_code": "9f2c4e7a1b8d3f60a5c2e714", "has_account": true, "instructions": "Please ring twice.", "customer_name": "Bilal Ahmed", "phone": "+923011234567",
-    "area": "Shahkot city", "address": "House 12, Street 4", "delivery_date": "2026-12-29",
-    "status": "new", "payment_status": "unpaid", "created_at": "2026-12-28T09:15:00.000Z",
+    "id": 31, "reference": "HK-7K2M9QXA", "tracking_code": "9f2c4e7a1b8d3f60a5c2e714", "has_account": true, "instructions": "Please ring twice.",
+    "customer_name": "Bilal Ahmed", "phone": "+923011234567", "area": "Shahkot city", "address": "House 12, Street 4", "delivery_date": "2026-12-29", "status": "new",
+    "payment_status": "unpaid", "created_at": "2026-12-28T09:15:00.000Z",
     "items": [
-      { "id": 52, "dish_name": "Chicken biryani", "quantity": 3, "saved_price_paisa": 40000, "saved_cost_paisa": 26500, "line_total_paisa": 120000, "profit_paisa": 40500 }
+      {
+        "id": 52, "dish_name": "Chicken biryani", "quantity": 3, "saved_price_paisa": 40000, "saved_cost_paisa": 26500, "line_total_paisa": 120000, "profit_paisa": 40500
+      }
     ],
     "subtotal_paisa": 120000, "delivery_fee_paisa": 10000, "total_paisa": 130000,
     "next_statuses": ["accepted", "rejected"],
-    "history": [{ "status": "new", "created_at": "2026-12-28T09:15:00.000Z" }]
+    "history": [{ "status": "new", "created_at": "2026-12-28T09:15:00.000Z" }],
+    "events": [
+      { "id": 10, "event": "new", "reason": "", "created_at": "2026-12-29T04:00:00.000Z", "actor_name": null, "actor_role": "customer", "rider_name": null },
+      { "id": 11, "event": "accepted", "reason": "", "created_at": "2026-12-29T04:00:00.000Z", "actor_name": "Test Owner", "actor_role": "owner", "rider_name": null }
+    ],
+    "delivery": null
   }
 }
 ```
@@ -753,31 +758,43 @@ Another kitchen's order gives the same 404.
 
 | Field | Rule |
 | --- | --- |
-| `status` | `accepted`, `cooking`, `ready`, `on_the_way`, `delivered`, `rejected` or `cancelled` |
+| `status` | `accepted`, `cooking`, `ready`, `on_the_way`, `delivered`, `rejected`, `cancelled` or `returned` |
+| `reason` | Up to 300 characters. Required to cancel an order that is cooking or ready |
 
 | From | Allowed next |
 | --- | --- |
 | `new` | `accepted`, `rejected` |
 | `accepted` | `cooking`, `cancelled` |
-| `cooking` | `ready` |
-| `ready` | `on_the_way`, `delivered` |
-| `on_the_way` | `delivered` |
-| `delivered`, `rejected`, `cancelled` | None |
+| `cooking` | `ready`, `cancelled` |
+| `ready` | `on_the_way` and `delivered` (the kitchen brings it itself, or the customer picks it up), `cancelled` |
+| `ready`, after a rider accepted | `cancelled` |
+| `on_the_way` | `delivered`. None while a rider has it |
+| `failed`, while the rider brings it back | `returned` |
+| `delivered`, `rejected`, `cancelled`, `returned` | None |
+
+`ready` also asks the rider of the city (D168).
 
 **Success: 200.** The full order, as in `GET /orders/:id`.
 
 ```json
 {
   "order": {
-    "id": 31, "reference": "HK-7K2M9QXA", "tracking_code": "9f2c4e7a1b8d3f60a5c2e714", "has_account": true, "instructions": "Please ring twice.", "customer_name": "Bilal Ahmed", "phone": "+923011234567",
-    "area": "Shahkot city", "address": "House 12, Street 4", "delivery_date": "2026-12-29",
-    "status": "accepted", "payment_status": "unpaid", "created_at": "2026-12-28T09:15:00.000Z",
+    "id": 31, "reference": "HK-7K2M9QXA", "tracking_code": "9f2c4e7a1b8d3f60a5c2e714", "has_account": true, "instructions": "Please ring twice.",
+    "customer_name": "Bilal Ahmed", "phone": "+923011234567", "area": "Shahkot city", "address": "House 12, Street 4", "delivery_date": "2026-12-29", "status": "accepted",
+    "payment_status": "unpaid", "created_at": "2026-12-28T09:15:00.000Z",
     "items": [
-      { "id": 52, "dish_name": "Chicken biryani", "quantity": 3, "saved_price_paisa": 40000, "saved_cost_paisa": 26500, "line_total_paisa": 120000, "profit_paisa": 40500 }
+      {
+        "id": 52, "dish_name": "Chicken biryani", "quantity": 3, "saved_price_paisa": 40000, "saved_cost_paisa": 26500, "line_total_paisa": 120000, "profit_paisa": 40500
+      }
     ],
     "subtotal_paisa": 120000, "delivery_fee_paisa": 10000, "total_paisa": 130000,
     "next_statuses": ["cooking", "cancelled"],
-    "history": [{ "status": "new", "created_at": "2026-12-28T09:15:00.000Z" }, { "status": "accepted", "created_at": "2026-12-28T10:05:00.000Z" }]
+    "history": [{ "status": "new", "created_at": "2026-12-28T09:15:00.000Z" }, { "status": "accepted", "created_at": "2026-12-28T10:05:00.000Z" }],
+    "events": [
+      { "id": 10, "event": "new", "reason": "", "created_at": "2026-12-29T04:00:00.000Z", "actor_name": null, "actor_role": "customer", "rider_name": null },
+      { "id": 11, "event": "accepted", "reason": "", "created_at": "2026-12-29T04:00:00.000Z", "actor_name": "Test Owner", "actor_role": "owner", "rider_name": null }
+    ],
+    "delivery": null
   }
 }
 ```
@@ -803,15 +820,34 @@ The message names the order's real status and its allowed next steps.
 ```json
 {
   "order": {
-    "id": 31, "reference": "HK-7K2M9QXA", "tracking_code": "9f2c4e7a1b8d3f60a5c2e714", "has_account": true, "instructions": "Please ring twice.", "customer_name": "Bilal Ahmed", "phone": "+923011234567",
-    "area": "Shahkot city", "address": "House 12, Street 4", "delivery_date": "2026-12-29",
-    "status": "delivered", "payment_status": "paid", "created_at": "2026-12-28T09:15:00.000Z",
+    "id": 31, "reference": "HK-7K2M9QXA", "tracking_code": "9f2c4e7a1b8d3f60a5c2e714", "has_account": true, "instructions": "Please ring twice.",
+    "customer_name": "Bilal Ahmed", "phone": "+923011234567", "area": "Shahkot city", "address": "House 12, Street 4", "delivery_date": "2026-12-29", "status": "delivered",
+    "payment_status": "paid", "created_at": "2026-12-28T09:15:00.000Z",
     "items": [
-      { "id": 52, "dish_name": "Chicken biryani", "quantity": 3, "saved_price_paisa": 40000, "saved_cost_paisa": 26500, "line_total_paisa": 120000, "profit_paisa": 40500 }
+      {
+        "id": 52, "dish_name": "Chicken biryani", "quantity": 3, "saved_price_paisa": 40000, "saved_cost_paisa": 26500, "line_total_paisa": 120000, "profit_paisa": 40500
+      }
     ],
     "subtotal_paisa": 120000, "delivery_fee_paisa": 10000, "total_paisa": 130000,
     "next_statuses": [],
-    "history": [{ "status": "new", "created_at": "2026-12-28T09:15:00.000Z" }, { "status": "delivered", "created_at": "2026-12-28T10:05:00.000Z" }]
+    "history": [{ "status": "new", "created_at": "2026-12-28T09:15:00.000Z" }, { "status": "delivered", "created_at": "2026-12-28T10:05:00.000Z" }],
+    "events": [
+      { "id": 3, "event": "new", "reason": "", "created_at": "2026-12-29T04:00:00.000Z", "actor_name": null, "actor_role": "customer", "rider_name": null },
+      { "id": 4, "event": "accepted", "reason": "", "created_at": "2026-12-29T04:00:00.000Z", "actor_name": "Test Owner", "actor_role": "owner", "rider_name": null },
+      { "id": 5, "event": "cooking", "reason": "", "created_at": "2026-12-29T04:00:00.000Z", "actor_name": "Test Owner", "actor_role": "owner", "rider_name": null },
+      { "id": 6, "event": "ready", "reason": "", "created_at": "2026-12-29T04:00:00.000Z", "actor_name": "Test Owner", "actor_role": "owner", "rider_name": null },
+      {
+        "id": 7, "event": "rider_pending", "reason": "Shahkot has no rider.", "created_at": "2026-12-29T04:00:00.000Z", "actor_name": null, "actor_role": "system",
+        "rider_name": null
+      },
+      { "id": 8, "event": "self_delivery", "reason": "", "created_at": "2026-12-29T04:00:00.000Z", "actor_name": "Test Owner", "actor_role": "owner", "rider_name": null },
+      { "id": 9, "event": "delivered", "reason": "", "created_at": "2026-12-29T04:00:00.000Z", "actor_name": "Test Owner", "actor_role": "owner", "rider_name": null }
+    ],
+    "delivery": {
+      "status": "cancelled", "city": "Shahkot", "changed_at": "2026-12-29T04:00:00.000Z", "rider": null, "location": null,
+      "pickup": { "lat": 31.578, "lng": 73.477 },
+      "dropoff": { "lat": 31.578, "lng": 73.477 }
+    }
   }
 }
 ```
@@ -919,7 +955,7 @@ Total,40,16000.00,10600.00,5400.00,33.75
 {
   "kitchen": {
     "id": 1, "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "phone": "+923001234567", "area": "Shahkot city", "place": "shahkot/shahkot-city", "delivery_km": 10,
-    "delivery_fee_paisa": 10000, "closing_time": "21:00", "menu_theme": "coriander", "plan": "free", "is_active": true
+    "delivery_fee_paisa": 10000, "closing_time": "21:00", "menu_theme": "coriander", "plan": "free", "is_active": true, "address": ""
   },
   "usage": { "active_dishes": 6, "dish_limit": 10, "orders_this_month": 23, "order_limit": 50 }
 }
@@ -936,6 +972,7 @@ Errors: common errors only.
 | `name` | Required name |
 | `phone` | Phone, or empty |
 | `place` | Required. The id of an area in `shared/places.js`, such as `shahkot/chak-82-rb` |
+| `address` | Optional, up to 200 characters. Only a rider sees it |
 | `delivery_km` | 3, 5, 10, 15, 20 or 30. Customers farther away cannot order |
 | `delivery_fee_paisa` | Required money |
 | `closing_time` | `HH:MM`, from `00:00` to `23:59` |
@@ -949,7 +986,7 @@ Errors: common errors only.
 {
   "kitchen": {
     "id": 1, "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "phone": "+923001234567", "area": "Shahkot city", "place": "shahkot/shahkot-city", "delivery_km": 10,
-    "delivery_fee_paisa": 15000, "closing_time": "20:00", "menu_theme": "teal", "plan": "free", "is_active": true
+    "delivery_fee_paisa": 15000, "closing_time": "20:00", "menu_theme": "teal", "plan": "free", "is_active": true, "address": ""
   }
 }
 ```
@@ -972,7 +1009,7 @@ Errors: common errors only.
 {
   "kitchen": {
     "id": 1, "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "phone": "+923001234567", "area": "Shahkot city", "place": "shahkot/shahkot-city", "delivery_km": 10,
-    "delivery_fee_paisa": 10000, "closing_time": "21:00", "menu_theme": "coriander", "plan": "pro", "is_active": true
+    "delivery_fee_paisa": 10000, "closing_time": "21:00", "menu_theme": "coriander", "plan": "pro", "is_active": true, "address": ""
   }
 }
 ```
@@ -1431,7 +1468,7 @@ Errors: common errors only.
 | `category` | Optional category |
 | `date` | Optional date |
 | `kitchen` | Optional, the `slug` of one kitchen. `kitchen` in the answer then describes it. Otherwise it is `null` |
-| `sort` | `soonest` (normal), `popular`, `newest`, `cheapest` or `dearest` |
+| `sort` | `soonest` (normal), `popular`, `newest`, `cheapest` or `dearest`. Between equal dishes, the kitchen nearest to the chosen area comes first |
 | `page` | Whole number from 1 |
 
 **Success: 200**
@@ -1708,23 +1745,14 @@ The dishes and prices come from the database, not from the browser. Payment is i
 ```json
 {
   "order": {
-    "tracking_code": "9f2c4e7a1b8d3f60a5c2e714",
-    "reference": "HK-7K2M9QXA",
-    "status": "new",
-    "payment_status": "unpaid",
-    "delivery_date": "2027-01-02",
+    "tracking_code": "9f2c4e7a1b8d3f60a5c2e714", "reference": "HK-7K2M9QXA", "status": "new", "payment_status": "unpaid", "delivery_date": "2027-01-02",
     "created_at": "2026-12-31T04:00:00.000Z",
-    "items": [ { "dish_name": "Chicken biryani", "quantity": 3, "price_paisa": 40000, "line_total_paisa": 120000 } ],
-    "subtotal_paisa": 120000,
-    "delivery_fee_paisa": 0,
-    "total_paisa": 120000,
-    "can_cancel": true,
-    "kitchen": { "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "phone": "", "menu_theme": "teal" },
-    "customer_name": "Hina Tariq",
-    "phone": "+923015550000",
-    "area": "Shahkot city", "address": "House 12, Street 4",
-    "instructions": "Please ring twice.",
-    "history": [ { "status": "new", "created_at": "2026-12-31T04:00:00.000Z" } ]
+    "items": [{ "dish_name": "Chicken biryani", "quantity": 3, "price_paisa": 40000, "line_total_paisa": 120000 }], "subtotal_paisa": 120000, "delivery_fee_paisa": 0,
+    "total_paisa": 120000, "can_cancel": true,
+    "kitchen": { "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "phone": "", "menu_theme": "teal" }, "customer_name": "Hina Tariq", "phone": "+923015550000",
+    "area": "Shahkot city", "address": "House 12, Street 4", "instructions": "Please ring twice.",
+    "history": [{ "status": "new", "created_at": "2026-12-31T04:00:00.000Z" }], "delivery_status": null,
+    "events": [{ "id": 13, "event": "new", "reason": "", "created_at": "2026-12-31T04:00:00.000Z" }], "delivery": null
   }
 }
 ```
@@ -1742,26 +1770,18 @@ The dishes and prices come from the database, not from the browser. Payment is i
 ```json
 {
   "order": {
-    "tracking_code": "9f2c4e7a1b8d3f60a5c2e714",
-    "reference": "HK-7K2M9QXA",
-    "status": "cancelled",
-    "payment_status": "unpaid",
-    "delivery_date": "2027-01-02",
+    "tracking_code": "9f2c4e7a1b8d3f60a5c2e714", "reference": "HK-7K2M9QXA", "status": "cancelled", "payment_status": "unpaid", "delivery_date": "2027-01-02",
     "created_at": "2026-12-31T04:00:00.000Z",
-    "items": [ { "dish_name": "Chicken biryani", "quantity": 3, "price_paisa": 40000, "line_total_paisa": 120000 } ],
-    "subtotal_paisa": 120000,
-    "delivery_fee_paisa": 0,
-    "total_paisa": 120000,
-    "can_cancel": false,
-    "kitchen": { "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "phone": "", "menu_theme": "teal" },
-    "customer_name": "Hina Tariq",
-    "phone": "+923015550000",
-    "area": "Shahkot city", "address": "House 12, Street 4",
-    "instructions": "Please ring twice.",
-    "history": [
-      { "status": "new", "created_at": "2026-12-31T04:00:00.000Z" },
-      { "status": "cancelled", "created_at": "2026-12-31T04:00:00.000Z" }
-    ]
+    "items": [{ "dish_name": "Chicken biryani", "quantity": 3, "price_paisa": 40000, "line_total_paisa": 120000 }], "subtotal_paisa": 120000, "delivery_fee_paisa": 0,
+    "total_paisa": 120000, "can_cancel": false,
+    "kitchen": { "name": "Ayesha's Kitchen", "slug": "ayeshas-kitchen", "phone": "", "menu_theme": "teal" }, "customer_name": "Hina Tariq", "phone": "+923015550000",
+    "area": "Shahkot city", "address": "House 12, Street 4", "instructions": "Please ring twice.",
+    "history": [{ "status": "new", "created_at": "2026-12-31T04:00:00.000Z" }, { "status": "cancelled", "created_at": "2026-12-31T04:00:00.000Z" }], "delivery_status": null,
+    "events": [
+      { "id": 13, "event": "new", "reason": "", "created_at": "2026-12-31T04:00:00.000Z" },
+      { "id": 14, "event": "cancelled", "reason": "", "created_at": "2026-12-31T04:00:00.000Z" }
+    ],
+    "delivery": null
   }
 }
 ```
@@ -1956,19 +1976,418 @@ Errors: common errors only.
 
 ---
 
+## Riders and deliveries
+
+Every city has one rider. The steps, who may do them and what happens when something goes wrong are in [RIDERS.md](RIDERS.md). In the order of a customer (API 57) and of a kitchen (API 26), `delivery` is `null` until the order is ready. After that it holds `status`, `city`, `changed_at`, `rider` (`name` and `phone`, the phone only while the rider is on the way), `location` (`lat`, `lng`, `accuracy_m`, `located_at`, or `null`), and `pickup` and `dropoff`, the middle of the two areas.
+
+### 75. GET /rider/me
+
+**Access:** Rider. No request fields. `status` is `available`, `busy` (chosen, or a full bag), `offline` or `inactive`. The phone sends its place only while `shares_location` is true.
+
+**Success: 200**
+
+```json
+{
+  "rider": {
+    "id": 6, "name": "Shahkot rider", "email": "rider.shahkot@homekitchen.test", "phone": "", "city": "shahkot", "city_name": "Shahkot", "status": "available",
+    "state": "available", "is_active": true, "capacity": 3, "active_deliveries": 1, "shares_location": true, "located_at": "2026-12-31T04:00:00.000Z"
+  }
+}
+```
+
+Errors: common errors only.
+
+### 76. PUT /rider/state
+
+**Access:** Rider.
+
+| Field | Rule |
+| --- | --- |
+| `state` | `available`, `busy` or `offline` |
+
+**Success: 200** Going offline gives back what was not accepted yet. Going online hands out the orders that wait in the city.
+
+```json
+{
+  "rider": {
+    "id": 6, "name": "Shahkot rider", "email": "rider.shahkot@homekitchen.test", "phone": "", "city": "shahkot", "city_name": "Shahkot", "status": "available",
+    "state": "available", "is_active": true, "capacity": 3, "active_deliveries": 0, "shares_location": false, "located_at": null
+  }
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+| 409 | `RIDER_OFF` | Your account is switched off. Please ask the admin. |
+
+### 77. POST /rider/location
+
+**Access:** Rider, while a delivery is accepted and not over. The WebSocket does the same. This way is used while it is not connected.
+
+| Field | Rule |
+| --- | --- |
+| `lat`, `lng` | Required numbers |
+| `accuracy_m` | Required, in meters |
+
+**Success: 200**
+
+```json
+{
+  "located_at": "2026-12-31T04:00:00.000Z"
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+| 409 | `NOT_TRACKED` | You have no delivery on the road, so your place is not needed. |
+
+### 78. GET /rider/deliveries
+
+**Access:** Rider. The newest change first, up to 100.
+
+| Query | Rule |
+| --- | --- |
+| `state` | `requests` (orders of the city that nobody carries), `active`, `completed` or `cancelled`. If missing, `active` |
+
+**Success: 200**
+
+```json
+{
+  "deliveries": [
+    {
+      "reference": "HK-495BE5BA", "status": "accepted", "city": "Shahkot", "changed_at": "2026-12-31T04:00:00.000Z", "delivery_date": "2027-01-04",
+      "kitchen": { "name": "Zest Kitchen", "area": "Shahkot city" }, "customer_area": "Shahkot city", "portions": 1, "total_paisa": 40000, "payment_status": "unpaid",
+      "rider_name": "Shahkot rider"
+    }
+  ]
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+
+### 79. GET /rider/deliveries/:reference
+
+**Access:** The rider who has the order, and the rider of the city while nobody has it. The street and the phone numbers are empty before the rider accepts and after the delivery is over.
+
+**Success: 200**
+
+```json
+{
+  "delivery": {
+    "reference": "HK-495BE5BA", "status": "accepted", "city": "Shahkot", "changed_at": "2026-12-31T04:00:00.000Z", "delivery_date": "2027-01-04",
+    "kitchen": { "name": "Zest Kitchen", "area": "Shahkot city", "address": "", "phone": "" }, "customer_area": "Shahkot city", "portions": 1, "total_paisa": 40000,
+    "payment_status": "unpaid", "rider_name": "Shahkot rider",
+    "customer": { "name": "Hina Tariq", "area": "Shahkot city", "address": "House 12, Street 4, Gulberg", "phone": "+923011234567", "instructions": "" },
+    "has_account": false,
+    "items": [{ "dish_name": "Chicken biryani", "quantity": 1 }],
+    "location": { "lat": 31.571, "lng": 73.483, "accuracy_m": 12, "located_at": "2026-12-31T04:00:00.000Z" },
+    "pickup": { "lat": 31.578, "lng": 73.477 },
+    "dropoff": { "lat": 31.578, "lng": 73.477 }, "can_chat": true,
+    "next": ["at_pickup", "pending"],
+    "events": [
+      { "id": 19, "event": "ready", "reason": "", "created_at": "2026-12-31T04:00:00.000Z" },
+      { "id": 22, "event": "rider_accepted", "reason": "", "created_at": "2026-12-31T04:00:00.000Z" }
+    ]
+  }
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 404 | `NOT_FOUND` | We could not find this delivery. |
+
+### 80. POST /rider/deliveries/:reference/status
+
+**Access:** Rider. The same step twice changes nothing.
+
+| Field | Rule |
+| --- | --- |
+| `status` | A step of `shared/delivery.js` that is allowed now. `pending` gives the order back |
+| `reason` | Up to 300 characters. Required for `pending` and `failed` |
+
+**Success: 200** `delivery` is `null` after the rider has given the order back.
+
+```json
+{
+  "delivery": {
+    "reference": "HK-495BE5BA", "status": "accepted", "city": "Shahkot", "changed_at": "2026-12-31T04:00:00.000Z", "delivery_date": "2027-01-04",
+    "kitchen": { "name": "Zest Kitchen", "area": "Shahkot city", "address": "", "phone": "" }, "customer_area": "Shahkot city", "portions": 1, "total_paisa": 40000,
+    "payment_status": "unpaid", "rider_name": "Shahkot rider",
+    "customer": { "name": "Hina Tariq", "area": "Shahkot city", "address": "House 12, Street 4, Gulberg", "phone": "+923011234567", "instructions": "" },
+    "has_account": false,
+    "items": [{ "dish_name": "Chicken biryani", "quantity": 1 }], "location": null,
+    "pickup": { "lat": 31.578, "lng": 73.477 },
+    "dropoff": { "lat": 31.578, "lng": 73.477 }, "can_chat": true,
+    "next": ["at_pickup", "pending"],
+    "events": [
+      { "id": 19, "event": "ready", "reason": "", "created_at": "2026-12-31T04:00:00.000Z" },
+      { "id": 22, "event": "rider_accepted", "reason": "", "created_at": "2026-12-31T04:00:00.000Z" }
+    ]
+  }
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+| 404 | `NOT_FOUND` | We could not find this delivery. |
+| 409 | `STEP_NOT_ALLOWED` | This delivery is now: rider accepted. The next step can be: rider at the kitchen, waiting for a rider. |
+| 409 | `RIDER_NOT_FREE` | You are offline. Go online first. Or: You can carry 3 at the same time. Finish one first. |
+| 409 | `RIDER_OFF` | Your account is switched off. Please ask the admin. |
+
+### 81. PUT /rider/password
+
+**Access:** Rider. Logs out every other device.
+
+| Field | Rule |
+| --- | --- |
+| `old_password` | Required |
+| `password`, `password_again` | Required, the same, 8 to 72 bytes |
+
+**Success: 200**
+
+```json
+{
+  "result": "changed"
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+
+### 82. GET /admin/riders
+
+**Access:** Admin. No request fields. `is_connected` says whether a page of the rider is open right now, `waiting` counts the orders of the city without a rider.
+
+**Success: 200**
+
+```json
+{
+  "riders": [
+    {
+      "id": 7, "name": "Faisalabad rider", "email": "rider.faisalabad@homekitchen.test", "phone": "", "city": "faisalabad", "city_name": "Faisalabad", "status": "offline",
+      "state": "offline", "is_active": true, "capacity": 3, "active_deliveries": 0, "shares_location": false, "located_at": null, "is_connected": false, "waiting": 0,
+      "delivered": 0
+    },
+    {
+      "id": 8, "name": "Lahore rider", "email": "rider.lahore@homekitchen.test", "phone": "", "city": "lahore", "city_name": "Lahore", "status": "offline",
+      "state": "offline", "is_active": true, "capacity": 3, "active_deliveries": 0, "shares_location": false, "located_at": null, "is_connected": false, "waiting": 0,
+      "delivered": 0
+    },
+    {
+      "id": 6, "name": "Shahkot rider", "email": "rider.shahkot@homekitchen.test", "phone": "", "city": "shahkot", "city_name": "Shahkot", "status": "available",
+      "state": "available", "is_active": true, "capacity": 3, "active_deliveries": 1, "shares_location": true, "located_at": "2026-12-31T04:00:00.000Z",
+      "is_connected": false, "waiting": 0, "delivered": 0
+    }
+  ]
+}
+```
+
+Errors: common errors only.
+
+### 83. PUT /admin/riders/:id
+
+**Access:** Admin. There is no API for a new rider, because every city has exactly one (D167).
+
+| Field | Rule |
+| --- | --- |
+| `name` | Required name |
+| `phone` | Phone, or empty |
+| `city` | The id of a city in `shared/places.js` |
+| `swaps` | `true` changes places with the rider of that city. If missing, `false` |
+| `state` | `available`, `busy` or `offline` |
+| `capacity` | 1 to 10 deliveries at the same time |
+| `is_active` | `true` or `false` |
+
+**Success: 200**
+
+```json
+{
+  "rider": {
+    "id": 6, "name": "Bilal Ahmed", "email": "rider.shahkot@homekitchen.test", "phone": "+923001234567", "city": "shahkot", "city_name": "Shahkot", "status": "available",
+    "state": "available", "is_active": true, "capacity": 3, "active_deliveries": 0, "shares_location": false, "located_at": null, "is_connected": false, "waiting": 1,
+    "delivered": 0
+  }
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+| 404 | `NOT_FOUND` | We could not find this rider. |
+| 409 | `CITY_TAKEN` | Lahore rider is the rider of Lahore. Every city has one rider. |
+| 409 | `RIDER_HAS_FOOD` | Bilal Ahmed still has a delivery. Finish it before the city changes. |
+
+### 84. GET /admin/deliveries
+
+**Access:** Admin. The newest change first, up to 100. Orders that a kitchen brought itself are not in it.
+
+| Query | Rule |
+| --- | --- |
+| `state` | `waiting`, `running`, `problems` or `finished`. If missing, `running` |
+| `city` | Optional id of a city |
+
+**Success: 200**
+
+```json
+{
+  "deliveries": [
+    {
+      "reference": "HK-495BE5BA", "status": "accepted", "city": "Shahkot", "changed_at": "2026-12-31T04:00:00.000Z", "delivery_date": "2027-01-04",
+      "kitchen": { "name": "Zest Kitchen", "area": "Shahkot city" }, "customer_area": "Shahkot city", "portions": 1, "total_paisa": 40000, "payment_status": "unpaid",
+      "rider_name": "Shahkot rider"
+    }
+  ]
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+
+### 85. GET /admin/deliveries/:reference
+
+**Access:** Admin. No request fields. `events` is the whole history with names and reasons.
+
+**Success: 200**
+
+```json
+{
+  "delivery": {
+    "reference": "HK-495BE5BA", "status": "accepted", "city": "Shahkot", "changed_at": "2026-12-31T04:00:00.000Z", "delivery_date": "2027-01-04",
+    "kitchen": { "name": "Zest Kitchen", "area": "Shahkot city", "address": "", "phone": "" }, "customer_area": "Shahkot city", "portions": 1, "total_paisa": 40000,
+    "payment_status": "unpaid", "rider_name": "Shahkot rider",
+    "customer": { "name": "Hina Tariq", "area": "Shahkot city", "address": "House 12, Street 4, Gulberg", "phone": "+923011234567", "instructions": "" },
+    "has_account": false,
+    "items": [{ "dish_name": "Chicken biryani", "quantity": 1 }],
+    "location": { "lat": 31.571, "lng": 73.483, "accuracy_m": 12, "located_at": "2026-12-31T04:00:00.000Z" },
+    "pickup": { "lat": 31.578, "lng": 73.477 },
+    "dropoff": { "lat": 31.578, "lng": 73.477 },
+    "rider": { "id": 6, "name": "Shahkot rider", "phone": "" }, "can_assign": true,
+    "next": ["pending", "cancelled"],
+    "events": [
+      {
+        "id": 21, "event": "rider_assigned", "reason": "", "created_at": "2026-12-31T04:00:00.000Z", "actor_name": null, "actor_role": "system",
+        "rider_name": "Shahkot rider"
+      },
+      {
+        "id": 22, "event": "rider_accepted", "reason": "", "created_at": "2026-12-31T04:00:00.000Z", "actor_name": "Shahkot rider", "actor_role": "rider",
+        "rider_name": "Shahkot rider"
+      }
+    ]
+  }
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 404 | `NOT_FOUND` | We could not find this delivery. |
+
+### 86. POST /admin/deliveries/:reference/assign
+
+**Access:** Admin. Works until the food is picked up.
+
+| Field | Rule |
+| --- | --- |
+| `rider_id` | Required |
+| `reason` | Up to 300 characters. Required for a rider of another city |
+
+**Success: 200**
+
+```json
+{
+  "delivery": {
+    "reference": "HK-495BE5BA", "status": "assigned", "city": "Shahkot", "changed_at": "2026-12-31T04:00:00.000Z", "delivery_date": "2027-01-04",
+    "kitchen": { "name": "Zest Kitchen", "area": "Shahkot city", "address": "", "phone": "" }, "customer_area": "Shahkot city", "portions": 1, "total_paisa": 40000,
+    "payment_status": "unpaid", "rider_name": "Shahkot rider",
+    "customer": { "name": "Hina Tariq", "area": "Shahkot city", "address": "House 12, Street 4, Gulberg", "phone": "+923011234567", "instructions": "" },
+    "has_account": false,
+    "items": [{ "dish_name": "Chicken biryani", "quantity": 1 }], "location": null,
+    "pickup": { "lat": 31.578, "lng": 73.477 },
+    "dropoff": { "lat": 31.578, "lng": 73.477 },
+    "rider": { "id": 6, "name": "Shahkot rider", "phone": "" }, "can_assign": true,
+    "next": ["pending", "cancelled"],
+    "events": [
+      { "id": 20, "event": "rider_pending", "reason": "", "created_at": "2026-12-31T04:00:00.000Z", "actor_name": null, "actor_role": "system", "rider_name": null },
+      {
+        "id": 21, "event": "rider_assigned", "reason": "", "created_at": "2026-12-31T04:00:00.000Z", "actor_name": null, "actor_role": "system",
+        "rider_name": "Shahkot rider"
+      }
+    ]
+  }
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+| 404 | `NOT_FOUND` | We could not find this delivery. |
+| 409 | `STEP_NOT_ALLOWED` | This delivery is now: rider accepted. The next step can be: rider at the kitchen, waiting for a rider. |
+| 409 | `RIDER_NOT_FREE` | You are offline. Go online first. Or: You can carry 3 at the same time. Finish one first. |
+
+### 87. POST /admin/deliveries/:reference/status
+
+**Access:** Admin.
+
+| Field | Rule |
+| --- | --- |
+| `status` | `pending`, `cancelled`, `delivered`, `failed`, `returning` or `returned`, when it is allowed now |
+| `reason` | Required, up to 300 characters |
+
+**Success: 200**
+
+```json
+{
+  "delivery": {
+    "reference": "HK-495BE5BA", "status": "pending", "city": "Shahkot", "changed_at": "2026-12-31T04:00:00.000Z", "delivery_date": "2027-01-04",
+    "kitchen": { "name": "Zest Kitchen", "area": "Shahkot city", "address": "", "phone": "" }, "customer_area": "Shahkot city", "portions": 1, "total_paisa": 40000,
+    "payment_status": "unpaid", "rider_name": null,
+    "customer": { "name": "Hina Tariq", "area": "Shahkot city", "address": "House 12, Street 4, Gulberg", "phone": "+923011234567", "instructions": "" },
+    "has_account": false,
+    "items": [{ "dish_name": "Chicken biryani", "quantity": 1 }], "location": null,
+    "pickup": { "lat": 31.578, "lng": 73.477 },
+    "dropoff": { "lat": 31.578, "lng": 73.477 }, "rider": null, "can_assign": true,
+    "next": ["cancelled"],
+    "events": [
+      {
+        "id": 22, "event": "rider_accepted", "reason": "", "created_at": "2026-12-31T04:00:00.000Z", "actor_name": "Shahkot rider", "actor_role": "rider",
+        "rider_name": "Shahkot rider"
+      },
+      {
+        "id": 23, "event": "rider_unavailable", "reason": "The rider is ill.", "created_at": "2026-12-31T04:00:00.000Z", "actor_name": "Admin", "actor_role": "admin",
+        "rider_name": "Shahkot rider"
+      }
+    ]
+  }
+}
+```
+
+| Status | Code | Message |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | Please check the marked fields. |
+| 404 | `NOT_FOUND` | We could not find this delivery. |
+| 409 | `STEP_NOT_ALLOWED` | This delivery is now: rider accepted. The next step can be: rider at the kitchen, waiting for a rider. |
+
+---
+
 ## Messages
 
-A **support** conversation is between one customer and the admin. A **kitchen** conversation is between a customer and a kitchen, before or without an order. An **order** conversation is between the customer and the kitchen of that order. The backend decides which side somebody is on. Everybody else gets 404.
+A **support** conversation is between one customer and the admin. A **kitchen** conversation is between a customer and a kitchen, before or without an order. An **order** conversation is between the customer and the kitchen of that order. A **customer_rider** and a **kitchen_rider** conversation belong to one order and one rider, and can be written in while the delivery runs. The backend decides which side somebody is on. Everybody else gets 404.
 
 ### 67. GET /conversations
 
-**Access:** Customer, owner and admin. The last active first, 30 on a page.
+**Access:** Customer, owner, rider and admin. The last active first, 30 on a page.
 
 | Query | Rule |
 | --- | --- |
 | `before` | Optional number. Asks for the rows after a page: send `next_before` of the last answer |
 
-`my_side` is `customer` or `staff`. `unread` counts the messages of the other side that were not seen yet. `other_read_id` is the last message that the other side has read.
+`my_side` and `other_side` are `customer`, `staff` or `rider`. `unread` counts the messages of the other side that were not seen yet. `other_read_id` is the last message that the other side has read, and `other_got_id` the last one that arrived in its browser. `can_write` is false when the delivery is over.
 
 **Success: 200**
 
@@ -1976,15 +2395,11 @@ A **support** conversation is between one customer and the admin. A **kitchen** 
 {
   "conversations": [
     {
-      "id": 1,
-      "kind": "order",
-      "my_side": "customer",
-      "contact": { "name": "Ayesha's Kitchen", "picture_url": "" },
-      "kitchen_slug": "ayeshas-kitchen",
+      "id": 1, "kind": "order", "my_side": "customer",
+      "contact": { "name": "Ayesha's Kitchen", "picture_url": "" }, "kitchen_slug": "ayeshas-kitchen",
       "order": { "id": 5, "reference": "HK-7K2M9QXA", "status": "new", "delivery_date": "2027-01-02" },
-      "last_message": { "id": 2, "body": "Of course.", "side": "staff", "created_at": "2026-12-31T04:00:00.000Z" },
-      "other_read_id": 2,
-      "unread": 1
+      "last_message": { "id": 2, "body": "Of course.", "side": "staff", "created_at": "2026-12-31T04:00:00.000Z" }, "other_read_id": 2, "unread": 1, "other_side": "staff",
+      "can_write": true, "other_got_id": 2
     }
   ],
   "next_before": null
@@ -1997,27 +2412,23 @@ A **support** conversation is between one customer and the admin. A **kitchen** 
 
 ### 68. POST /conversations
 
-**Access:** Customer, and an owner for her orders. Opens the conversation, or finds the one that is already there.
+**Access:** Customer, and an owner or a rider for their orders. Opens the conversation, or finds the one that is already there.
 
 | Field | Rule |
 | --- | --- |
-| `kind` | `support` or `kitchen` (customers only), or `order` |
+| `kind` | `support` or `kitchen` (customers only), `order`, `customer_rider` or `kitchen_rider` |
 | `kitchen_slug` | Required for `kitchen` |
-| `order_reference` | Required for `order` |
+| `order_reference` | Required for the three kinds about an order |
 
 **Success: 200**
 
 ```json
 {
   "conversation": {
-    "id": 1,
-    "kind": "order",
-    "my_side": "customer",
-    "contact": { "name": "Ayesha's Kitchen", "picture_url": "" },
-    "kitchen_slug": "ayeshas-kitchen",
-    "order": { "id": 5, "reference": "HK-7K2M9QXA", "status": "new", "delivery_date": "2027-01-02" },
-    "last_message": null,
-    "other_read_id": 0
+    "id": 1, "kind": "order", "my_side": "customer",
+    "contact": { "name": "Ayesha's Kitchen", "picture_url": "" }, "kitchen_slug": "ayeshas-kitchen",
+    "order": { "id": 5, "reference": "HK-7K2M9QXA", "status": "new", "delivery_date": "2027-01-02" }, "last_message": null, "other_read_id": 0, "other_side": "staff",
+    "can_write": true, "other_got_id": 0
   }
 }
 ```
@@ -2028,6 +2439,7 @@ A **support** conversation is between one customer and the admin. A **kitchen** 
 | 403 | `NOT_ALLOWED` | Your account cannot open this page. |
 | 404 | `NOT_FOUND` | We could not find this order. Or: this kitchen. |
 | 409 | `NO_ACCOUNT` | This customer ordered without an account. Please call them. |
+| 409 | `NO_RIDER` | No rider has accepted this order yet. |
 
 ### 69. GET /conversations/:id/messages
 
@@ -2042,32 +2454,15 @@ A **support** conversation is between one customer and the admin. A **kitchen** 
 ```json
 {
   "conversation": {
-    "id": 1,
-    "kind": "order",
-    "my_side": "customer",
-    "contact": { "name": "Ayesha's Kitchen", "picture_url": "" },
-    "kitchen_slug": "ayeshas-kitchen",
+    "id": 1, "kind": "order", "my_side": "customer",
+    "contact": { "name": "Ayesha's Kitchen", "picture_url": "" }, "kitchen_slug": "ayeshas-kitchen",
     "order": { "id": 5, "reference": "HK-7K2M9QXA", "status": "new", "delivery_date": "2027-01-02" },
-    "last_message": { "id": 2, "body": "Of course.", "side": "staff", "created_at": "2026-12-31T04:00:00.000Z" },
-    "other_read_id": 2
+    "last_message": { "id": 2, "body": "Of course.", "side": "staff", "created_at": "2026-12-31T04:00:00.000Z" }, "other_read_id": 2, "other_side": "staff",
+    "can_write": true, "other_got_id": 2
   },
   "messages": [
-    {
-      "id": 2,
-      "conversation_id": 1,
-      "side": "staff",
-      "client_id": "contract-2",
-      "body": "Of course.",
-      "created_at": "2026-12-31T04:00:00.000Z"
-    },
-    {
-      "id": 1,
-      "conversation_id": 1,
-      "side": "customer",
-      "client_id": "contract-1",
-      "body": "Could you make it less spicy?",
-      "created_at": "2026-12-31T04:00:00.000Z"
-    }
+    { "id": 2, "conversation_id": 1, "side": "staff", "client_id": "contract-2", "body": "Of course.", "created_at": "2026-12-31T04:00:00.000Z" },
+    { "id": 1, "conversation_id": 1, "side": "customer", "client_id": "contract-1", "body": "Could you make it less spicy?", "created_at": "2026-12-31T04:00:00.000Z" }
   ],
   "next_before": null
 }
@@ -2109,6 +2504,7 @@ The same `client_id` twice gives the first message again, so a message is never 
 | 400 | `VALIDATION_FAILED` | Please check the marked fields. |
 | 404 | `NOT_FOUND` | We could not find this conversation. |
 | 409 | `ID_USED` | This message id was already used. |
+| 409 | `CHAT_CLOSED` | This delivery is over, so nobody can write here any more. |
 | 429 | `TOO_MANY_ATTEMPTS` | Too many attempts. Please wait and try again. |
 
 ### 71. POST /conversations/:id/read
@@ -2142,6 +2538,8 @@ The same `client_id` twice gives the first message again, so a message is never 
 | --- | --- | --- |
 | `message:send` | `conversation_id`, `body`, `client_id` | Saves the message, then answers `message:saved` |
 | `message:read` | `conversation_id`, `message_id` | The same as API 71 |
+| `message:got` | `conversation_id`, `message_id` | The message arrived in this browser |
+| `location:share` | `lat`, `lng`, `accuracy_m` | The same as API 77, for riders |
 | `typing:start`, `typing:stop` | `conversation_id` | Tells the other side. It is not saved |
 
 **The browser receives**
@@ -2154,6 +2552,10 @@ The same `client_id` twice gives the first message again, so a message is never 
 | `message:new` | `message` | All pages of both sides |
 | `message:read` | `conversation_id`, `side`, `message_id` | All pages of both sides |
 | `typing:start`, `typing:stop` | `conversation_id` | The other side |
+| `message:delivered` | `conversation_id`, `message_id` | The other side |
+| `delivery:changed` | `reference`, `status` | The rider of the order, a rider who has just lost it, and the admin |
+| `rider:location` | `reference`, `order_id`, `location` | The customer and the kitchen of each running order of this rider, and the admin |
+| `rider:changed` | `rider_id` | The rider and the admin |
 | `order:new`, `order:status` | `order_id`, `reference`, and `status` and `payment_status` for a change | The kitchen. A change also goes to the customer |
 | `notification:new` | `notification` | The person it is for |
 

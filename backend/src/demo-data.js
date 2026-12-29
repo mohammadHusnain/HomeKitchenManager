@@ -18,13 +18,14 @@ import { readAll } from './services/notifications.js'
 import { placeOrder } from './services/ordering.js'
 import * as orders from './services/orders.js'
 import { addAddress, changeProfile } from './services/profile.js'
+import { ensureRiders } from './services/riders.js'
 
 // Prices are in rupees here and are examples, not market prices. All kitchens are marked as demo kitchens.
 const dish = (name, photo, category, description, price, portions, packaging, other, recipe) => ({ name, photo, category, description, price, portions, packaging, other, recipe })
-const kitchens = [
+export const kitchens = [
   {
     owner: { owner_name: 'Ayesha Khan', kitchen_name: "Ayesha's Kitchen", place: 'shahkot/shahkot-city', email: 'ayesha@example.com' },
-    settings: { name: "Ayesha's Kitchen", phone: '+923001234567', place: 'shahkot/shahkot-city', delivery_km: 10, delivery_fee_paisa: 10000, closing_time: '21:00', menu_theme: 'aubergine' },
+    settings: { name: "Ayesha's Kitchen", phone: '+923001234567', place: 'shahkot/shahkot-city', address: 'House 3, Street 2', delivery_km: 10, delivery_fee_paisa: 10000, closing_time: '21:00', menu_theme: 'aubergine' },
     plan: 'free',
     ingredients: {
       Chicken: ['kg', 650], Rice: ['kg', 350], 'Cooking oil': ['litre', 550], 'Vegetables and yogurt': ['kg', 200], 'Spice mix': ['pack', 110], Beef: ['kg', 1200], Lentils: ['kg', 380],
@@ -50,7 +51,7 @@ const kitchens = [
   },
   {
     owner: { owner_name: 'Bilal Ahmed', kitchen_name: "Bilal's Grill", place: 'shahkot/chak-82-rb', email: 'bilal@example.com' },
-    settings: { name: "Bilal's Grill", phone: '+923011234567', place: 'shahkot/chak-82-rb', delivery_km: 20, delivery_fee_paisa: 15000, closing_time: '20:00', menu_theme: 'brick' },
+    settings: { name: "Bilal's Grill", phone: '+923011234567', place: 'shahkot/chak-82-rb', address: 'House 21, Main Street', delivery_km: 20, delivery_fee_paisa: 15000, closing_time: '20:00', menu_theme: 'brick' },
     plan: 'pro',
     ingredients: {
       Chicken: ['kg', 650], Beef: ['kg', 1200], Flour: ['kg', 140], Yogurt: ['kg', 240], Butter: ['kg', 1600], 'Tikka spices': ['pack', 120], Lemons: ['dozen', 180], Mangoes: ['kg', 260],
@@ -73,7 +74,7 @@ const kitchens = [
   },
   {
     owner: { owner_name: 'Sadia Iqbal', kitchen_name: "Sadia's Handi", place: 'faisalabad/madina-town', email: 'sadia@example.com' },
-    settings: { name: "Sadia's Handi", phone: '+923021234567', place: 'faisalabad/madina-town', delivery_km: 10, delivery_fee_paisa: 12000, closing_time: '21:00', menu_theme: 'coriander' },
+    settings: { name: "Sadia's Handi", phone: '+923021234567', place: 'faisalabad/madina-town', address: 'House 8, Block C', delivery_km: 10, delivery_fee_paisa: 12000, closing_time: '21:00', menu_theme: 'coriander' },
     plan: 'free',
     ingredients: { Chicken: ['kg', 650], Rice: ['kg', 350], Lentils: ['kg', 380], Flour: ['kg', 140], Potatoes: ['kg', 100], 'Cooking oil': ['litre', 550], 'Spice mix': ['pack', 110] },
     dishes: [
@@ -87,7 +88,7 @@ const kitchens = [
   },
   {
     owner: { owner_name: 'Rabia Nadeem', kitchen_name: "Rabia's Table", place: 'lahore/gulberg', email: 'rabia@example.com' },
-    settings: { name: "Rabia's Table", phone: '+923031234567', place: 'lahore/gulberg', delivery_km: 10, delivery_fee_paisa: 15000, closing_time: '20:00', menu_theme: 'teal' },
+    settings: { name: "Rabia's Table", phone: '+923031234567', place: 'lahore/gulberg', address: 'House 14, Street 6', delivery_km: 10, delivery_fee_paisa: 15000, closing_time: '20:00', menu_theme: 'teal' },
     plan: 'free',
     ingredients: { Beef: ['kg', 1200], Chickpeas: ['kg', 420], Flour: ['kg', 140], Milk: ['litre', 220], Sugar: ['kg', 160], Carrots: ['kg', 90], 'Cooking oil': ['litre', 550], 'Spice mix': ['pack', 110] },
     dishes: [
@@ -114,7 +115,7 @@ function createCustomer(passwordHash) {
   return user
 }
 
-function createKitchen(plan, passwordHash) {
+export function createKitchen(plan, passwordHash) {
   const owner = createOwner(plan.owner, passwordHash)
   const { id } = findKitchenOfOwner(owner.id)
   updateKitchen(id, plan.settings)
@@ -209,6 +210,8 @@ export async function createDemoData() {
   const accounts = [...kitchens.map(({ owner }) => [`${owner.owner_name}, ${owner.kitchen_name} (demo)`, owner.email]), [`${hina.name}, customer (demo)`, hina.email]]
   const passwords = accounts.map(newPassword)
   const hashes = await Promise.all(passwords.map(hashPassword))
+  // Before the orders, so that a finished one finds the rider of its city.
+  ensureRiders()
   try {
     // One transaction: if anything fails, nothing is saved.
     transaction(() => {

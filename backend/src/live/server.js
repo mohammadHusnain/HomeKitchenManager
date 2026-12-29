@@ -1,12 +1,13 @@
 // The WebSocket at /api/live. It uses the same login, the same rules and the same services as the normal API.
 import { WebSocketServer } from 'ws'
-import { conversationIdSchema, messageSchema, readSchema } from '../../../shared/schemas.js'
+import { conversationIdSchema, locationSchema, messageSchema, readSchema } from '../../../shared/schemas.js'
 import { check } from '../lib/check.js'
 import { AppError } from '../lib/errors.js'
 import { createLimiter } from '../lib/limiter.js'
 import { isOwnPage } from '../middleware/same-origin.js'
 import { readSession } from '../middleware/session.js'
 import * as conversations from '../services/conversations.js'
+import { shareLocation, tellPresence } from '../services/riders.js'
 import { addSocket, LOGGED_OUT, removeSocket, socketsOf } from './connections.js'
 
 const HEARTBEAT = 30_000
@@ -18,8 +19,13 @@ const conversationOf = (event) => check(conversationIdSchema, event).conversatio
 const events = {
   'message:send': (user, event) => ({ type: 'message:saved', client_id: event.client_id, message: conversations.send(user, conversationOf(event), check(messageSchema, event)) }),
   'message:read': (user, event) => { conversations.markRead(user, conversationOf(event), check(readSchema, event).message_id) },
+  'message:got': (user, event) => { conversations.arrived(user, conversationOf(event), check(readSchema, event).message_id) },
   'typing:start': (user, event) => { conversations.tellTyping(user, conversationOf(event), true) },
   'typing:stop': (user, event) => { conversations.tellTyping(user, conversationOf(event), false) },
+  'location:share': (user, event) => {
+    if (user.role !== 'rider') throw new AppError(403, 'NOT_ALLOWED', 'Your account cannot open this page.')
+    shareLocation(user, check(locationSchema, event))
+  },
 }
 
 function readEvent(data) {
@@ -69,13 +75,17 @@ export function attachLive(server) {
     page.stillLoggedIn = () => readSession(token) !== null
     page.on('pong', () => { page.isAlive = true })
     page.on('error', () => page.terminate())
-    page.on('close', () => removeSocket(user.id, page))
+    page.on('close', () => { removeSocket(user.id, page); if (user.role === 'rider') tellPresence(user.id) })
     page.on('message', (data) => {
       if (!page.stillLoggedIn()) page.close(LOGGED_OUT, 'logged out')
       else if (!allow(user.id)) page.close(1008, 'too many events')
       else answer(user, page, data)
     })
     page.send(JSON.stringify({ type: 'ready' }))
+    // What was written while this person was away has arrived now.
+    conversations.arrivedAll(user)
+    // A rider who comes or goes, for the admin's list.
+    if (user.role === 'rider') tellPresence(user.id)
   }
 
   // A lost connection does not always say goodbye, and a login can end while the page is open.

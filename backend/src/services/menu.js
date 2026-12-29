@@ -1,7 +1,8 @@
 import { addDays, closesAt, isClosed, mondayOf, sevenDays } from '../../../shared/dates.js'
 import { transaction } from '../db/connection.js'
 import { findDish } from '../db/dishes.js'
-import { deleteMenuItem, findMenuItem, hasOrders, insertMenuItem, isOnMenu, listMenu, setPortionLimit } from '../db/menu.js'
+import { listDemoKitchens } from '../db/kitchens.js'
+import { deleteMenuItem, findLastMenuDate, findMenuItem, hasOrders, insertMenuItem, isOnMenu, listMenu, setPortionLimit } from '../db/menu.js'
 import { clock, today } from '../lib/clock.js'
 import { conflict, notFound } from '../lib/errors.js'
 
@@ -71,4 +72,22 @@ export const copyLastWeek = (kitchen, week = today()) => transaction(() => {
     else insertMenuItem(kitchen.id, item.dish_id, date, Math.max(1, item.portion_limit))
   }
   return { week_start, copied_count: lastWeek.length - skipped.length, skipped }
+})
+
+/**
+ * Nobody plans the menus of the demo kitchens, so after a week there would be nothing left to order.
+ * This repeats their last seven planned days until a week from today. It only adds days after the last one, so a day that somebody changed stays as it is.
+ */
+export const renewDemoMenus = () => transaction(() => {
+  const until = addDays(today(), 7)
+  for (const { id } of listDemoKitchens()) {
+    const last = findLastMenuDate(id)
+    if (!last || last >= until) continue
+    const days = Map.groupBy(listMenu(id, addDays(last, -6), last), (item) => item.menu_date)
+    for (let date = last < today() ? today() : addDays(last, 1); date <= until; date = addDays(date, 1)) {
+      let sameWeekday = date
+      while (sameWeekday > last) sameWeekday = addDays(sameWeekday, -7)
+      for (const item of days.get(sameWeekday) ?? []) if (!item.is_hidden) insertMenuItem(id, item.dish_id, date, Math.max(1, item.portion_limit))
+    }
+  }
 })

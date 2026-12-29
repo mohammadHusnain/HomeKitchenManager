@@ -17,6 +17,7 @@
     "start": "npm start -w backend",
     "demo": "npm run build && npm run demo -w backend",
     "demo-data": "npm run demo-data -w backend",
+    "sample-kitchens": "npm run sample-kitchens -w backend",
     "test": "vitest run",
     "test:e2e": "npm run build && playwright test",
     "test:browsers": "npm run build && playwright test --config playwright.browsers.config.js",

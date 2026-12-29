@@ -26,7 +26,7 @@ A customer makes an account, chooses dishes from all kitchens, orders, follows t
 | Messages | `/portal/messages` | Support, and one conversation for each order |
 | Profile | `/portal/profile` | Name, phone, addresses, password, log out |
 
-The owner answers at `/app/messages`, the admin at `/admin/support`. Both use the same page as the customer.
+The owner answers at `/app/messages`, the admin at `/admin/support`, a rider at `/rider/messages`. All use the same page as the customer. How the food gets to the customer, with the map and the rider, is in [RIDERS.md](RIDERS.md).
 
 Outside the portal: `/join`, `/verify-email`, `/forgot-password` and `/reset-password`. Notifications open from the bell on every page. The menu also has a view of all kitchens (D139), and a customer can write to a kitchen before ordering (D140).
 
