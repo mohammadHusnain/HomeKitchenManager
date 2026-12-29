@@ -14,6 +14,9 @@
   .map-spot.is-chosen.has-kitchen { background: var(--color-leaf); }
   @keyframes dot-in { from { opacity: 0; transform: translateY(-24px) scale(0.3); } }
   @keyframes pin { from { transform: translate(40px, -40px); } }
+  /* Drawn from the kitchen to the chosen place. */
+  .map-way { fill: none; stroke: var(--color-leaf); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1 1; animation: way 900ms var(--ease-standard) 300ms both; }
+  @keyframes way { from { stroke-dashoffset: 1; } }
   .map-reach { fill: var(--color-leaf); fill-opacity: 0.06; stroke: var(--color-leaf); stroke-opacity: 0.7; stroke-width: 2; }
   .map-reach.is-far { fill-opacity: 0.03; stroke-opacity: 0.25; }
   .street-map .map-label { background: var(--color-surface); color: var(--color-ink); border: 0; border-radius: 8px; padding: 6px 10px; font-size: 0.875rem; box-shadow: 0 2px 10px rgb(0 0 0 / 0.2); }

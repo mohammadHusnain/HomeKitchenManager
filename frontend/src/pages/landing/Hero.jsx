@@ -1,6 +1,7 @@
 import { Button } from '../../components/Button.jsx'
 import { Plate } from '../../components/Photo.jsx'
 import { useTilt } from '../../lib/useTilt.js'
+import { OrderRail } from './OrderRail.jsx'
 
 /** Two bowls are the letters of "cook". Screen readers get the plain sentence. */
 export function Hero() {
@@ -28,6 +29,7 @@ export function Hero() {
           </div>
         </div>
       </div>
+      <OrderRail />
       <div aria-hidden="true" className="pointer-events-none">
         <div className="plate-far"><div className="drift" style={{ '--depth': 10 }}><Plate name="palak" priority sizes="(min-width: 64rem) 20vw, 34vw" className="roll" /></div></div>
         <div className="plate-near"><div className="drift" style={{ '--depth': 30 }}><Plate name="biryani" priority sizes="(min-width: 64rem) 40vw, 70vw" className="roll" /></div></div>

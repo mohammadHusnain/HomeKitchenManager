@@ -4,22 +4,33 @@ import { Button } from '../../components/Button.jsx'
 import { api } from '../../lib/api.js'
 import { useAction, useAuthOptions } from '../../lib/queries.js'
 
-/** After registering, or when someone logs in before confirming their email. */
-export function CheckEmail({ email, hasFailed = false }) {
+/** Where the email went. Without a mail account nothing reaches an inbox, so the page never says that it did. */
+export function MailNotice({ title = 'Please check your inbox', email, lasts, children }) {
   const options = useAuthOptions()
+  const to = email ? <strong dir="auto">{email}</strong> : 'your inbox'
+  if (options.data?.emails === 'saved_as_files') {
+    return (
+      <Alert tone="attention" title={title}>
+        This website has no mail account yet, so nothing arrives at {to}. The email with your link is a file on this computer, in the folder data/outbox. The link works for {lasts}.
+      </Alert>
+    )
+  }
+  return <Alert tone="good" title={title}>{children} It works for {lasts}.</Alert>
+}
+
+/** After registering, or when someone logs in before confirming their email. */
+export function CheckEmail({ email, title, hasFailed = false }) {
   const [isSent, setIsSent] = useState(false)
   const again = useAction(() => api.post('/auth/resend-verification', { email }), { onDone: () => setIsSent(true) })
   return (
-    <div className="flex flex-col items-start gap-4">
+    <div className="flex flex-col items-start gap-3">
       {hasFailed && !isSent
         ? <Alert tone="bad" title="The email could not be sent">Your account is saved. Please ask for a new link in a minute.</Alert>
-        : <Alert tone="good" title="Please check your inbox">We sent a link to <strong dir="auto">{email}</strong>. Open it to confirm your email. It works for 24 hours.</Alert>}
-      {options.data?.emails === 'saved_as_files' && (
-        <Alert title="This website does not send real emails yet">It saved the email as a file on its own computer, in the folder data/outbox.</Alert>
-      )}
-      <p className="text-muted">Nothing there? Look in the spam folder, or ask for a new link. You can do that once a minute.</p>
-      <Button look="quiet" loading={again.isPending} loadingText="Sending…" onClick={() => again.mutate()}>Send a new link</Button>
-      {isSent && <p role="status" className="font-semibold text-leaf">If your email still needs a link, a new one is on its way.</p>}
+        : <MailNotice title={title} email={email} lasts="24 hours">We sent a link to <strong dir="auto">{email}</strong>. Open it to confirm your email, then log in here.</MailNotice>}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <Button look="quiet" loading={again.isPending} loadingText="Sending…" onClick={() => again.mutate()}>Send a new link</Button>
+        <p role="status" className={isSent ? 'font-semibold text-leaf' : 'text-sm text-muted'}>{isSent ? 'If your email still needs a link, a new one is on its way.' : 'Possible once a minute.'}</p>
+      </div>
     </div>
   )
 }

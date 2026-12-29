@@ -32,6 +32,7 @@ test('two servers sell the last portion once, data survives a restart, and the l
 
   const login = { email: 'restart@example.com', password: 'a long sentence' }
   const { body: { kitchen } } = await first.send('POST', '/auth/signup', { owner_name: 'Owner', kitchen_name: 'Restart Kitchen', place: 'shahkot/shahkot-city', ...login })
+  await first.send('POST', '/auth/login', login)
   const { body: { ingredient } } = await first.send('POST', '/ingredients', { name: 'Chicken', unit: 'kg', unit_price_paisa: 65000 })
   const { body: { dish } } = await first.send('POST', '/dishes', { name: 'Karahi', category: 'curry', description: '', price_paisa: 40000, portions_per_batch: 10, packaging_cost_paisa: 0, other_cost_paisa: 0, recipe: [{ ingredient_id: ingredient.id, quantity: 1 }] })
   const day = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)

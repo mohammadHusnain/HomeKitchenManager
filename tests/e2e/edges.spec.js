@@ -168,7 +168,7 @@ test('large amounts do not run into anything', async ({ page, request }) => {
 })
 
 const zoomed = {
-  visitor: ['/', '/how-it-works', '/pricing', '/contact', '/signup', '/k/ayeshas-kitchen', '/no-such-page'],
+  visitor: ['/', '/how-it-works', '/pricing', '/contact', '/signup', '/join', '/login', '/k/ayeshas-kitchen', '/no-such-page'],
   owner: ['/app', '/app/orders', '/app/menu', '/app/dishes', '/app/dishes/1', '/app/ingredients', '/app/reports', '/app/settings'],
   customer: ['/portal', '/portal/menu', '/portal/menu/kitchens', '/portal/orders', '/portal/orders/cart', '/portal/messages/1', '/portal/profile'],
 }

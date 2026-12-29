@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { placeName } from '@shared/places.js'
 import { MapPin, Plus } from 'lucide-react'
 import { Badge } from '../../components/Badge.jsx'
@@ -11,26 +11,38 @@ import { EmptyState, ErrorState } from '../../components/States.jsx'
 import { categories } from '../../lib/categories.js'
 import { cx } from '../../lib/cx.js'
 import { dayName } from '../../lib/dates.js'
+import { morph } from '../../lib/morph.js'
 import { choosePlace } from '../../lib/place.js'
 import { orderLink } from '../../lib/order-link.js'
 import { useTilt } from '../../lib/useTilt.js'
 
+// Ten cards with two large ones fill four rows. A few more than that are shown at once.
+const FIRST = 10
+const ALMOST_ALL = 13
+
 /** So many cards are large that every row of the grid is full, with two columns and with four. Up to three dishes share one row. */
-function largeCards(count) {
+function largeCards(count, start = 0) {
   if (count <= 3) return new Set()
   const wanted = count % 4 || (count >= 12 ? 4 : 0)
   const step = Math.floor(count / (wanted || 1))
-  return new Set(Array.from({ length: wanted }, (_, index) => index * step))
+  return new Set(Array.from({ length: wanted }, (_, index) => start + index * step))
 }
 
 export function Catalog({ forSale }) {
   const [category, setCategory] = useState('all')
   const [open, setOpen] = useState(null)
+  const [showsAll, setShowsAll] = useState(false)
+  const list = useRef(null)
   const { status, dishes, place } = forSale
   const used = categories.filter((item) => dishes.some((dish) => dish.category === item.value))
   // The chosen category may be missing in another place.
-  const shown = category === 'all' || !used.some((item) => item.value === category) ? dishes : dishes.filter((dish) => dish.category === category)
-  const large = largeCards(shown.length)
+  const wanted = category === 'all' || !used.some((item) => item.value === category) ? dishes : dishes.filter((dish) => dish.category === category)
+  const isCut = !showsAll && wanted.length > ALMOST_ALL
+  const shown = isCut ? wanted.slice(0, FIRST) : wanted
+  // The first ten keep their places when the others join them.
+  const large = wanted.length > ALMOST_ALL ? new Set([...largeCards(FIRST), ...largeCards(wanted.length - FIRST, FIRST)]) : largeCards(wanted.length)
+  // The button is gone after the click, so the focus goes on to the first new dish.
+  useEffect(() => { if (showsAll) list.current?.children[FIRST]?.querySelector('button')?.focus({ preventScroll: true }) }, [showsAll])
   const hasDemo = dishes.some((dish) => dish.kitchen.is_demo)
 
   return (
@@ -52,8 +64,8 @@ export function Catalog({ forSale }) {
               key={item.value}
               type="button"
               aria-pressed={category === item.value}
-              onClick={() => setCategory(item.value)}
-              className={cx('min-h-control shrink-0 rounded-full border px-4 font-semibold transition-colors', category === item.value ? 'border-ink bg-ink text-surface' : 'border-line bg-surface hover:border-ink')}
+              onClick={() => morph(() => { setCategory(item.value); setShowsAll(false) })}
+              className={cx('min-h-control shrink-0 rounded-full border px-4 font-semibold transition-colors', category === item.value ? 'menu-pill border-ink bg-ink text-surface' : 'border-line bg-surface hover:border-ink')}
             >
               {item.label} <span className={category === item.value ? undefined : 'text-muted'}>{item.value === 'all' ? dishes.length : dishes.filter((dish) => dish.category === item.value).length}</span>
             </button>
@@ -69,11 +81,12 @@ export function Catalog({ forSale }) {
           <EmptyState title="No kitchen has an open menu right now" action={<Button to="/signup">Be the first</Button>}>Dishes appear here as soon as a cook puts them on this week&rsquo;s menu.</EmptyState>
         ))}
         {shown.length > 0 && (
-          // The key starts the cards again when the category or the place changes.
-          <Reveal key={`${category} ${place}`} as="ul" stagger className={cx('grid grid-flow-dense gap-x-4 gap-y-8 md:gap-x-6', shown.length <= 3 ? 'sm:grid-cols-3' : 'grid-cols-2 lg:grid-cols-4')}>
+          // The key starts the cards again when the place changes. With another category, the dishes glide to their new places.
+          <Reveal key={place} as="ul" stagger listRef={list} className={cx('grid grid-flow-dense gap-x-4 gap-y-8 md:gap-x-6', shown.length <= 3 ? 'sm:grid-cols-3' : 'grid-cols-2 lg:grid-cols-4')}>
             {shown.map((dish, index) => <DishCard key={dish.dish_id} dish={dish} large={large.has(index)} onOpen={() => setOpen(dish)} />)}
           </Reveal>
         )}
+        {isCut && <div className="mt-12 flex justify-center"><Button size="large" look="quiet" onClick={() => morph(() => setShowsAll(true))}>Show all {wanted.length} dishes</Button></div>}
       </div>
       <DishDialog dish={open} onClose={() => setOpen(null)} />
     </section>
@@ -84,7 +97,7 @@ function DishCard({ dish, large, onOpen }) {
   const card = useTilt()
   const isSoldOut = dish.portions_left === 0
   return (
-    <li className={cx('space flex min-w-0', large && 'col-span-2 row-span-2')}>
+    <li className={cx('space flex min-w-0', large && 'col-span-2 row-span-2')} style={{ viewTransitionName: `dish-${dish.dish_id}` }}>
       <article ref={card} className="tilt flex min-w-0 flex-1 flex-col">
         <div className={cx('curtain shine relative overflow-hidden rounded-card bg-line', large ? 'aspect-4/3 lg:aspect-auto lg:min-h-0 lg:flex-auto' : 'aspect-square md:aspect-4/3')}>
           <button type="button" onClick={onOpen} aria-label={`About ${dish.dish_name}`} className="group absolute inset-0 size-full rounded-card">

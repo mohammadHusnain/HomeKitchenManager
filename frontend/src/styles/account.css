@@ -1,0 +1,144 @@
+/*
+  The account pages: a pot whose lid opens, a thali that fills up and a shop that opens.
+  The pictures are measured in parts of their panel (cqw, cqh), so the same scene fits a computer and the band on a phone.
+  Only transform, opacity, clip-path and color change. With reduced motion everything stands in its finished place.
+*/
+
+@layer components {
+  .account-side { position: relative; height: 11rem; container-type: size; view-transition-name: account-side; }
+  .account-words { position: relative; z-index: 1; padding: 20px; width: 52%; font-size: var(--text-xl); line-height: 1.1; }
+  @media (width >= 64rem) {
+    /* The picture stays beside a long form while the page is scrolled. */
+    .account-side { position: sticky; top: 7rem; align-self: start; height: clamp(30rem, calc(100svh - 11rem), 44rem); }
+    .account-words { padding: 40px 48px 0; width: auto; font-size: var(--text-5xl); line-height: var(--text-5xl--line-height); }
+  }
+
+  /* The sentence arrives word by word, and the pictures lean toward the mouse. */
+  .side-word { display: inline-block; animation: lift 700ms var(--ease-standard) both; animation-delay: calc(var(--word) * 70ms); --from: 0.8em; }
+  .side-lean { position: relative; transform: translate3d(calc(var(--lean-x, 0) * 18px), calc(var(--lean-y, 0) * 18px), 0); transition: transform 400ms var(--ease-standard); }
+  @keyframes roll-in { from { transform: translateX(60%) rotate(200deg); } }
+  .roll-in { animation: roll-in 1400ms var(--ease-standard) both; }
+
+  /* The check beside a finished answer is drawn from left to right. */
+  .field-done { clip-path: inset(0 100% 0 0); transition: clip-path 300ms var(--ease-standard); }
+  .field-done[data-shown] { clip-path: inset(0); }
+
+  /* Steam, on every hot thing of the website */
+  @keyframes steam { 0% { opacity: 0; transform: translateY(40px) scaleY(0.5); } 40% { opacity: 0.7; } 100% { opacity: 0; transform: translateY(-120px) scaleY(1.3); } }
+  .steam-box { position: absolute; inset: 0; pointer-events: none; }
+  .steam { position: absolute; left: 50%; top: 0; width: 14px; height: 110px; border-radius: 50%; background: var(--color-surface); filter: blur(10px); opacity: 0; animation: steam 2200ms ease-out 500ms 2; }
+  .steam + .steam { margin-left: -70px; animation-delay: 800ms; }
+  .steam + .steam + .steam { margin-left: 70px; animation-delay: 1100ms; }
+}
+
+/* Log in: the lid slides farther away with every answer. */
+@layer components {
+  .pot { position: absolute; width: 64cqw; right: -10cqw; top: 1.25rem; --lid-x: 26%; --lid-y: 16%; --lid-turn: 14deg; }
+  .pot img { display: block; width: 100%; }
+  .lid { display: block; filter: drop-shadow(0 18px 18px rgb(28 18 25 / 0.35)); }
+  .pot-lid { position: absolute; inset: -1.5%; width: 103%; transform: translate(var(--lid-x), var(--lid-y)) rotate(var(--lid-turn)); transition: transform 700ms var(--ease-standard); animation: lid-arrives 1100ms var(--ease-standard) 500ms backwards; }
+  .pot[data-open='2'] { --lid-x: 48%; --lid-y: 30%; --lid-turn: 48deg; }
+  .pot[data-open='3'] { --lid-x: 84%; --lid-y: 52%; --lid-turn: 110deg; }
+  .pot[data-open='0'] { --lid-x: 0%; --lid-y: 0%; --lid-turn: 0deg; }
+  @keyframes lid-arrives { from { transform: none; } }
+  .pot[data-stuck] .pot-lid { animation: clatter 480ms ease-out 300ms; }
+  @keyframes clatter { 20% { transform: rotate(-5deg) translateX(-1.5%); } 40% { transform: rotate(4deg) translateX(1.2%); } 60% { transform: rotate(-2.5deg); } 80% { transform: rotate(1.5deg); } }
+  @media (width >= 64rem) { .pot { width: min(84cqw, 70cqh); right: -14cqw; top: auto; bottom: -17cqh; } }
+}
+
+/* Register as a customer: four places on a steel tray. 1em is one percent of the tray. */
+@layer components {
+  .thali {
+    position: absolute; right: 6cqw; top: 6cqh; width: 100em; aspect-ratio: 1; font-size: calc(88cqh / 100); border-radius: 50%; background: var(--color-surface);
+    box-shadow: inset 0 0 0 1.6em var(--color-line), inset 0 0 0 2.2em var(--color-surface), inset 0 0 0 2.6em var(--color-line), var(--shadow-float);
+    transform: translate3d(calc(var(--lean-x, 0) * 10px), calc(var(--lean-y, 0) * 10px), 0); transition: transform 400ms var(--ease-standard);
+  }
+  @media (width >= 64rem) { .thali { font-size: calc(min(80cqw, 60cqh) / 100); left: 0; right: 0; margin-inline: auto; top: auto; bottom: 5cqh; } }
+  .thali-slot { position: absolute; width: 36em; height: 36em; border-radius: 50%; display: grid; place-items: center; }
+  .thali-slot::before { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px dashed var(--color-control); opacity: 0.6; }
+  .thali-slot[data-place='1'] { left: 13em; top: 13em; }
+  .thali-slot[data-place='2'] { right: 13em; top: 13em; }
+  .thali-slot[data-place='3'] { right: 13em; bottom: 13em; }
+  .thali-slot[data-place='4'] { left: 13em; bottom: 13em; }
+  .thali-label { font-size: 4.2em; font-weight: 600; color: var(--color-muted); }
+  /* A bowl falls onto its place and turns until it lies still. */
+  .thali-slot img { position: absolute; inset: 0; width: 100%; opacity: 0; transform: translateY(-34em) scale(1.7) rotate(-150deg); transition: transform 300ms var(--ease-standard), opacity 200ms; }
+  .thali-slot[data-done] img { opacity: 1; transform: none; transition: transform 800ms var(--ease-standard), opacity 160ms; }
+  .thali-cup { position: absolute; inset: 0; margin: auto; width: 15em; height: 15em; border-radius: 50%; display: grid; place-items: center; background: var(--color-coffee); }
+  .thali-cup span { font-size: 5em; font-weight: 600; color: var(--color-surface); }
+  /* The tray gives way a little under every bowl. Two names for one move, so it starts again. */
+  .thali[data-beat='odd'] { animation: knock-odd 420ms ease-out 260ms; }
+  .thali[data-beat='even']:not([data-count='0']) { animation: knock-even 420ms ease-out 260ms; }
+  @keyframes knock-odd { 40% { transform: scale(0.975) rotate(0.8deg); } }
+  @keyframes knock-even { 40% { transform: scale(0.975) rotate(-0.8deg); } }
+  /* The name of the guest */
+  .place-card { position: absolute; left: -4em; bottom: 0; max-width: 60em; padding: 3em 5em; border-radius: 1.5em; background: var(--color-coffee); color: var(--color-surface); box-shadow: var(--shadow-lift); opacity: 0; transform: translateY(8em) rotate(4deg); transition: transform 500ms var(--ease-standard), opacity 200ms; }
+  .place-card[data-shown] { opacity: 1; transform: rotate(-6deg); }
+  .place-card span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 7em; line-height: 1.2; font-weight: 500; letter-spacing: -0.02em; }
+  @media (width < 64rem) { .place-card { left: -52em; bottom: 8em; max-width: 78em; } .place-card span { font-size: 11em; } .thali-label { font-size: 6em; } }
+}
+
+/* Register a kitchen: a shop, 30em wide. */
+@layer components {
+  .stall { position: absolute; left: 0; right: 0; margin-inline: auto; top: 1rem; width: 30em; height: 27em; font-size: calc(84cqw / 30); }
+  @media (width >= 64rem) { .stall { font-size: min(calc(86cqw / 30), calc(67cqh / 27)); top: auto; bottom: 0; } }
+  .stall-room { position: absolute; inset: 4em 1.4em 6em; background: var(--color-night); overflow: clip; }
+  .stall-room::before { content: ''; position: absolute; inset: 0; background: var(--color-coffee-soft); opacity: 0; transition: opacity 700ms var(--ease-standard); }
+  .stall-room[data-lit]::before { opacity: 1; }
+  .stall-dish { position: absolute; bottom: -4.4em; width: 8.6em; left: 0.2em; transform: translateY(5.5em) rotate(-40deg); transition: transform 700ms var(--ease-standard); }
+  .stall-dish + .stall-dish { left: 9.3em; transition-delay: 90ms; }
+  .stall-dish + .stall-dish + .stall-dish { left: 18.4em; transition-delay: 180ms; }
+  .stall-dish[data-done] { transform: none; }
+  .stall-counter { position: absolute; inset: auto 0 0; height: 6.4em; padding: 0 1.6em; display: flex; align-items: center; justify-content: space-between; gap: 1em; background: var(--color-coffee); color: var(--color-surface); border-radius: 0.8em 0.8em 0 0; }
+  .stall-place { display: flex; align-items: center; gap: 0.4em; font-size: 1.25em; font-weight: 500; opacity: 0; transform: translateY(-1.4em); transition: transform 400ms var(--ease-standard), opacity 200ms; }
+  .stall-place[data-shown] { opacity: 1; transform: none; }
+  .stall-pin { width: 1.1em; height: 1.1em; color: var(--color-matcha); }
+  /* The little sign turns from Closed to Open. */
+  .stall-tag { position: relative; flex: none; width: 7em; height: 2.4em; font-size: 1.25em; font-weight: 600; transform-style: preserve-3d; transition: transform 700ms var(--ease-standard); }
+  .stall-tag[data-open] { transform: rotateX(180deg); }
+  .stall-tag span { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 99em; backface-visibility: hidden; background: var(--color-latte); color: var(--color-ink); }
+  .stall-tag span + span { background: var(--color-leaf); color: var(--color-surface); transform: rotateX(180deg); }
+  /* The awning rolls down when the page opens. */
+  .stall-awning { position: absolute; inset: 0 -0.6em auto; height: 5em; display: flex; transform-origin: 50% 0; animation: unroll 900ms var(--ease-standard) 200ms backwards; }
+  .stall-awning span { flex: 1; background: var(--color-coffee); border-radius: 0 0 9em 9em; }
+  .stall-awning span:nth-child(even) { background: var(--color-surface); }
+  .stall-awning span:first-child { border-top-left-radius: 0.8em; }
+  .stall-awning span:last-child { border-top-right-radius: 0.8em; }
+  @keyframes unroll { from { transform: scaleY(0); } }
+  .stall-sign { position: absolute; top: 5.8em; left: 3.4em; right: 3.4em; padding: 0.9em 1em 1em; border-radius: 0.8em; background: var(--color-surface); color: var(--color-ink); text-align: center; box-shadow: var(--shadow-lift); transform-origin: 50% -1.6em; }
+  .stall-sign::before, .stall-sign::after { content: ''; position: absolute; bottom: 100%; left: 18%; width: 0.14em; height: 1.6em; background: var(--color-line); }
+  .stall-sign::after { left: auto; right: 18%; }
+  .stall-name { font-size: 2.3em; line-height: 1.12; font-weight: 500; letter-spacing: -0.03em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .stall-cook { margin-top: 0.2em; font-size: 1.2em; line-height: 1.3; color: var(--color-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .stall-sign[data-beat='odd'] { animation: sway-odd 700ms ease-out; }
+  .stall-sign[data-beat='even'] { animation: sway-even 700ms ease-out; }
+  @keyframes sway-odd { 30% { transform: rotate(1.6deg); } 65% { transform: rotate(-0.8deg); } }
+  @keyframes sway-even { 30% { transform: rotate(-1.6deg); } 65% { transform: rotate(0.8deg); } }
+}
+
+/* On a phone the shop is lower, and its sign says enough without the sentence. */
+@media (width < 64rem) {
+  .account-side:has(.stall) .account-words { display: none; }
+  .stall { top: 0.75rem; height: calc(100cqh - 0.75rem); font-size: min(calc(90cqw / 30), calc(100cqh / 17)); }
+  .stall-room { inset: 3em 1.4em 3.4em; }
+  .stall-awning { height: 3.4em; }
+  .stall-sign { top: 4.4em; padding: 0.5em 1em 0.6em; }
+  .stall-sign::before, .stall-sign::after { height: 1em; }
+  .stall-counter { height: 3.6em; }
+  .stall-place, .stall-tag { font-size: 1.1em; }
+}
+
+/*
+  From one state of the website to the next: on the account pages the picture changes and the pill glides to the other role,
+  on the landing page the dishes of another category glide to their new places. The header stays above everything.
+*/
+.role-pill { view-transition-name: role-pill; }
+.menu-pill { view-transition-name: menu-pill; }
+.site-header { view-transition-name: site-header; }
+::view-transition-group(*) { animation-duration: 450ms; animation-timing-function: var(--ease-standard); }
+/* Everything without a name changes at once, so no text fades. */
+::view-transition-old(root), ::view-transition-old(site-header) { display: none; }
+::view-transition-new(root), ::view-transition-new(site-header) { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

@@ -1,0 +1,68 @@
+// The pictures beside the account forms answer to what is typed.
+import { expect } from '@playwright/test'
+import { expectGoodPage, pickPlace, test, watchErrors } from './helpers.js'
+
+test('every right answer puts a bowl on the thali of a new customer', async ({ page }) => {
+  const errors = watchErrors(page)
+  await page.goto('/join')
+  const thali = page.locator('.thali')
+  await expect(thali).toHaveAttribute('data-count', '0')
+  await page.getByLabel('Your name').fill('Hina Tariq')
+  await expect(thali.locator('.place-card')).toHaveText('Hina')
+  await page.getByLabel('Email').fill('hina@')
+  await expect(thali).toHaveAttribute('data-count', '1')
+  await page.getByLabel('Email').fill('hina@example.com')
+  await page.getByLabel('Password', { exact: true }).fill('a short sentence')
+  await page.getByLabel('Password again').fill('a short')
+  await expect(thali).toHaveAttribute('data-count', '3')
+  await page.getByLabel('Password again').fill('a short sentence')
+  await expect(thali).toHaveAttribute('data-count', '4')
+  await expectGoodPage(page)
+  // A corrected answer takes its bowl away again.
+  await page.getByLabel('Your name').fill('')
+  await expect(thali).toHaveAttribute('data-count', '3')
+  expect(errors).toEqual([])
+})
+
+test('the shop of a new kitchen shows its name and opens when the form is complete', async ({ page }) => {
+  const errors = watchErrors(page)
+  await page.goto('/signup')
+  const shop = page.locator('.stall')
+  await page.getByLabel('Your name').fill('Sana Malik')
+  await page.getByLabel('Kitchen name').fill('Sana ka Dastarkhwan aur Mithai Ghar')
+  await expect(shop.locator('.stall-name')).toHaveText('Sana ka Dastarkhwan aur Mithai Ghar')
+  await expect(shop.locator('.stall-cook')).toHaveText('Sana is cooking')
+  await pickPlace(page, 'Shahkot', 'Chak 82 RB')
+  await expect(shop.locator('.stall-place')).toContainText('Chak 82 RB')
+  await page.getByLabel('Email').fill('sana@example.com')
+  await expect(shop.locator('.stall-tag')).not.toHaveAttribute('data-open')
+  await page.getByLabel('Password', { exact: true }).fill('a short sentence')
+  await expect(shop.locator('.stall-tag')).toHaveAttribute('data-open')
+  await expectGoodPage(page)
+  expect(errors).toEqual([])
+})
+
+test('the lid opens while somebody logs in and falls shut after a wrong password', async ({ page }) => {
+  await page.goto('/login?as=kitchen')
+  const pot = page.locator('.pot')
+  await expect(pot).toHaveAttribute('data-open', '1')
+  await page.getByLabel('Email').fill('nobody@example.com')
+  await expect(pot).toHaveAttribute('data-open', '2')
+  await page.getByLabel('Password', { exact: true }).fill('a wrong password')
+  await expect(pot).toHaveAttribute('data-open', '3')
+  await page.getByRole('main').getByRole('button', { name: 'Log in' }).click()
+  await expect(page.getByRole('alert')).toHaveText('The email or password is wrong.', { timeout: 15_000 })
+  await expect(pot).toHaveAttribute('data-open', '0')
+  await page.getByLabel('Password', { exact: true }).fill('another password')
+  await expect(pot).toHaveAttribute('data-open', '3')
+})
+
+test('with reduced motion the pictures stand still and still answer', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/join')
+  await page.getByLabel('Your name').fill('Hina Tariq')
+  await expect(page.locator('.thali')).toHaveAttribute('data-count', '1')
+  await page.getByRole('navigation', { name: 'Register as' }).getByRole('link', { name: 'Kitchen manager' }).click()
+  await expect(page.locator('.stall')).toBeVisible()
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
+})

@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect } from '@playwright/test'
 import { addDays, todayInPakistan } from '../../shared/dates.js'
-import { expectGoodPage, logIn, newKitchen, pickPlace, test, watchErrors } from './helpers.js'
+import { expectGoodPage, firstLogin, logIn, newKitchen, pickPlace, test, watchErrors } from './helpers.js'
 
 const password = 'a short sentence'
 // Always open for orders, whatever the time is while the tests run.
@@ -58,14 +58,13 @@ test('a new customer registers, confirms the email, logs in and changes a forgot
   await expect(page.getByLabel('Password again')).toHaveAttribute('aria-invalid', 'true')
   await page.getByLabel('Password again').fill(password)
   await page.getByRole('button', { name: 'Create account' }).click()
-  await expect(page.getByText('Please check your inbox')).toBeVisible()
+  // The login page opens by itself and says what comes next.
+  await expect(page.getByText('Your account is made, Maryam')).toBeVisible()
+  await expect(page.locator(':focus')).toContainText('data/outbox')
   await expectGoodPage(page)
 
   // Nobody gets in before the link was opened.
-  await page.goto('/login')
-  await page.getByLabel('Email').fill(email)
-  await page.getByLabel('Password', { exact: true }).fill(password)
-  await page.getByRole('main').getByRole('button', { name: 'Log in' }).click()
+  await firstLogin(page, password)
   await expect(page.getByText('Please confirm your email first')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Send a new link' })).toBeVisible()
 

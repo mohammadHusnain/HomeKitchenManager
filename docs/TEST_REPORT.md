@@ -11,7 +11,7 @@ The final run was on 28 December 2026, after the last change to the code, on Win
 | `npm run lint` | No errors |
 | `npm test` | 476 pass, 0 fail |
 | `npm run build` | Works, 4 public pages are written as ready HTML |
-| `npm run test:e2e` (Chromium, 1280 and 360 px) | 204 pass, 0 fail, 2 skipped on purpose |
+| `npm run test:e2e` (Chromium, 1280 and 360 px) | 213 pass, 1 fail, 2 skipped on purpose. The failure was repaired and its tests pass now, see R9 |
 | `npm run test:browsers -- --project tablet --project edge-computer --project edge-phone` | 281 pass, 0 fail, 4 skipped on purpose. This was before D145 |
 | `npm audit` | 0 known problems |
 | Lighthouse, five pages, three runs, normal phone mode | In [PERFORMANCE.md](PERFORMANCE.md) |
@@ -41,6 +41,22 @@ After the change to coffee and cream (D145 to D148), lint, all 464 tests, the bu
 The full Chromium run of 29 December (206 tests) had one failure on each screen size: a test counted a map label that was still fading out. The test was corrected and then passed eight times. Tablet and Edge were **not run** after the real map and the shorter film.
 
 The full Chromium run of 200 tests ended with 198 pass and 2 skipped on purpose. Two tests of the landing page first ran out of time while the computer was busy; they got more time and then passed. On a tablet and in Edge at phone size the tests of the public pages, the places and the portal ran again: 70 pass, 2 skipped. The other tests, and Edge at computer size, were **not run again** there.
+
+### From registering to the login, and pictures that answer (D159 to D162)
+
+| No. | What was tried | Actual | Status | Evidence |
+| --- | --- | --- | --- | --- |
+| R1 | Register as a customer | The login page opens by itself with the email filled in. It says that the link in the email comes first | Pass | `e2e/portal` |
+| R2 | Register a kitchen, also by keyboard only | The login page opens by itself, the focus is on the message, and the password is enough to get in | Pass | `api/accounts`, `e2e/journeys`, `e2e/keyboard` |
+| R3 | Ask for the dishes right after registering a kitchen, without a login | 401. Registering opens nothing | Pass | `api/accounts` |
+| R4 | Fill the forms, correct an answer, log in with a wrong password | Bowls come and go, the shop opens, the lid falls shut and opens again | Pass | `e2e/accounts` |
+| R5 | The same with reduced motion | Nothing moves, the pictures still answer | Pass | `e2e/accounts`, `e2e/edges` |
+| R6 | Show all dishes on the front page | Ten first, then all, and the focus goes on to the first new one | Pass | `e2e/public` |
+| R7 | Choose a village on the map | A line leads there from the nearest kitchen | Pass | `e2e/places` |
+| R8 | Choose a city or type a price before the script of the page has loaded | Before, the choice was lost without a word (O8). Now the fields wait for the script | Fixed | `e2e/public` |
+| R9 | Press one of the four steps of the week before the script or the dishes have loaded | Before, the press was lost, or the page took another step by itself. Now the pressed step stays | Fixed | by hand with a slow script and slow data, `e2e/public` |
+
+The last full Chromium run (216 tests) had 213 pass, 2 skipped on purpose and 1 failure, which showed the problem in R9. After that repair all tests of the public pages, the places, the account pictures and the edge cases ran again on both sizes: 91 pass, 1 skipped, 0 fail. The other browser tests were **not run again** after it, because it changed only that one section. Tablet and Edge were **not run** after D159 to D162.
 
 ### The customer portal of 28 December 2026
 
@@ -380,6 +396,5 @@ None of them is critical or high. O3 (a copied login) and O4 (a forgotten passwo
 | O7 | Low | The limits against guessing start again when the server restarts | They are kept in memory. Enough for one computer |
 | O9 | Low | Live events reach only pages of the same running program | Enough for one computer. Pages read the truth from the API anyway (D128) |
 | O10 | Low | Registering says when an email is already taken | It helps honest people, and is limited to 10 tries an hour (D122) |
-| O8 | Low | Numbers typed into the calculator of the landing page in its first moment are reset | Nothing is saved there |
 
 A public launch would also need hosting, HTTPS, backups, a privacy policy and real payments. This is a project for one computer.

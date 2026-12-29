@@ -18,7 +18,7 @@ export function PublicHeader() {
   const [menuOpen, setMenuOpen] = useState(false)
   const close = () => setMenuOpen(false)
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-surface">
+    <header className="site-header sticky top-0 z-40 border-b border-line bg-surface">
       <div className="mx-auto flex h-header max-w-page items-center justify-between gap-2 px-4 md:px-6">
         <Logo />
         <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">

@@ -53,6 +53,10 @@ test('J1 by keyboard: sign up, add an ingredient and a dish', async ({ page }, i
   await type(page, page.getByLabel('Email'), `keys-${info.project.name}@example.com`)
   await type(page, page.getByLabel('Password', { exact: true }), 'a short sentence')
   await press(page, page.getByRole('button', { name: 'Create my kitchen' }))
+  // The login page opens by itself, and the focus is on the message about the new kitchen.
+  await expect(page.locator(':focus')).toContainText('Keyboard Kitchen is ready')
+  await type(page, page.getByLabel('Password', { exact: true }), 'a short sentence')
+  await page.keyboard.press('Enter')
   await press(page, page.getByRole('link', { name: 'Open: Add your ingredients' }))
   const main = page.getByRole('main')
   await type(page, main.getByLabel('Name'), 'Chicken')

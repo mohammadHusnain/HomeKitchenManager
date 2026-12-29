@@ -6,6 +6,7 @@ import { Photo } from '../../components/Photo.jsx'
 import { PriceBar } from '../../components/PriceBar.jsx'
 import { Headline } from '../../components/Reveal.jsx'
 import { StatNumber } from '../../components/StatNumber.jsx'
+import { useIsReady } from '../../lib/useIsReady.js'
 
 const plan = [['Monday', 'chicken-biryani', 'Chicken biryani', 20], ['Tuesday', 'dal-tadka', 'Daal tadka', 15], ['Wednesday', 'beef-nihari', 'Beef nihari', 12], ['Thursday', 'aloo-paratha', 'Aloo paratha', 30]]
 const toCook = [['Chicken biryani', 14], ['Daal tadka', 9], ['Beef nihari', 6]]
@@ -18,7 +19,7 @@ const steps = [
     scene: (
       <ul>
         {plan.map(([day, photo, name, portions]) => (
-          <li key={day} className="flex items-center gap-4 border-b border-line py-3 first:pt-0 last:border-0 last:pb-0">
+          <li key={day} className="week-part flex items-center gap-4 border-b border-line py-3 first:pt-0 last:border-0 last:pb-0">
             <span className="size-16 shrink-0 overflow-hidden rounded-control"><Photo name={photo} sizes="64px" /></span>
             <span className="min-w-0 flex-1"><span className="block text-sm text-muted">{day}</span><span className="block font-semibold">{name}</span></span>
             <span className="text-muted tabular-nums">{portions} portions</span>
@@ -32,9 +33,9 @@ const steps = [
     text: 'Your menu has its own page. Customers choose a day, order and follow their food, without an account.',
     scene: (
       <div className="flex flex-col gap-4">
-        <p className="flex items-center gap-3 rounded-full bg-page px-4 py-3 font-semibold"><Link2 className="size-icon shrink-0 text-primary" /><span className="truncate">your-website/k/your-kitchen</span></p>
-        <div className="aspect-4/3 overflow-hidden rounded-card"><Photo name="chicken-karahi" sizes="(min-width: 64rem) 480px, 86vw" /></div>
-        <p className="flex items-center justify-between gap-4 text-xl font-medium"><span>Chicken karahi</span><Money paisa={48000} /></p>
+        <p className="week-part flex items-center gap-3 rounded-full bg-page px-4 py-3 font-semibold"><Link2 className="size-icon shrink-0 text-primary" /><span className="truncate">your-website/k/your-kitchen</span></p>
+        <div className="week-part aspect-4/3 overflow-hidden rounded-card"><Photo name="chicken-karahi" sizes="(min-width: 64rem) 480px, 86vw" /></div>
+        <p className="week-part flex items-center justify-between gap-4 text-xl font-medium"><span>Chicken karahi</span><Money paisa={48000} /></p>
       </div>
     ),
   },
@@ -44,7 +45,7 @@ const steps = [
     scene: (
       <div className="flex flex-col gap-4">
         <div className="flex items-end justify-between gap-4"><StatNumber large label="Portions to cook today">29</StatNumber><StatusBadge status="cooking" /></div>
-        <ul>{toCook.map(([name, count]) => <li key={name} className="flex justify-between gap-4 border-t border-line py-3 text-lg"><span>{name}</span><span className="font-semibold tabular-nums">{count}</span></li>)}</ul>
+        <ul>{toCook.map(([name, count]) => <li key={name} className="week-part flex justify-between gap-4 border-t border-line py-3 text-lg"><span>{name}</span><span className="font-semibold tabular-nums">{count}</span></li>)}</ul>
       </div>
     ),
   },
@@ -56,9 +57,9 @@ const steps = [
         <StatNumber large tone="good" label="Profit this week"><Money paisa={1249000} /></StatNumber>
         <ul className="flex flex-col gap-3">
           {earned.map(([name, profit, share]) => (
-            <li key={name}>
+            <li key={name} className="week-part">
               <span className="flex justify-between gap-4"><span>{name}</span><Money paisa={profit} className="font-semibold" /></span>
-              <span className="mt-1 block h-2 origin-left rounded-full bg-leaf" style={{ transform: `scaleX(${share})` }} />
+              <span className="week-bar mt-1 block h-2 origin-left rounded-full bg-leaf" style={{ transform: `scaleX(${share})` }} />
             </li>
           ))}
         </ul>
@@ -68,15 +69,20 @@ const steps = [
   },
 ]
 
-/** Four short steps and one picture, on about one screen. The picture follows the step in the middle of the screen, or the one that is pressed. */
+/** Four short steps and one picture, on about one screen. The picture follows the step in the middle of the screen, until one is pressed. */
 export function WeekStory() {
   const [current, setCurrent] = useState(0)
+  const isReady = useIsReady()
   const list = useRef(null)
+  const wasPressed = useRef(false)
   useEffect(() => {
     const items = [...list.current.children]
     const observer = new IntersectionObserver((entries) => {
+      // The page also moves by itself when the dishes above arrive. After a press, only presses change the picture.
+      if (wasPressed.current) return observer.disconnect()
       const entry = entries.find((item) => item.isIntersecting)
       if (entry) setCurrent(items.indexOf(entry.target))
+      return undefined
     }, { rootMargin: '-50% 0px -50% 0px' })
     items.forEach((item) => observer.observe(item))
     return () => observer.disconnect()
@@ -93,7 +99,7 @@ export function WeekStory() {
           <ol ref={list} className="min-w-0">
             {steps.map((step, index) => (
               <li key={step.title} className="border-t border-surface/20 last:border-b">
-                <button type="button" aria-pressed={index === current} onClick={() => setCurrent(index)} className="week-step group relative block w-full py-4 text-left lg:py-5 lg:pl-6">
+                <button type="button" disabled={!isReady} aria-pressed={index === current} onClick={() => { wasPressed.current = true; setCurrent(index) }} className="week-step group relative block w-full py-4 text-left lg:py-5 lg:pl-6">
                   <span className="block text-2xl font-medium">{step.title}</span>
                   <span className="mt-1 block max-w-form">{step.text}</span>
                 </button>

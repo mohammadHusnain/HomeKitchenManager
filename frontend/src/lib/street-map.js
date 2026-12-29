@@ -1,6 +1,6 @@
 // The real map: streets and villages from OpenStreetMap, drawn by the library Leaflet. Loaded only when somebody scrolls to it.
 import L from 'leaflet'
-import { deliversTo, placeName } from '@shared/places.js'
+import { deliversTo, distanceKm, findArea, placeName } from '@shared/places.js'
 import '../styles/map.css'
 
 const CLOSE = 14
@@ -34,20 +34,31 @@ export function createStreetMap(box, { onChoose, onProblem }) {
   const drawn = L.layerGroup().addTo(map)
   let shown = {}
 
-  function look(city, chosen) {
-    if (shown.city === city && shown.chosen === chosen?.id) return
+  function look(city, chosen, from) {
+    if (shown.city === city && shown.chosen === chosen?.id && shown.from === from?.id) return
     // The towns nearby are farther out. The first look belongs to the city and its villages.
     const near = city.areas.filter((area) => area.group !== 'Towns nearby').map((area) => [area.lat, area.lng])
     if (!chosen) map.fitBounds(near, { padding: [24, 24], animate: false })
-    else if (shown.city !== city) map.setView([chosen.lat, chosen.lng], CLOSE, { animate: false })
-    else map.flyTo([chosen.lat, chosen.lng], Math.max(map.getZoom(), CLOSE), { animate: !still, duration: 0.8 })
-    shown = { city, chosen: chosen?.id }
+    else {
+      // Close enough to see the streets, and far enough to see the nearest kitchen too.
+      const both = L.latLngBounds([from ?? chosen, chosen].map((area) => [area.lat, area.lng]))
+      map.flyToBounds(both, { padding: [56, 56], maxZoom: CLOSE, animate: !still && shown.city === city, duration: 0.8 })
+    }
+    shown = { city, chosen: chosen?.id, from: from?.id }
   }
 
   return {
     show({ city, chosen, kitchens }) {
-      look(city, chosen)
+      // The nearest kitchen that delivers to the chosen place.
+      const [nearest] = chosen ? kitchens.filter((cook) => cook.place && cook.place !== chosen.id && deliversTo(cook, chosen.id)).toSorted((a, b) => distanceKm(a.place, chosen.id) - distanceKm(b.place, chosen.id)) : []
+      const from = nearest && findArea(nearest.place)
+      look(city, chosen, from)
       drawn.clearLayers()
+      if (from) {
+        const way = L.polyline([[from.lat, from.lng], [chosen.lat, chosen.lng]], { className: 'map-way', interactive: false }).addTo(drawn)
+        // The line counts as one unit long, so the styles can draw it from its start to its end.
+        way.getElement()?.setAttribute('pathLength', '1')
+      }
       city.areas.forEach((area, index) => {
         const cooks = kitchens.filter((kitchen) => kitchen.place === area.id)
         for (const cook of cooks) {

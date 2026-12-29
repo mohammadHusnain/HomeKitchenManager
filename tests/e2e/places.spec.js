@@ -50,6 +50,8 @@ test('a click on the map chooses the place', async ({ page }) => {
   await expect(places.locator('.map-label')).toHaveCount(1)
   await expect(places.locator('.map-label')).toContainText('Model Town, Lahore')
   await expect(places.getByText(/kitchens? delivers? to Model Town/)).toBeVisible()
+  // A line leads there from the nearest kitchen.
+  await expect(places.locator('.map-way')).toHaveCount(1)
   expect(errors).toEqual([])
 })
 
