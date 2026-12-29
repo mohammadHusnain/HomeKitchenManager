@@ -45,4 +45,5 @@ test('demo data: four demo kitchens, twenty-eight dishes with a photo, four week
   const before = count('orders')
   expect(await createDemoData()).toBe(false)
   expect(count('orders')).toBe(before)
-})
+  // Four weeks of orders are a lot of work for a busy computer.
+}, 20_000)

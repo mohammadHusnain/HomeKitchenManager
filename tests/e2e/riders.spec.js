@@ -257,7 +257,7 @@ test('the admin sees exactly three riders and cannot put two into one city', asy
   await expect(form).toHaveCount(0)
   await expect(admin.getByRole('link', { name: '+923001112233' })).toBeVisible()
   await admin.goto('/admin/deliveries?state=finished')
-  await expect(admin.getByRole('table', { name: 'Deliveries' })).toBeVisible()
+  await expect(admin.getByRole('tab', { name: 'Finished' })).toHaveAttribute('aria-selected', 'true')
   await expectGoodPage(admin)
 })
 

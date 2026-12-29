@@ -20,8 +20,8 @@ export const listDeliveriesOfRider = (riderId, statuses) => all(`${rows} WHERE d
 export const listWaiting = (city) => all(`${rows} WHERE d.city = ? AND d.status = 'pending' ORDER BY d.id`, city)
 export const listUnanswered = (before) => all(`${rows} WHERE d.status = 'assigned' AND d.changed_at < ? ORDER BY d.id`, before)
 
-/** For the admin. An empty `city` means all of them. The newest change comes first. */
-export const listDeliveries = (statuses, city) => all(`${rows} WHERE d.status IN (${list(statuses)}) AND (? = '' OR d.city = ?) ORDER BY d.changed_at DESC, d.id DESC LIMIT 100`, ...statuses, city, city)
+/** For the admin. An empty `city` means all of them. The newest change comes first. Without the orders that their kitchen brought itself: no rider had a part in them. */
+export const listDeliveries = (statuses, city) => all(`${rows} WHERE d.status IN (${list(statuses)}) AND (? = '' OR d.city = ?) AND (d.status <> 'cancelled' OR o.status = 'cancelled') ORDER BY d.changed_at DESC, d.id DESC LIMIT 100`, ...statuses, city, city)
 export const countByCity = () => all(`
   SELECT city, SUM(status = 'pending') AS waiting, SUM(status NOT IN ('pending', 'delivered', 'returned', 'cancelled')) AS running, SUM(status = 'delivered') AS delivered FROM deliveries GROUP BY city`)
 

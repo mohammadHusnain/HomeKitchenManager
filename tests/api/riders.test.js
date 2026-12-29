@@ -290,6 +290,11 @@ describe('when an order ends another way', () => {
     expect((await bells(rider))[0]).toContain('itself')
     expect((await byKitchen(made, 'delivered')).body.order.status).toBe('delivered')
     expect(await eventsOf(made)).toContain('self_delivery owner')
+    // It was no work of a rider, so it is not in the admin's list. A cancelled order is.
+    const cancelled = await ready()
+    await byKitchen(cancelled, 'cancelled', 'The pot fell down').expect(200)
+    const finished = (await admin.get('/api/admin/deliveries?state=finished')).body.deliveries.map((row) => row.reference)
+    expect([finished.includes(made.reference), finished.includes(cancelled.reference)]).toEqual([false, true])
   })
 
   test('the kitchen cancels before pickup with a reason, and not after it', async () => {

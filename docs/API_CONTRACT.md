@@ -2225,7 +2225,7 @@ Errors: common errors only.
 
 ### 84. GET /admin/deliveries
 
-**Access:** Admin. The newest change first, up to 100.
+**Access:** Admin. The newest change first, up to 100. Orders that a kitchen brought itself are not in it.
 
 | Query | Rule |
 | --- | --- |
