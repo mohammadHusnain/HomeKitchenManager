@@ -13,6 +13,7 @@ import { cx } from '../../lib/cx.js'
 import { momentText } from '../../lib/dates.js'
 import { onLive, tellLive } from '../../lib/live.js'
 import { markRead, newMessageId, sendMessage, useMessages } from '../../lib/messages.js'
+import { hasRider, orderLinks, sideNames } from './sides.js'
 
 const LONGEST = 2000
 const TYPING_PAUSE = 3_000
@@ -43,7 +44,9 @@ export function Conversation({ id, base }) {
             <>
               <Head conversation={conversation} base={base} />
               <History query={query} conversation={conversation} messages={messages} waiting={waiting.filter((row) => !known.has(row.client_id))} onRetry={({ client_id, body }) => send({ client_id, body })} />
-              <Writer id={id} onSend={(body) => send({ client_id: newMessageId(), body })} />
+              {conversation.can_write
+                ? <Writer id={id} onSend={(body) => send({ client_id: newMessageId(), body })} />
+                : <p role="status" className="border-t border-line p-3 text-center text-muted">This delivery is over, so nobody can write here any more.</p>}
             </>
           )
         }}
@@ -62,7 +65,7 @@ function Head({ conversation, base }) {
       <div className="min-w-0 flex-1">
         <h2 dir="auto" className="truncate text-lg font-semibold">{contact.name}</h2>
         {isCustomer && conversation.kind === 'kitchen' && <TextLink to={`/portal/menu/kitchens/${conversation.kitchen_slug}`}>See the menu</TextLink>}
-        {order && <TextLink to={isCustomer ? `/portal/orders/${order.reference}` : `/app/orders?order=${order.id}`}>Order {order.reference}</TextLink>}
+        {order && <p>{hasRider(conversation) && `${sideNames[conversation.other_side]}, `}<TextLink to={orderLinks[my_side](order)}>Order {order.reference}</TextLink></p>}
       </div>
       {order && <span className="max-sm:sr-only"><StatusBadge status={order.status} names={isCustomer ? customerStatusNames : statusNames} /></span>}
     </header>
@@ -142,12 +145,13 @@ function History({ query, conversation, messages, waiting, onRetry }) {
       {messages.map((message) => {
         const isMine = message.side === conversation.my_side
         const isRead = message.id <= conversation.other_read_id
+        const hasArrived = isRead || message.id <= conversation.other_got_id
         return (
           <Bubble key={message.client_id} isMine={isMine} body={message.body} note={(
             <>
               {momentText(message.created_at)}
-              {isMine && (isRead ? <CheckCheck aria-hidden="true" className="size-4 text-leaf" /> : <Check aria-hidden="true" className="size-4" />)}
-              {isMine && <span className={message.id === lastMine ? undefined : 'sr-only'}>{isRead ? 'Read' : 'Sent'}</span>}
+              {isMine && (hasArrived ? <CheckCheck aria-hidden="true" className={cx('size-4', isRead && 'text-leaf')} /> : <Check aria-hidden="true" className="size-4" />)}
+              {isMine && <span className={message.id === lastMine ? undefined : 'sr-only'}>{isRead ? 'Read' : hasArrived ? 'Delivered' : 'Sent'}</span>}
             </>
           )} />
         )

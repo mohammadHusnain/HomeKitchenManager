@@ -1,4 +1,5 @@
 import { Check, X } from 'lucide-react'
+import { deliveryNames, isOver } from '@shared/delivery.js'
 import { customerStatusNames, orderSteps } from '@shared/order-status.js'
 import { cx } from '../lib/cx.js'
 import { momentText } from '../lib/dates.js'
@@ -12,15 +13,22 @@ const texts = {
   delivered: 'Enjoy your meal',
 }
 
-/** The path of an order, with the time of every step if `history` is there. The current step is marked with a word, a ring and, while live, a slow pulse. */
-export function OrderSteps({ status, history = [] }) {
+const problems = {
+  rejected: 'The kitchen could not take this order.',
+  cancelled: 'This order was cancelled.',
+  failed: 'The rider could not deliver this order.',
+  returned: 'This order went back to the kitchen. Please call them.',
+}
+
+/** The path of an order, with the time of every step if `history` is there. The current step is marked with a word, a ring and, while live, a slow pulse. `delivery` adds the step of the rider. */
+export function OrderSteps({ status, delivery, history = [] }) {
   const timeOf = (step) => history.find((row) => row.status === step)?.created_at
-  if (status === 'rejected' || status === 'cancelled') {
+  if (problems[status]) {
     return (
       <div className="flex items-center gap-3 rounded-card border border-danger bg-danger-tint p-3 font-semibold text-danger">
         <X aria-hidden="true" className="size-icon shrink-0" />
         <p>
-          {status === 'rejected' ? 'The kitchen could not take this order.' : 'This order was cancelled.'}
+          {problems[status]}
           {timeOf(status) && <span className="block font-normal">{momentText(timeOf(status))}</span>}
         </p>
       </div>
@@ -47,6 +55,7 @@ export function OrderSteps({ status, history = [] }) {
               </span>
               {timeOf(step) && <span className="text-sm text-muted">{momentText(timeOf(step))}</span>}
               {(current || (finished && step === 'delivered')) && <span className="text-muted">{texts[step]}</span>}
+              {current && delivery && !isOver(delivery) && <span className="font-semibold text-primary">{deliveryNames[delivery]}</span>}
             </span>
           </li>
         )

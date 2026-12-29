@@ -42,7 +42,7 @@ export default function Settings() {
 }
 
 const startValues = (kitchen) => ({
-  name: kitchen.name, phone: kitchen.phone, place: kitchen.place, delivery_km: String(kitchen.delivery_km), delivery_fee_paisa: paisaToInput(kitchen.delivery_fee_paisa),
+  name: kitchen.name, phone: kitchen.phone, place: kitchen.place, address: kitchen.address, delivery_km: String(kitchen.delivery_km), delivery_fee_paisa: paisaToInput(kitchen.delivery_fee_paisa),
   closing_time: kitchen.closing_time, menu_theme: kitchen.menu_theme,
 })
 
@@ -70,6 +70,7 @@ function KitchenForm({ kitchen }) {
           <Field label="Kitchen name" help="Your menu link stays the same." error={form.errors.name}><Input dir="auto" {...form.field('name')} /></Field>
           <Field label="Mobile number" help="Customers can call it from your menu." error={form.errors.phone}><Input type="tel" autoComplete="tel" {...form.field('phone')} /></Field>
           <PlacePicker value={form.values.place} onChange={(place) => form.set('place', place)} help="Where you cook. Customers find you by it." error={form.errors.place} className="sm:col-span-2" />
+          <Field label="Street and house" help="Only the rider and the admin see it, to pick up the food." error={form.errors.address} className="sm:col-span-2"><Input dir="auto" autoComplete="street-address" {...form.field('address')} /></Field>
           <Field label="Delivers up to" help="Customers farther away cannot order." error={form.errors.delivery_km}><Select {...form.field('delivery_km')}>{deliveryDistances.map((km) => <option key={km} value={km}>{km} km</option>)}</Select></Field>
           <Field label="Delivery fee" help="Added once to every new order." error={form.errors.delivery_fee_paisa}><NumberInput before="Rs" {...form.number('delivery_fee_paisa')} /></Field>
           <Field label="Orders close at" help="On the evening before each day." error={form.errors.closing_time}><Input type="time" {...form.field('closing_time')} /></Field>

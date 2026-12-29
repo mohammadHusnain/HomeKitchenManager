@@ -35,8 +35,8 @@ export function OrderList({ orders }) {
                 <span className="block font-semibold tabular-nums group-hover:text-primary group-hover:underline">{order.reference}</span>
                 <span dir="auto" className="line-clamp-2 text-muted">{dishesOf(order)}</span>
               </span>
-              <span className="text-sm text-muted md:w-40 md:shrink-0"><span dir="auto" className="block">{order.kitchen.name}</span>{dayName(order.delivery_date)}, {shortDate(order.delivery_date)}</span>
-              <span className="flex flex-wrap items-center gap-2 md:w-40 md:shrink-0 md:justify-end"><StatusBadge status={order.status} names={customerStatusNames} />{order.payment_status === 'paid' && <Badge>Paid</Badge>}</span>
+              <span className="text-sm text-muted md:w-cell md:shrink-0"><span dir="auto" className="block">{order.kitchen.name}</span>{dayName(order.delivery_date)}, {shortDate(order.delivery_date)}</span>
+              <span className="flex flex-wrap items-center gap-2 md:w-cell md:shrink-0 md:justify-end"><StatusBadge status={order.status} names={customerStatusNames} />{order.payment_status === 'paid' && <Badge>Paid</Badge>}</span>
             </span>
             <Money paisa={order.total_paisa} className="font-semibold md:min-w-16 md:text-right" />
             <ChevronRight aria-hidden="true" className="size-icon shrink-0 text-muted" />

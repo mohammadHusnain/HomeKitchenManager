@@ -63,7 +63,7 @@ function Order({ order, code }) {
         </Alert>
       )}
       <div className="grid items-start gap-8 md:grid-cols-2 md:gap-12">
-        <section aria-label="Order status" aria-live="polite" className="md:pt-6"><OrderSteps status={order.status} /></section>
+        <section aria-label="Order status" aria-live="polite" className="md:pt-6"><OrderSteps status={order.status} delivery={order.delivery_status} /></section>
         <section aria-labelledby="order-items" className="receipt bg-surface px-6 pt-6">
           <div className="mb-4 flex items-center justify-between gap-4 border-b border-dashed border-control pb-4">
             <h2 id="order-items" className="text-2xl">What you ordered</h2>

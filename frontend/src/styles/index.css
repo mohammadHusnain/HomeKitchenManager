@@ -174,4 +174,5 @@
 @layer components {
   .film-box { width: min(100%, calc(56svh * 16 / 9)); }
   .street-map { height: clamp(18rem, 60vh, 32rem); isolation: isolate; }
+  .street-map.map-small { height: clamp(13rem, 36vh, 20rem); }
 }

@@ -2,7 +2,7 @@ import { Navigate, useLocation } from 'react-router'
 import { useMe } from '../lib/queries.js'
 import { QueryView } from './QueryView.jsx'
 
-const homes = { admin: '/admin', owner: '/app', customer: '/portal' }
+const homes = { admin: '/admin', owner: '/app', customer: '/portal', rider: '/rider' }
 export const homeOf = (me) => homes[me.user.role]
 
 /**

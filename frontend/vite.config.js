@@ -8,12 +8,15 @@ const fromHere = (path) => fileURLToPath(new URL(path, import.meta.url))
 // Without these groups the browser would ask for more than thirty tiny files, and it fetches only six at a time.
 // Pages stay separate files. A file belongs to the first group that matches, together with everything it imports.
 // So "parts" comes before "data" and "forms", which the public pages never download.
-const isData = /@tanstack|lib[\\/](queries|live|messages|useLiveUpdates)\.js|DataLayout|RequireRole/
-const isForm = /node_modules[\\/]zod[\\/]|shared[\\/]schemas|lib[\\/](useForm|finished)/
+const isData = /@tanstack|lib[\\/](queries|live|messages|useLiveUpdates|share-place)\.js|DataLayout|RequireRole/
+const isForm = /node_modules[\\/]zod[\\/]|shared[\\/]schemas|lib[\\/](useForm|finished)|PasswordCard/
 const isPart = /src[\\/](components|lib|layouts[\\/]SkipLink)|lucide-react|shared[\\/]/
+// The two maps share their base and Leaflet. Only a page with a map downloads them.
+const isMap = /node_modules[\\/]leaflet|lib[\\/]map-base|styles[\\/]map\.css/
 const groups = [
   { name: 'react', test: /node_modules[\\/](react|react-dom|react-router|scheduler|cookie)[\\/]|preload-helper|rolldown.runtime/, priority: 4 },
-  { name: 'parts', test: (file) => isPart.test(file) && !isData.test(file) && !isForm.test(file), minShareCount: 2, priority: 3 },
+  { name: 'map', test: isMap, priority: 5 },
+  { name: 'parts', test: (file) => isPart.test(file) && !isMap.test(file) && !isData.test(file) && !isForm.test(file), minShareCount: 2, priority: 3 },
   { name: 'data', test: isData, priority: 2 },
   { name: 'forms', test: isForm, priority: 1 },
 ]

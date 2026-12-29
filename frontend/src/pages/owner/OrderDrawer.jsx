@@ -1,41 +1,48 @@
 import { useState } from 'react'
 import { Phone } from 'lucide-react'
-import { portionsReturned, statusNames } from '@shared/order-status.js'
+import { portionsReturned } from '@shared/order-status.js'
 import { StatusBadge } from '../../components/Badge.jsx'
 import { Button } from '../../components/Button.jsx'
-import { ConfirmDialog, Drawer } from '../../components/Dialog.jsx'
+import { DeliveryCard, hasRiderPart } from '../../components/DeliveryCard.jsx'
+import { Drawer } from '../../components/Dialog.jsx'
+import { EventList } from '../../components/EventList.jsx'
 import { Switch } from '../../components/Inputs.jsx'
 import { Money } from '../../components/Money.jsx'
 import { QueryView } from '../../components/QueryView.jsx'
+import { ReasonDialog } from '../../components/ReasonDialog.jsx'
 import { ShareLink } from '../../components/ShareLink.jsx'
 import { TotalRows } from '../../components/TotalRows.jsx'
 import { api } from '../../lib/api.js'
 import { longDate, momentText } from '../../lib/dates.js'
 import { useAction, useOrder } from '../../lib/queries.js'
-import { OrderMessageButton } from '../messages/StartButton.jsx'
-import { stepNames, useStatusChange } from './order-actions.js'
+import { OrderMessageButton, RiderMessageButton } from '../messages/StartButton.jsx'
+import { stepName, useStatusChange } from './order-actions.js'
 
 /** Everything about one order. It is open while there is an id. */
 export function OrderDrawer({ id, onClose }) {
   const order = useOrder(id)
   const change = useStatusChange()
   const [stopping, setStopping] = useState(null)
-  const move = (status) => change.mutate({ id, status }, { onSettled: () => setStopping(null) })
+  const move = (status, reason) => change.mutate({ id, status, reason }, { onSuccess: () => setStopping(null) })
   return (
     <>
       <Drawer open={Boolean(id)} onClose={onClose} title={order.data?.customer_name ?? 'Order'}>
         <QueryView query={order} rows={6}>{(data) => <Details order={data} change={change} onMove={move} onStop={setStopping} />}</QueryView>
       </Drawer>
-      <ConfirmDialog
+      <ReasonDialog
         open={stopping !== null}
         onClose={() => setStopping(null)}
-        onConfirm={() => move(stopping)}
+        onConfirm={(reason) => move(stopping, reason)}
         loading={change.isPending}
         title={stopping === 'rejected' ? 'Reject this order?' : 'Cancel this order?'}
-        confirmLabel={stepNames[stopping]}
+        confirmLabel={stopping === 'rejected' ? 'Reject' : 'Cancel order'}
+        // The food is cooked by then, so the customer should hear why.
+        isOptional={['new', 'accepted'].includes(order.data?.status)}
+        choices={['We are sold out', 'We have to close today', 'We cannot reach you']}
+        error={change.error?.fields?.reason}
       >
-        Its portions go back to your menu, and the customer sees it on the tracking page. You cannot undo this.
-      </ConfirmDialog>
+        Its portions go back to your menu, and the customer sees your reason. You cannot undo this.
+      </ReasonDialog>
     </>
   )
 }
@@ -53,8 +60,16 @@ function Details({ order, change, onMove, onStop }) {
       {order.next_statuses.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {order.next_statuses.map((status) => (portionsReturned.includes(status)
-            ? <Button key={status} look="quiet" onClick={() => onStop(status)}>{stepNames[status]}</Button>
-            : <Button key={status} loading={change.isPending} onClick={() => onMove(status)}>{stepNames[status]}</Button>))}
+            ? <Button key={status} look="quiet" onClick={() => onStop(status)}>{stepName(order, status)}</Button>
+            : <Button key={status} loading={change.isPending} onClick={() => onMove(status)}>{stepName(order, status)}</Button>))}
+        </div>
+      )}
+      {order.delivery && (
+        <div className="border-t border-line pt-4">
+          <h3 className="mb-2 font-semibold">Rider</h3>
+          {hasRiderPart(order)
+            ? <DeliveryCard delivery={order.delivery} side="kitchen" chat={<RiderMessageButton base="/app/messages" kind="kitchen_rider" reference={order.reference}>Write to the rider</RiderMessageButton>} />
+            : <p className="text-muted">{order.status === 'cancelled' ? 'No rider is needed any more.' : 'You deliver this order yourself.'}</p>}
         </div>
       )}
       <div className="flex flex-col items-start gap-2 border-t border-line pt-4">
@@ -83,7 +98,7 @@ function Details({ order, change, onMove, onStop }) {
       </div>
       <div className="border-t border-line pt-4">
         <h3 className="mb-2 font-semibold">What happened</h3>
-        <ul>{order.history.map((row) => <li key={row.status} className="flex justify-between gap-4 py-1"><span>{statusNames[row.status]}</span><span className="text-muted">{momentText(row.created_at)}</span></li>)}</ul>
+        <EventList events={order.events} />
       </div>
       <div className="border-t border-line pt-4"><ShareLink path={`/track/${order.tracking_code}`} label="Tracking link for the customer" /></div>
     </div>

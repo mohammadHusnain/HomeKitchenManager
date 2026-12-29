@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { orderSteps, statusNames } from '@shared/order-status.js'
+import { deliveryNames, isOver } from '@shared/delivery.js'
+import { statusNames } from '@shared/order-status.js'
 import { Badge, StatusBadge } from '../../components/Badge.jsx'
 import { Button } from '../../components/Button.jsx'
 import { Field } from '../../components/Field.jsx'
@@ -13,7 +14,7 @@ import { Table } from '../../components/Table.jsx'
 import { dateParam, dayName, longDate, shortDate } from '../../lib/dates.js'
 import { useOrders } from '../../lib/queries.js'
 import { OrderDrawer } from './OrderDrawer.jsx'
-import { stepNames, useStatusChange } from './order-actions.js'
+import { stepName, useStatusChange } from './order-actions.js'
 
 export default function Orders() {
   const [params, setParams] = useSearchParams()
@@ -42,7 +43,7 @@ export default function Orders() {
         <Field label="Status" className="flex-1 sm:flex-none">
           <Select value={filters.status} onChange={(event) => update({ status: event.target.value })}>
             <option value="">All</option>
-            {[...orderSteps, 'rejected', 'cancelled'].map((status) => <option key={status} value={status}>{statusNames[status]}</option>)}
+            {Object.keys(statusNames).map((status) => <option key={status} value={status}>{statusNames[status]}</option>)}
           </Select>
         </Field>
         {isFiltered && <Button look="quiet" onClick={() => update({ date: '', status: '' })}>Clear filters</Button>}
@@ -64,14 +65,15 @@ export default function Orders() {
                   { key: 'day', label: 'For', render: (order) => <span className="whitespace-nowrap">{dayName(order.delivery_date)}, {shortDate(order.delivery_date)}</span> },
                   { key: 'portions', label: 'Portions', number: true },
                   { key: 'total', label: 'Total', number: true, render: (order) => <Money paisa={order.total_paisa} /> },
-                  { key: 'status', label: 'Status', render: (order) => <span className="inline-flex flex-wrap justify-end gap-1 md:justify-start"><StatusBadge status={order.status} />{order.payment_status === 'paid' && <Badge>Paid</Badge>}</span> },
+                  { key: 'status', label: 'Status', render: (order) => <span className="inline-flex flex-wrap justify-end gap-1 md:justify-start"><StatusBadge status={order.status} />{order.payment_status === 'paid' && <Badge>Paid</Badge>}<RiderNote order={order} /></span> },
                   {
                     key: 'actions', label: 'Next step', hideLabel: true, number: true, render: (order) => {
-                      const next = order.next_statuses[0]
+                      // Without a rider the kitchen decides itself, but not by accident: that choice is in the details.
+                      const next = ['pending', 'assigned'].includes(order.delivery_status) && order.status === 'ready' ? undefined : order.next_statuses.find((status) => status !== 'cancelled')
                       return (
                         <span className="flex w-full flex-wrap justify-end gap-2">
                           <Button look="quiet" aria-label={`Details of the order from ${order.customer_name}`} onClick={() => update({ order: String(order.id) })}>Details</Button>
-                          {next && <Button look={order.status === 'new' ? 'main' : 'quiet'} aria-label={`${stepNames[next]}: order from ${order.customer_name}`} loading={isChanging === order.id} onClick={() => move(order, next)}>{stepNames[next]}</Button>}
+                          {next && <Button look={order.status === 'new' ? 'main' : 'quiet'} aria-label={`${stepName(order, next)}: order from ${order.customer_name}`} loading={isChanging === order.id} onClick={() => move(order, next)}>{stepName(order, next)}</Button>}
                         </span>
                       )
                     },
@@ -85,6 +87,12 @@ export default function Orders() {
       <OrderDrawer id={openId} onClose={() => update({ order: '' })} />
     </>
   )
+}
+
+/** Who has the food, as long as it is not over. */
+function RiderNote({ order }) {
+  if (!order.delivery_status || isOver(order.delivery_status)) return null
+  return <span dir="auto" className="w-full text-sm text-muted">{deliveryNames[order.delivery_status]}{order.rider_name && `: ${order.rider_name}`}</span>
 }
 
 /** How much to cook, day by day. Only accepted and cooking orders count. */

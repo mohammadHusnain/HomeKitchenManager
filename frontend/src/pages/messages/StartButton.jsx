@@ -15,6 +15,11 @@ export const SupportButton = (props) => <StartButton icon={LifeBuoy} {...props} 
 
 export const KitchenMessageButton = ({ slug, ...props }) => <StartButton icon={MessageCircle} {...props} base="/portal/messages" about={{ kind: 'kitchen', kitchen_slug: slug }} />
 
+/** With the rider of an order. `kind` says who the two sides are: customer_rider or kitchen_rider. */
+export function RiderMessageButton({ base, kind, reference, children, ...rest }) {
+  return <StartButton icon={MessageCircle} {...rest} base={base} about={{ kind, order_reference: reference }}>{children}</StartButton>
+}
+
 export function OrderMessageButton({ base, reference, children, ...rest }) {
   return <StartButton icon={MessageCircle} {...rest} base={base} about={{ kind: 'order', order_reference: reference }}>{children}</StartButton>
 }

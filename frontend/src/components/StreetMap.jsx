@@ -1,40 +1,16 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect } from 'react'
+import { useMap } from '../lib/useMap.js'
 
 /** A real map of one city with its areas and kitchens. A click on an area chooses it. */
 export function StreetMap({ city, chosen, kitchens, onChoose }) {
-  const box = useRef(null)
-  const map = useRef(null)
-  const [isReady, setIsReady] = useState(false)
-  const [hasProblem, setHasProblem] = useState(false)
-
-  useEffect(() => {
-    let isGone = false
-    const start = async () => {
-      try {
-        const { createStreetMap } = await import('../lib/street-map.js')
-        if (isGone) return
-        map.current = createStreetMap(box.current, { onChoose, onProblem: setHasProblem })
-        setIsReady(true)
-      } catch {
-        if (!isGone) setHasProblem(true)
-      }
-    }
-    // The map is only loaded when the visitor comes near it.
-    const watcher = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return
-      watcher.disconnect()
-      start()
-    }, { rootMargin: '400px' })
-    watcher.observe(box.current)
-    return () => {
-      isGone = true
-      watcher.disconnect()
-      map.current?.remove()
-      map.current = null
-    }
+  const create = useCallback(async (box, onProblem) => {
+    const { createStreetMap } = await import('../lib/street-map.js')
+    // The page may be gone after the download.
+    if (!box?.isConnected) throw new Error('gone')
+    return createStreetMap(box, { onChoose, onProblem })
   }, [onChoose])
-
-  useEffect(() => { if (isReady) map.current?.show({ city, chosen, kitchens }) }, [isReady, city, chosen, kitchens])
+  const { box, map, hasProblem } = useMap(create)
+  useEffect(() => { map?.show({ city, chosen, kitchens }) }, [map, city, chosen, kitchens])
 
   return (
     <>

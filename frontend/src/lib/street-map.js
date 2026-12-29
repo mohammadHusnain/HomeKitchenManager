@@ -1,14 +1,13 @@
-// The real map: streets and villages from OpenStreetMap, drawn by the library Leaflet. Loaded only when somebody scrolls to it.
+// The map of kitchens and the places they deliver to. Loaded only when somebody scrolls to it.
 import L from 'leaflet'
 import { deliversTo, distanceKm, findArea, placeName } from '@shared/places.js'
-import '../styles/map.css'
+import { element, openMap } from './map-base.js'
 
 const CLOSE = 14
 // Close enough for the villages around, when the kitchen is in the chosen place itself.
 const AROUND = 12
 // With more kitchens in one city, their circles would cover the map. Then only the circle of the nearest kitchen is drawn.
 const MANY = 8
-const element = (className, text = '') => Object.assign(document.createElement('span'), { className, textContent: text })
 
 /** Names are written as text, never as HTML, because owners choose the names of their kitchens. */
 function label(area, cooks) {
@@ -20,21 +19,7 @@ function label(area, cooks) {
 
 /** Puts a map into the box. "show" draws a city with its kitchens, "remove" cleans up. */
 export function createStreetMap(box, { onChoose, onProblem }) {
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  const map = L.map(box, {
-    // The page keeps scrolling over the map. On a phone two fingers move the map.
-    scrollWheelZoom: false, dragging: !L.Browser.mobile, minZoom: 8, maxZoom: 18, zoomSnap: 0.5,
-    fadeAnimation: !still, zoomAnimation: !still, markerZoomAnimation: !still,
-  })
-  map.attributionControl.setPrefix(false)
-  // After a click the wheel may zoom, until the mouse leaves.
-  map.on('click', () => map.scrollWheelZoom.enable()).on('mouseout', () => map.scrollWheelZoom.disable())
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    // OpenStreetMap wants to know which website asks. It gets only the address of the website, never the page or the chosen place.
-    referrerPolicy: 'strict-origin-when-cross-origin',
-    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-  }).on('tileerror', () => onProblem(true)).on('tileload', () => onProblem(false)).addTo(map)
+  const { map, still } = openMap(box, onProblem)
   const drawn = L.layerGroup().addTo(map)
   let shown = {}
 

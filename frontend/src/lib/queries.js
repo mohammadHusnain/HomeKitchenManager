@@ -46,7 +46,7 @@ export const useFallback = () => (useLiveStatus() === 'open' ? false : REFRESH_E
 
 /** Asks for the first data while the page's code is still on its way. The page then finds the answer in the cache. */
 export function startFirstRequest(path) {
-  if (/^\/(app|admin|portal)(\/|$)/.test(path)) queryClient.prefetchQuery(me)
+  if (/^\/(app|admin|portal|rider)(\/|$)/.test(path)) queryClient.prefetchQuery(me)
   if (path === '/portal') queryClient.prefetchQuery(home(currentPlace()))
   const kitchen = matchPath('/k/:slug', path)
   if (kitchen) queryClient.prefetchQuery(publicMenu(kitchen.params.slug))
@@ -86,6 +86,24 @@ export const useMyOrders = (state) => useInfiniteQuery({
   getNextPageParam: (page) => page.next_before, refetchInterval: useFallback(),
 })
 
+/** The rider's own account, with { status, shares_location, active_deliveries … }. */
+export const useRider = () => useQuery({ queryKey: ['rider', 'me'], queryFn: async () => (await api.get('/rider/me')).rider, refetchInterval: useFallback() })
+/** `state` is requests, active, completed or cancelled. */
+export const useRiderDeliveries = (state) => useQuery({ queryKey: ['rider', 'deliveries', state], queryFn: async () => (await api.get(`/rider/deliveries?state=${state}`)).deliveries, refetchInterval: useFallback() })
+export const useRiderDelivery = (reference) => useQuery({ queryKey: ['rider', 'delivery', reference], queryFn: async () => (await api.get(`/rider/deliveries/${encodeURIComponent(reference)}`)).delivery, refetchInterval: useFallback() })
+
+export const useAdminRiders = () => useQuery({ queryKey: ['admin', 'riders'], queryFn: async () => (await api.get('/admin/riders')).riders, refetchInterval: useFallback() })
+export const useAdminDeliveries = (filters) => useQuery({ queryKey: ['admin', 'deliveries', filters], queryFn: async () => (await api.get(`/admin/deliveries${query(filters)}`)).deliveries, refetchInterval: useFallback(), placeholderData: keepPreviousData })
+export const useAdminDelivery = (reference) => useQuery({ queryKey: ['admin', 'delivery', reference], queryFn: async () => (await api.get(`/admin/deliveries/${encodeURIComponent(reference)}`)).delivery, refetchInterval: useFallback() })
+
+/** The rider moved. The new place goes straight into the pages that show this order, so nothing has to be loaded again. */
+export function setRiderPlace({ reference, order_id, location }) {
+  const move = (order) => order && { ...order, delivery: order.delivery && { ...order.delivery, location } }
+  queryClient.setQueryData(['my-order', reference], move)
+  queryClient.setQueriesData({ queryKey: ['order'] }, (order) => (order?.id === order_id ? move(order) : order))
+  queryClient.setQueryData(['admin', 'delivery', reference], (delivery) => delivery && { ...delivery, location })
+}
+
 /** The numbers in the menu, for every role: { messages, notifications, cart }. */
 export const useCounts = () => useQuery({ queryKey: ['counts'], queryFn: () => api.get('/notifications/counts'), refetchInterval: useFallback() }).data ?? { messages: 0, notifications: 0, cart: 0 }
 /** The list is loaded when the bell is opened, not before. */
@@ -101,11 +119,13 @@ const affected = {
   ingredients: ['ingredients', 'dishes', 'dish', 'dashboard'],
   dishes: ['dishes', 'dish', 'ingredients', 'menu', 'kitchen', 'dashboard'],
   menu: ['menu', 'dashboard'],
-  orders: ['orders', 'order', 'dashboard', 'report', 'menu'],
+  // A conversation with the rider closes together with the delivery.
+  orders: ['orders', 'order', 'dashboard', 'report', 'menu', 'messages'],
   kitchen: ['kitchen', 'me', 'dishes', 'menu', 'dashboard'],
   admin: ['admin'],
+  rider: ['rider', 'messages'],
   cart: ['cart', 'counts'],
-  myOrders: ['my-orders', 'my-order', 'home'],
+  myOrders: ['my-orders', 'my-order', 'home', 'messages'],
   profile: ['profile', 'me'],
   sent: ['conversations'],
   conversations: ['conversations', 'counts'],

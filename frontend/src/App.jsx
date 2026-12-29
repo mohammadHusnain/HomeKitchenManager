@@ -3,9 +3,9 @@ import { Route, Routes, useLocation } from 'react-router'
 import { ToastProvider } from './components/Toast.jsx'
 import { PublicLayout } from './layouts/PublicLayout.jsx'
 import {
-  AdminLayout, Cart, Checkout, Contact, CustomerLayout, Dashboard, DataLayout, DishEditor, Dishes, ForgotPassword, HowItWorks, Ingredients, Join, Kitchens, KitchenMenu,
+  AdminDeliveries, AdminDelivery, AdminLayout, Cart, Checkout, Contact, CustomerLayout, Dashboard, DataLayout, DishEditor, Dishes, ForgotPassword, HowItWorks, Ingredients, Join, Kitchens, KitchenMenu,
   Landing, Login, Messages, NotFound, Orders, Overview, OwnerLayout, PortalHome, PortalKitchens, PortalLayout, PortalMenu, PortalOrder, PortalOrders, Pricing, Profile, Reports, ResetPassword,
-  Settings, Signup, TrackOrder, VerifyEmail, WeeklyMenu,
+  RiderDeliveries, RiderDelivery, RiderHistory, RiderLayout, RiderProfile, Riders, Settings, Signup, TrackOrder, VerifyEmail, WeeklyMenu,
 } from './lazy-pages.js'
 
 // The gallery exists only while developing. The production build drops this line and the page.
@@ -69,10 +69,20 @@ export function App() {
             <Route path="reports" element={<Reports />} />
             <Route path="settings" element={<Settings />} />
           </Route>
+          <Route path="/rider" element={<RiderLayout />}>
+            <Route index element={<RiderDeliveries />} />
+            <Route path="deliveries/:reference" element={<RiderDelivery />} />
+            <Route path="history" element={<RiderHistory />} />
+            <Route path="messages/:id?" element={<Messages />} />
+            <Route path="profile" element={<RiderProfile />} />
+          </Route>
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<Overview />} />
             <Route path="support/:id?" element={<Messages />} />
             <Route path="kitchens" element={<Kitchens />} />
+            <Route path="riders" element={<Riders />} />
+            <Route path="deliveries" element={<AdminDeliveries />} />
+            <Route path="deliveries/:reference" element={<AdminDelivery />} />
           </Route>
         </Route>
       </Routes>
