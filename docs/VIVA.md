@@ -212,7 +212,7 @@ No. For every message, the backend looks up who belongs to the conversation. Eve
 The page sends it through the normal API. If that fails too, the message stays on the page with "Try again". Every message has its own number, so it is saved only once.
 
 **44. How do you know that an email address is real?**
-We send a link to it. The account works only after the link was opened. The link has a random code, works once and ends after 24 hours.
+We check its form and whether its domain can receive mail. That does not prove that it belongs to the person. For that proof there is a setting, `EMAIL_CONFIRMATION=true`: we send a link, and the account works only after the link was opened. The link has a random code, works once and ends after 24 hours. The setting is off for now, because the website has no mail account yet.
 
 **45. How does the login with Google work?**
 Our page sends the person to Google. Google sends back a code. The backend changes the code into a signed note and checks the signature. So the password of Google never reaches us. See `backend/src/services/google.js`.

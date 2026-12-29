@@ -101,9 +101,10 @@ Both are off until you set them up. Copy `.env.example` to `.env`, fill in the l
 | --- | --- |
 | `SITE_URL` | The address of the website. Links in emails start with it |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` | Your mail account. For Gmail, make an "app password". Do not use your normal password |
+| `EMAIL_CONFIRMATION` | Off without this line. With `true`, new customers must open a link in an email before their first login. Turn it on before real people use the website |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | From the Google Cloud Console, an "OAuth client ID" of the type "Web application" |
 
-- **Without mail settings**, every email is saved as a text file in `data/outbox`. To confirm a new customer account, open the newest file there and copy the link into the browser.
+- **Without mail settings**, every email is saved as a text file in `data/outbox`. To choose a new password, or to confirm an email, open the newest file there and copy the link into the browser.
 - **Without Google settings**, the Google button is not shown.
 - In the Google Cloud Console, add this "Authorized redirect URI": your `SITE_URL`, then `/api/auth/google/callback`. For example `http://localhost:3000/api/auth/google/callback`.
 

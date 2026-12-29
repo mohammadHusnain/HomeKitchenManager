@@ -107,7 +107,7 @@ Each API below lists its own errors. These groups also apply, and are not repeat
 | 403 | `EMAIL_NOT_VERIFIED` | Please confirm your email first. Open the link that we sent you. |
 | 429 | `TOO_MANY_ATTEMPTS` | Too many attempts. Please wait and try again. |
 
-`WRONG_LOGIN` is the same for an unknown email and a wrong password. `EMAIL_NOT_VERIFIED` comes only after the right password.
+`WRONG_LOGIN` is the same for an unknown email and a wrong password. `EMAIL_NOT_VERIFIED` comes only after the right password, and only with the setting `EMAIL_CONFIRMATION=true`.
 
 ### 3. POST /auth/logout
 
@@ -1107,7 +1107,7 @@ One table holds all accounts, and one login page serves everybody. An account th
 
 ### 40. POST /auth/register
 
-**Access:** Public. Makes a customer account and sends the link that confirms the email. It does not log in.
+**Access:** Public. Makes a customer account. It does not log in.
 
 | Field | Rule |
 | --- | --- |
@@ -1116,12 +1116,12 @@ One table holds all accounts, and one login page serves everybody. An account th
 | `password` | Required password |
 | `password_again` | The same password once more |
 
-The answer is `email_failed` when the account was made but the email could not be sent. The page then offers to send it again.
+The answer is `ready` when the customer can log in at once. That is the normal case. With the setting `EMAIL_CONFIRMATION=true` (D163) the backend sends a link first, and the answer is `check_email`, or `email_failed` when the account was made but the email could not be sent.
 
 **Success: 201**
 
 ```json
-{ "result": "check_email" }
+{ "result": "ready" }
 ```
 
 | Status | Code | Message |

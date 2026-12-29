@@ -51,7 +51,7 @@ export async function logIn({ email, password }) {
   const isRight = await bcrypt.compare(password, user?.password_hash ?? nobody)
   // bcrypt reads only 72 bytes. No account can have a longer password, so a longer one is wrong.
   if (!user || !isRight || bcrypt.truncates(password)) throw new AppError(401, 'WRONG_LOGIN', 'The email or password is wrong.')
-  if (user.role === 'customer' && !user.email_verified_at) throw new AppError(403, 'EMAIL_NOT_VERIFIED', 'Please confirm your email first. Open the link that we sent you.')
+  if (config.confirmsEmail && user.role === 'customer' && !user.email_verified_at) throw new AppError(403, 'EMAIL_NOT_VERIFIED', 'Please confirm your email first. Open the link that we sent you.')
   return user
 }
 
