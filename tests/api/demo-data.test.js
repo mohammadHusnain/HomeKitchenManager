@@ -23,7 +23,7 @@ test('demo data: four demo kitchens, twenty-eight dishes with a photo, four week
 
   const saved = readFileSync(credentialsFile, 'utf8')
   const passwords = Object.fromEntries([...saved.matchAll(/Email: +(\S+)\n +Password: (\S+)/g)].map(([, email, secret]) => [email, secret]))
-  expect(Object.keys(passwords).sort()).toEqual(['admin@homekitchen.test', 'ayesha@example.com', 'bilal@example.com', 'hina@example.com', 'rabia@example.com', 'sadia@example.com'])
+  expect(Object.keys(passwords).sort()).toEqual(['admin@homekitchen.test', 'ayesha@example.com', 'bilal@example.com', 'hina@example.com', 'rabia@example.com', 'rider.faisalabad@homekitchen.test', 'rider.lahore@homekitchen.test', 'rider.shahkot@homekitchen.test', 'sadia@example.com'])
   for (const [email, secret] of Object.entries(passwords)) await newBrowser().post('/api/auth/login').send({ email, password: secret }).expect(200)
 
   const ayesha = newBrowser()

@@ -1,5 +1,5 @@
 // Messages between two sides: the customer, the staff (the kitchen's owner, or the admin for support) and the rider of an order.
-import { busyStatuses } from '../../../shared/delivery.js'
+import { trackedStatuses } from '../../../shared/delivery.js'
 import { afterSaving, transaction } from '../db/connection.js'
 import { findChatMessage, findConversation, findKitchenConversation, findOrderConversation, findRiderConversation, findSupportConversation, insertChatMessage, insertConversation, listChatMessages, listConversations, listNotGot, setGot, setRead, sideOfRole } from '../db/conversations.js'
 import { findDelivery } from '../db/deliveries.js'
@@ -50,7 +50,7 @@ function otherSide(conversation, side) {
   return sides.find((each) => each !== side)
 }
 /** With a rider only while the delivery is running and still this rider's. */
-const canWrite = (conversation) => !hasRider(conversation) || (isMyRider(conversation) && busyStatuses.includes(conversation.delivery_status))
+const canWrite = (conversation) => !hasRider(conversation) || (isMyRider(conversation) && trackedStatuses.includes(conversation.delivery_status))
 
 const messageView = ({ id, conversation_id, side, client_id, body, created_at }) => ({ id, conversation_id, side, client_id, body, created_at })
 
@@ -116,7 +116,7 @@ function startWithRider(user, kind, reference) {
   if (!isMine) throw notFound('order')
   if (kind === 'customer_rider' && !order.customer_id) throw conflict('NO_ACCOUNT', 'This customer ordered without an account. Please call them.')
   const known = delivery.rider_id && findRiderConversation(kind, order.id, delivery.rider_id)
-  if (!known && !busyStatuses.includes(delivery.status)) throw conflict('NO_RIDER', 'No rider has this order right now.')
+  if (!known && !trackedStatuses.includes(delivery.status)) throw conflict('NO_RIDER', 'No rider has accepted this order yet.')
   return view(known ?? findConversation(insertConversation({ kind, order_id: order.id, rider_id: delivery.rider_id, ...(kind === 'customer_rider' ? { customer_id: order.customer_id } : { kitchen_id: order.kitchen_id }) })), sideOfRole(user.role))
 }
 

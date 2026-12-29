@@ -147,7 +147,8 @@ describe('the normal way', () => {
       }
     }
     expect(Object.keys(deliveryNames)).toHaveLength(12)
-  })
+    // More than two hundred requests, one after the other.
+  }, 20_000)
 
   test('the history cannot be changed or deleted', () => {
     expect(() => run("UPDATE order_events SET reason = 'x'")).toThrow(/history/)
@@ -426,6 +427,14 @@ describe('messages with the rider', () => {
   test('without a rider there is nobody to write to', async () => {
     await rider.state('offline')
     expectError(await start(customer, await ready(), 'customer_rider'), 409, 'NO_RIDER')
+  })
+
+  test('nobody writes before the rider said yes', async () => {
+    const made = await ready()
+    for (const [who, kind] of [[customer, 'customer_rider'], [owner, 'kitchen_rider'], [rider, 'customer_rider'], [rider, 'kitchen_rider']]) expectError(await start(who, made, kind), 409, 'NO_RIDER')
+    expect((await rider.get(`/api/rider/deliveries/${made.reference}`)).body.delivery).toMatchObject({ status: 'assigned', can_chat: false })
+    await ride(made, 'accepted')
+    await start(customer, made, 'customer_rider').then(({ status }) => expect(status).toBeLessThan(300))
   })
 })
 

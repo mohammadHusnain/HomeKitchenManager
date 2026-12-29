@@ -48,9 +48,11 @@ function Content({ delivery }) {
             </div>
           </Card>
           <Tracking delivery={delivery} />
+        </div>
+        <div className="flex min-w-0 flex-col gap-4">
+          <DeliveryFacts delivery={delivery} />
           <Card title="What happened"><EventList events={delivery.events} /></Card>
         </div>
-        <div className="flex min-w-0 flex-col gap-4"><DeliveryFacts delivery={delivery} /></div>
       </div>
       <Dialog open={isAssigning} onClose={() => setIsAssigning(false)} title="Choose a rider"><AssignForm delivery={delivery} onDone={() => setIsAssigning(false)} /></Dialog>
       <ReasonDialog

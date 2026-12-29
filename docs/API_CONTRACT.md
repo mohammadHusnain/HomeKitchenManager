@@ -1,6 +1,6 @@
 # API contract
 
-74 operations and one WebSocket. The frontend and the backend both follow this file, and `tests/api/contract.test.js` compares every example with a real answer. If it turns out to be wrong, fix it here first and note why in [DECISIONS.md](DECISIONS.md).
+87 operations and one WebSocket. The frontend and the backend both follow this file, and `tests/api/contract.test.js` compares every example with a real answer. If it turns out to be wrong, fix it here first and note why in [DECISIONS.md](DECISIONS.md).
 
 All names, phone numbers and prices in the examples are fictional.
 
@@ -2439,7 +2439,7 @@ A **support** conversation is between one customer and the admin. A **kitchen** 
 | 403 | `NOT_ALLOWED` | Your account cannot open this page. |
 | 404 | `NOT_FOUND` | We could not find this order. Or: this kitchen. |
 | 409 | `NO_ACCOUNT` | This customer ordered without an account. Please call them. |
-| 409 | `NO_RIDER` | No rider has this order right now. |
+| 409 | `NO_RIDER` | No rider has accepted this order yet. |
 
 ### 69. GET /conversations/:id/messages
 

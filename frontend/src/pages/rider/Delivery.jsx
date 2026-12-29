@@ -80,11 +80,11 @@ function Content({ delivery }) {
             )}
           </Card>
           {isRunning && <Card title="On the map"><Tracking isMe delivery={{ ...delivery, location: place ?? delivery.location }} /></Card>}
-          {delivery.events.length > 0 && <Card title="What happened"><EventList events={delivery.events} /></Card>}
         </div>
         <div className="flex min-w-0 flex-col gap-4">
           {isMine && !delivery.has_account && isRunning && <Alert title="This customer has no account">You cannot write to them here. Please call.</Alert>}
           <DeliveryFacts delivery={delivery} isHidden={['pending', 'assigned'].includes(status)} kitchenAction={chat('kitchen_rider', 'Write to the kitchen')} customerAction={delivery.has_account && chat('customer_rider', 'Write to the customer')} />
+          {delivery.events.length > 0 && <Card title="What happened"><EventList events={delivery.events} /></Card>}
         </div>
       </div>
       <ReasonDialog

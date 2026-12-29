@@ -94,7 +94,7 @@ Everything else is refused with 409. Sending the same step twice answers with th
 
 ## Conversations
 
-Each order can have three: customer and kitchen (as before), customer and rider, kitchen and rider. The last two belong to one rider. If the order is given to someone else, the old rider cannot open them any more, and the new rider starts with an empty one. When the delivery is over, they can be read but not written in.
+Each order can have three: customer and kitchen (as before), customer and rider, kitchen and rider. The last two belong to one rider and open when that rider accepts. If the order is given to someone else, the old rider cannot open them any more, and the new rider starts with an empty one. When the delivery is over, they can be read but not written in.
 
 ## Honest limits
 

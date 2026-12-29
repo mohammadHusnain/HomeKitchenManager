@@ -212,7 +212,7 @@ export function getForRider(rider, reference) {
   const delivery = findForRider(rider, reference)
   const isMine = delivery.rider_id === rider.user_id
   // Before the yes, and after the end, the rider has no use for the street and the phone numbers.
-  return { ...details(delivery, { showsContacts: isMine && isTracked(delivery) }), can_chat: isMine && busyStatuses.includes(delivery.status), next: nextMoves(delivery.status, 'rider'), events: isMine ? historyOf(delivery.order_id, { forCustomer: true }) : [] }
+  return { ...details(delivery, { showsContacts: isMine && isTracked(delivery) }), can_chat: isMine && isTracked(delivery), next: nextMoves(delivery.status, 'rider'), events: isMine ? historyOf(delivery.order_id, { forCustomer: true }) : [] }
 }
 
 export const moveAsRider = (user, reference, { status, reason }) => transaction(() => {
