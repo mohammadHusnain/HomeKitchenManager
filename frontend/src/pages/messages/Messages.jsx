@@ -13,15 +13,17 @@ import { useLiveStatus } from '../../lib/live.js'
 import { useConversations } from '../../lib/messages.js'
 import { useMe } from '../../lib/queries.js'
 import { Conversation } from './Conversation.jsx'
+import { hasRider, sideNames } from './sides.js'
 import { SupportButton } from './StartButton.jsx'
 
 const texts = {
   customer: { base: '/portal/messages', title: 'Messages', text: 'Ask a cook what is available and what it costs, or write to our support team.', empty: 'Choose a kitchen to ask its cook, or write to our support team.' },
-  owner: { base: '/app/messages', title: 'Messages', text: 'Questions from customers about your dishes and their orders.', empty: 'When a customer writes to you, you see it here at once.' },
+  owner: { base: '/app/messages', title: 'Messages', text: 'Customers and riders write to you here.', empty: 'When a customer or a rider writes to you, you see it here at once.' },
+  rider: { base: '/rider/messages', title: 'Messages', text: 'Write to the kitchen and the customer of your deliveries.', empty: 'Open a delivery to write to its kitchen or its customer.' },
   admin: { base: '/admin/support', title: 'Support', text: 'Questions from customers to the support team.', empty: 'When a customer asks for help, you see it here at once.' },
 }
 
-/** The same page for customers, owners and the admin. The backend decides which conversations each of them gets. */
+/** The same page for customers, owners, riders and the admin. The backend decides which conversations each of them gets. */
 export default function Messages() {
   const { role } = useMe().data.user
   const { id } = useParams()
@@ -81,7 +83,7 @@ function Row({ row, to }) {
             <span dir="auto" className="truncate font-semibold">{contact.name}</span>
             {last && <span className="shrink-0 text-sm text-muted">{momentText(last.created_at)}</span>}
           </span>
-          {order && <Badge>Order {order.reference}</Badge>}
+          {order && <span className="flex flex-wrap gap-1"><Badge>Order {order.reference}</Badge>{hasRider(row) && <Badge tone="primary">{sideNames[row.other_side]}</Badge>}</span>}
           <span className="flex items-center justify-between gap-2">
             <span dir="auto" className={cx('truncate', row.unread > 0 ? 'font-semibold' : 'text-muted')}>{last ? `${last.side === row.my_side ? 'You: ' : ''}${last.body}` : 'No messages yet'}</span>
             <Count>{row.unread}</Count>

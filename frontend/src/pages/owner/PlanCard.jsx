@@ -16,7 +16,7 @@ export function PlanCard({ kitchen, usage }) {
     success: ({ kitchen: saved }) => `You are now on the ${plans[saved.plan].name} plan.`,
   })
   return (
-    <section id="plan" aria-labelledby="plan-title" className="on-dark scroll-mt-4 rounded-dialog bg-night p-6 text-surface md:p-8">
+    <section id="plan" aria-labelledby="plan-title" className="on-dark scroll-mt-4 rounded-dialog bg-night p-4 text-surface md:p-6">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <h2 id="plan-title" className="text-3xl">Plan</h2>
         <Badge tone={isPro ? 'good' : 'plain'}>{plans[kitchen.plan].name}</Badge>

@@ -26,7 +26,7 @@ export default function Ingredients() {
   return (
     <>
       <PageTitle title="Ingredients">Change a price here, and every dish that uses it gets its new cost.</PageTitle>
-      <section aria-labelledby="add-ingredient" className="mb-6 rounded-dialog bg-latte-tint p-6 md:p-8">
+      <section aria-labelledby="add-ingredient" className="mb-6 rounded-dialog bg-latte-tint p-4 md:p-6">
         <h2 id="add-ingredient" className="mb-4 text-2xl">Add an ingredient</h2>
         <IngredientForm inRow />
       </section>
@@ -36,7 +36,7 @@ export default function Ingredients() {
             Start with what you buy most, such as chicken or rice. Recipes are made from this list.
           </EmptyState>
         ) : (
-          <div className="rounded-card bg-surface px-4 py-2 md:p-8"><Table
+          <div className="rounded-card bg-surface px-4 py-2"><Table
             caption="Your ingredients"
             rows={list}
             columns={[

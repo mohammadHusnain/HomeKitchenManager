@@ -2,7 +2,7 @@
 
 **Verdict: Ready with known issues.** No critical or high problem is open. What is not perfect and what was not tried is listed in sections 9 and 10.
 
-The final run was on 28 December 2026, after the last change to the code, on Windows 11 with Node 24.14.1. Status is Pass, Fail, Fixed (failed first, then repaired and passed) or Not run. "Evidence" names the file in `tests/`, or the script or command that was used.
+The last run was on 30 December 2026 (riders, below). The run of section 1 was on 28 December 2026, on Windows 11 with Node 24.14.1. Status is Pass, Fail, Fixed (failed first, then repaired and passed) or Not run. "Evidence" names the file in `tests/`, or the script or command that was used.
 
 ## 1. The final run
 
@@ -21,6 +21,37 @@ Two tests are skipped where they make no sense: cards that lean toward the mouse
 In earlier runs some tests failed because of the tests themselves. One did not know uploaded photos. One counted a late request of the page before. Three long ones ran out of time while the computer was busy. The tests were corrected, only the needed test servers start now, and everything ran again.
 
 After the change to coffee and cream (D145 to D148), lint, all 464 tests, the build and all Chromium browser tests ran again and passed. Those measure the contrast of the text on every page. Tablet and Edge were **not run again** after it.
+
+### Riders, deliveries and smaller pages (D167 to D184, 30 December 2026)
+
+| Command | Result |
+| --- | --- |
+| `npm run lint` | No errors |
+| `npm test` | 637 pass, 0 fail |
+| `npm run build` | Works |
+| `npm run test:e2e` (Chromium, 1280 and 360 px) | 228 pass, 2 skipped on purpose. One test failed on both sizes and stopped the one after it. It showed that the admin's list of finished deliveries contained orders that a kitchen had brought itself. After that repair all 14 rider tests passed on both sizes. The other browser tests were **not run again** after it, because it changed only that list |
+| Tablet and Edge | **Not run** after these changes |
+
+Two more mistakes were found by these tests and repaired: the kitchen could lose the newest place of the rider when an older answer arrived late (`unit/tracking`), and "Wednesday" was wider than its column (T16).
+
+| No. | What was tried | Actual | Status | Evidence |
+| --- | --- | --- | --- | --- |
+| T1 | Upgrade a copy of the database in use, and a database from before the riders | Every old row is the same, no broken link, a copy of the file is saved first | Pass | By script on a copy, `api/upgrade` |
+| T2 | Start the server twice; put a second rider into a city | Exactly three riders; the database refuses the fourth | Pass | `api/riders`, `e2e/riders` |
+| T3 | From "ready" to the door, with rider, kitchen and customer on three screens | Every step shows on the other screens without loading the page, with its time and person | Pass | `api/riders`, `e2e/riders` |
+| T4 | Every step that is not allowed, for the rider and the admin | 409, nothing is saved | Pass | `api/riders` |
+| T5 | Change or delete a line of the history, directly in the database | Refused by the database | Pass | `api/riders` |
+| T6 | Rider offline, busy, switched off or full; many orders ready at the same moment | The order waits with the reason. Nobody carries more than allowed | Pass | `api/riders` |
+| T7 | The rider says no, or does not answer for 10 minutes | It waits, and this rider is not asked again | Pass | `api/riders`, `e2e/riders` |
+| T8 | Give an order to a rider of another city | Only the admin, only with a reason. The old rider loses the addresses, the place and the conversation | Pass | `api/riders`, `e2e/riders` |
+| T9 | Nobody opens the door | Failed with a reason, then a new try, or back to the kitchen | Pass | `api/riders`, `e2e/riders` |
+| T10 | The kitchen cancels, or brings it itself | Before pickup, with a reason. After pickup it is refused | Pass | `api/riders`, `e2e/riders` |
+| T11 | Accept twice at the same moment, press twice | Counts once, one line in the history | Pass | `api/riders` |
+| T12 | Read a place, an address or a conversation as every other person | 404, and no live event reaches them. The public link shows only the step | Pass | `api/riders`, `api/permissions`, `api/live` |
+| T13 | Send a place without a delivery, and after the delivery | Refused, and the last place is deleted | Pass | `api/riders` |
+| T14 | The rider moves; the location is not allowed; no news for more than two minutes | The customer's map follows; the rider is told and can go on; the map says how old the place is | Pass, with **places given to the test browser**, not on a real ride | `e2e/riders`, `unit/tracking`, by hand |
+| T15 | Messages between customer and rider, kitchen and rider | Separate, "Sent", "Delivered" and "Read" are true, closed at the end | Pass | `api/riders`, `e2e/riders` |
+| T16 | Every page on both sizes after the smaller scale | Nothing runs out of its box, nothing scrolls sideways, contrast is right | Fixed: "Wednesday" did not fit beside the dishes at 200% zoom | `e2e/app`, `e2e/edges` |
 
 ### Real emails, places and more motion (D149 to D155)
 
@@ -63,7 +94,7 @@ After D163 all 478 unit and API tests pass, and the browser tests of the portal,
 
 ### The customer portal of 28 December 2026
 
-The portal changed the login, the orders and the database, so all automatic tests ran again afterwards. The results are in the table above. Sections 2, 5 and 6 describe scripts from **before** the portal, except where a row says otherwise. The same rights are now also tested automatically for all 74 APIs and four kinds of people (`api/permissions`).
+The portal changed the login, the orders and the database, so all automatic tests ran again afterwards. The results are in the table above. Sections 2, 5 and 6 describe scripts from **before** the portal, except where a row says otherwise. The same rights are now also tested automatically for all APIs and every kind of person (`api/permissions`).
 
 **Accounts**
 
@@ -381,6 +412,7 @@ Found while testing the customer portal. All are repaired, and the tests ran aga
 | --- | --- | --- |
 | Firefox and WebKit | Windows Smart App Control on this computer blocks the test versions of both, because they are not signed. This protection was left on. The code was read for features that these browsers lack, and none was found without a fallback. That is not a test | On a computer without Smart App Control: `npx playwright install`, then `npm run test:browsers`. Or install the normal Firefox, and go through the demo in VIVA.md. For Safari use an iPhone, as in the next row |
 | A real email | It needs a mail account, and its password belongs to nobody but you. Until then every email is a file in `data/outbox`, and the tests read it there | Fill in the `SMTP` lines in `.env` as described in the README. Register with your own address and open the link |
+| A real ride with a real phone | GPS needs an address with HTTPS, and this website runs on one computer. The tests give places to the browser | Put the website on a host with HTTPS. Log in as a rider on a phone, accept an order and walk around the block with the page open |
 | A real login with Google | It needs a client ID from your Google account. The tests use a small stand-in that signs its answers in the same way | Fill in the `GOOGLE` lines in `.env`. Press "Continue with Google" |
 | A real phone | None was available | Start the website. Find the computer's address with `ipconfig` (IPv4). With the phone in the same Wi-Fi, open `http://` + address + `:3000`. If it does not open, Windows Firewall has to allow Node.js in private networks. Place an order and look at every page |
 | A screen reader | It needs a person who listens | Press Windows + Ctrl + Enter to start Narrator. Log in, add a dish and place an order without looking at the screen |
@@ -398,6 +430,9 @@ None of them is critical or high. O3 (a copied login) and O4 (a forgotten passwo
 | O6 | Low | The login page causes one 401 in the browser's console | It is the correct answer to "who is logged in?" (D88) |
 | O7 | Low | The limits against guessing start again when the server restarts | They are kept in memory. Enough for one computer |
 | O9 | Low | Live events reach only pages of the same running program | Enough for one computer. Pages read the truth from the API anyway (D128) |
+| O11 | Medium | A phone that opens this computer over Wi-Fi (`http://192.168…`) cannot share its place | Browsers allow it only with HTTPS. The page says so, and every other step works |
+| O12 | Low | The rider's place stops when the page is closed or the phone is locked | A website cannot work in the background. That needs an app |
+| O13 | Low | The map shows the middle of an area, not the house, and there is no route | Kitchens and customers give an area and a written address. Routes need another service |
 | O10 | Low | Registering says when an email is already taken | It helps honest people, and is limited to 10 tries an hour (D122) |
 
 A public launch would also need hosting, HTTPS, backups, a privacy policy and real payments. This is a project for one computer.

@@ -78,11 +78,11 @@ function Report({ data }) {
   return (
     <div className="flex flex-col gap-6">
       <section aria-label="Totals of the week" className="flex flex-col gap-6">
-        <div className={cx('flex flex-wrap items-baseline justify-between gap-x-8 gap-y-4 rounded-dialog p-6 text-surface md:p-8 print:bg-surface print:p-0 print:text-ink', isLoss ? 'bg-danger' : 'bg-leaf')}>
+        <div className={cx('flex flex-wrap items-baseline justify-between gap-x-6 gap-y-4 rounded-dialog p-4 text-surface md:p-6 print:bg-surface print:p-0 print:text-ink', isLoss ? 'bg-danger' : 'bg-leaf')}>
           <p className="text-lg">{isLoss ? 'Loss this week' : 'Profit this week'}</p>
-          <Money paisa={Math.abs(totals.profit_paisa)} className="text-3xl font-medium tracking-tight sm:text-5xl" />
+          <Money paisa={Math.abs(totals.profit_paisa)} className="text-3xl font-medium tracking-tight" />
         </div>
-        <div className="flex flex-col gap-6 rounded-dialog bg-surface p-6 md:p-8">
+        <div className="flex flex-col gap-6 rounded-dialog bg-surface p-4 md:p-6">
           <StatRow>
             <StatNumber label="Sales" note={`${totals.portions} portions in ${totals.orders_count} ${totals.orders_count === 1 ? 'order' : 'orders'}`}><Money paisa={totals.revenue_paisa} /></StatNumber>
             <StatNumber label="Cost"><Money paisa={totals.cost_paisa} /></StatNumber>
@@ -91,8 +91,8 @@ function Report({ data }) {
           <PriceBar large price={totals.revenue_paisa} cost={totals.cost_paisa} priceLabel="sales" />
         </div>
       </section>
-      <Card title="Profit by dish" className="md:p-8">{canLoadChart ? <Suspense fallback={placeholder}><ProfitChart dishes={dishes} /></Suspense> : placeholder}</Card>
-      <div className="rounded-card bg-surface px-4 py-2 md:p-8"><Table
+      <Card title="Profit by dish">{canLoadChart ? <Suspense fallback={placeholder}><ProfitChart dishes={dishes} /></Suspense> : placeholder}</Card>
+      <div className="rounded-card bg-surface px-4 py-2"><Table
         caption="Profit by dish"
         rows={dishes}
         rowKey={(dish) => dish.dish_id}

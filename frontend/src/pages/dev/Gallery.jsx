@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
-import { orderSteps } from '@shared/order-status.js'
+import { deliveryStatuses, riderStates } from '@shared/delivery.js'
+import { statusNames } from '@shared/order-status.js'
 import { Alert } from '../../components/Alert.jsx'
-import { Badge, StatusBadge } from '../../components/Badge.jsx'
+import { Badge, DeliveryBadge, RiderBadge, StatusBadge } from '../../components/Badge.jsx'
 import { Button } from '../../components/Button.jsx'
 import { Card } from '../../components/Card.jsx'
 import { CategoryPicture } from '../../components/CategoryPicture.jsx'
@@ -102,7 +103,9 @@ export default function Gallery() {
         <Card title="Badges and numbers">
           <div className="flex flex-col gap-6">
             <Row><Badge>Free plan</Badge><Badge tone="good">Pro plan</Badge><Badge tone="attention">Sample</Badge><Badge tone="bad">Loss</Badge></Row>
-            <Row>{[...orderSteps, 'rejected', 'cancelled'].map((status) => <StatusBadge key={status} status={status} />)}</Row>
+            <Row>{Object.keys(statusNames).map((status) => <StatusBadge key={status} status={status} />)}</Row>
+            <Row>{deliveryStatuses.map((status) => <DeliveryBadge key={status} status={status} />)}</Row>
+            <Row>{Object.keys(riderStates).map((status) => <RiderBadge key={status} status={status} />)}</Row>
             <div className="grid gap-6 sm:grid-cols-3">
               <StatNumber label="Revenue" note="40 portions"><Money paisa={1600000} /></StatNumber>
               <StatNumber label="Profit" tone="good"><Money paisa={540000} /></StatNumber>

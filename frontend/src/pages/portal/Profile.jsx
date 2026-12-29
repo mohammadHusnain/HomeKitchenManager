@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { LogOut, Pencil, Plus, Trash2 } from 'lucide-react'
 import { placeName } from '@shared/places.js'
-import { addressSchema, passwordSchema, profileSchema } from '@shared/schemas.js'
+import { addressSchema, profileSchema } from '@shared/schemas.js'
 import { Alert } from '../../components/Alert.jsx'
 import { Avatar } from '../../components/Avatar.jsx'
 import { Badge } from '../../components/Badge.jsx'
@@ -10,8 +10,9 @@ import { Card } from '../../components/Card.jsx'
 import { ConfirmDialog, Dialog } from '../../components/Dialog.jsx'
 import { Field } from '../../components/Field.jsx'
 import { IconButton } from '../../components/IconButton.jsx'
-import { Checkbox, Input, PasswordInput, Textarea } from '../../components/Inputs.jsx'
+import { Checkbox, Input, Textarea } from '../../components/Inputs.jsx'
 import { PageTitle } from '../../components/PageTitle.jsx'
+import { PasswordCard } from '../../components/PasswordCard.jsx'
 import { PlacePicker } from '../../components/PlacePicker.jsx'
 import { QueryView } from '../../components/QueryView.jsx'
 import { TextLink } from '../../components/TextLink.jsx'
@@ -126,25 +127,6 @@ function AddressForm({ row, onDone }) {
 }
 
 function Password({ profile }) {
-  const toast = useToast()
-  const form = useForm({
-    schema: passwordSchema,
-    initial: { old_password: '', password: '', password_again: '' },
-    send: (values) => api.put('/customer/password', values),
-    onDone: () => { form.reset(); toast.good('Your password is changed. Other devices are logged out.') },
-  })
-  if (!profile.has_password) return <Card title="Password"><p>You log in with Google, so you need no password here. If you want one too, use <TextLink to="/forgot-password">Forgot your password</TextLink>.</p></Card>
-  return (
-    <Card title="Password">
-      <form onSubmit={form.submit} noValidate className="flex flex-col gap-4">
-        {form.failure && <Alert tone="bad">{form.failure}</Alert>}
-        {/* Hidden, but password managers need it to know which account this is. */}
-        <input type="email" autoComplete="username" value={profile.email} readOnly hidden />
-        <Field label="Password now" error={form.errors.old_password}><PasswordInput autoComplete="current-password" {...form.field('old_password')} /></Field>
-        <Field label="New password" help="At least 8 characters." error={form.errors.password}><PasswordInput autoComplete="new-password" {...form.field('password')} /></Field>
-        <Field label="New password again" error={form.errors.password_again}><PasswordInput autoComplete="new-password" {...form.field('password_again')} /></Field>
-        <Button type="submit" loading={form.isSending} className="self-start">Change password</Button>
-      </form>
-    </Card>
-  )
+  if (profile.has_password) return <PasswordCard email={profile.email} path="/customer/password" />
+  return <Card title="Password"><p>You log in with Google, so you need no password here. If you want one too, use <TextLink to="/forgot-password">Forgot your password</TextLink>.</p></Card>
 }

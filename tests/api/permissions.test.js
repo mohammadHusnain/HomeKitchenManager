@@ -1,6 +1,6 @@
 // Every API: who may use it, and what someone else gets.
 import { beforeAll, describe, expect, test } from 'vitest'
-import { addDish, addIngredient, addToMenu, address, dishOf, expectError, newAdmin, newBrowser, newCustomer, newOrder, newOwner, setTime } from './helpers.js'
+import { addDish, addIngredient, addToMenu, address, dishOf, expectError, newAdmin, newBrowser, newCustomer, newOrder, newOwner, newRider, setTime } from './helpers.js'
 
 const ownerApis = [
   ['get', '/ingredients'], ['post', '/ingredients'], ['put', '/ingredients/1'], ['delete', '/ingredients/1'],
@@ -10,7 +10,9 @@ const ownerApis = [
   ['get', '/reports/dashboard'], ['get', '/reports/weekly'], ['get', '/reports/weekly.csv'],
   ['get', '/kitchen'], ['put', '/kitchen'], ['post', '/kitchen/demo-upgrade'],
 ]
-const adminApis = [['get', '/admin/overview'], ['get', '/admin/messages'], ['get', '/admin/kitchens'], ['patch', '/admin/kitchens/1/active']]
+const adminApis = [['get', '/admin/overview'], ['get', '/admin/messages'], ['get', '/admin/kitchens'], ['patch', '/admin/kitchens/1/active'],
+  ['get', '/admin/riders'], ['put', '/admin/riders/1'], ['get', '/admin/deliveries'], ['get', '/admin/deliveries/HK-1'], ['post', '/admin/deliveries/HK-1/assign'], ['post', '/admin/deliveries/HK-1/status']]
+const riderApis = [['get', '/rider/me'], ['put', '/rider/state'], ['post', '/rider/location'], ['get', '/rider/deliveries'], ['get', '/rider/deliveries/HK-1'], ['post', '/rider/deliveries/HK-1/status'], ['put', '/rider/password']]
 const customerApis = [
   ['get', '/customer/home'], ['get', '/customer/dishes'], ['get', '/customer/kitchens'], ['get', '/customer/cart'], ['post', '/customer/cart'], ['delete', '/customer/cart'], ['put', '/customer/cart/1'], ['delete', '/customer/cart/1'],
   ['get', '/customer/orders'], ['post', '/customer/orders'], ['get', '/customer/orders/HK-1'], ['post', '/customer/orders/HK-1/cancel'],
@@ -23,24 +25,25 @@ const publicApis = [
   ['get', '/auth/options'], ['get', '/auth/google'], ['get', '/auth/google/callback'],
   ['get', '/public/dishes'], ['get', '/public/kitchens/x/menu'], ['post', '/public/kitchens/x/orders'], ['get', '/public/orders/x'], ['post', '/public/orders/x/cancel'], ['post', '/public/contact'],
 ]
-const all = [...ownerApis, ...adminApis, ...customerApis, ...loggedInApis, ...publicApis]
+const all = [...ownerApis, ...adminApis, ...customerApis, ...riderApis, ...loggedInApis, ...publicApis]
 
-let owner, other, admin, customer
+let owner, other, admin, customer, rider
 beforeAll(async () => {
   setTime('2026-12-28T09:00');
-  [owner, other, admin, customer] = [await newOwner(), await newOwner(), await newAdmin(), await newCustomer()]
+  [owner, other, admin, customer, rider] = [await newOwner(), await newOwner(), await newAdmin(), await newCustomer(), await newRider()]
 })
 
-test('the list above holds all 74 operations of the contract', () => expect(all).toHaveLength(74))
+test('the list above holds all 87 operations of the contract', () => expect(all).toHaveLength(87))
 
-test.each([...ownerApis, ...adminApis, ...customerApis, ...loggedInApis])('T12: %s %s needs a login', async (method, path) => {
+test.each([...ownerApis, ...adminApis, ...customerApis, ...riderApis, ...loggedInApis])('T12: %s %s needs a login', async (method, path) => {
   expectError(await newBrowser()[method](`/api${path}`), 401, 'NOT_LOGGED_IN')
 })
 
 const refuses = (who) => async (method, path) => expectError(await who()[method](`/api${path}`), 403, 'NOT_ALLOWED')
-test.each([...ownerApis, ...customerApis])('the admin cannot use %s %s', refuses(() => admin))
-test.each([...adminApis, ...customerApis])('an owner cannot use %s %s', refuses(() => owner))
-test.each([...ownerApis, ...adminApis])('a customer cannot use %s %s', refuses(() => customer))
+test.each([...ownerApis, ...customerApis, ...riderApis])('the admin cannot use %s %s', refuses(() => admin))
+test.each([...adminApis, ...customerApis, ...riderApis])('an owner cannot use %s %s', refuses(() => owner))
+test.each([...ownerApis, ...adminApis, ...riderApis])('a customer cannot use %s %s', refuses(() => customer))
+test.each([...ownerApis, ...adminApis, ...customerApis])('a rider cannot use %s %s', refuses(() => rider))
 
 test.each(all.filter(([method]) => method !== 'get'))('%s %s refuses another website', async (method, path) => {
   expectError(await owner[method](`/api${path}`).set('Origin', 'https://evil.example').send({}), 403, 'BAD_ORIGIN')

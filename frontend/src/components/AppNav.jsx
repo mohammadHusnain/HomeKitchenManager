@@ -5,14 +5,14 @@ import { cx } from '../lib/cx.js'
 import { Drawer } from './Dialog.jsx'
 import { Logo } from './Logo.jsx'
 
-const row = 'flex min-h-control w-full items-center gap-3 rounded-full px-4 text-left font-medium no-underline transition-colors'
+const row = 'flex min-h-control w-full items-center gap-3 rounded-control px-3 text-left font-medium no-underline transition-colors'
 const darkRow = ({ isActive }) => cx(row, isActive ? 'bg-latte text-ink' : 'text-surface hover:bg-surface/10')
 const lightRow = ({ isActive }) => cx(row, isActive ? 'bg-primary text-surface' : 'text-ink hover:bg-primary-tint')
 
 /** How many new things wait on a page. The words are for screen readers. */
 export function Count({ children, what = 'new', className }) {
   if (!children) return null
-  return <span className={cx('inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-latte px-1 text-sm font-semibold text-ink tabular-nums', className)}>{children > 99 ? '99+' : children}<span className="sr-only"> {what}</span></span>
+  return <span className={cx('inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-latte px-1 text-sm font-semibold text-ink tabular-nums', className)}>{children > 99 ? '99+' : children}<span className="sr-only"> {what}</span></span>
 }
 
 function NavRows({ links, onNavigate, dark = false }) {
@@ -27,11 +27,11 @@ function NavRows({ links, onNavigate, dark = false }) {
 /** The left column on computers. `account` is shown at the bottom. */
 export function Sidebar({ links, extra = [], account }) {
   return (
-    <header className="on-dark sticky top-0 hidden h-dvh w-sidebar shrink-0 flex-col gap-4 overflow-y-auto bg-night p-4 text-surface lg:flex print:hidden">
+    <header className="on-dark sticky top-0 hidden h-dvh w-sidebar shrink-0 flex-col gap-3 overflow-y-auto bg-night p-3 text-surface lg:flex print:hidden">
       <Logo tone="light" to={links[0].to} />
-      <nav aria-label="App" className="mt-4 flex flex-col gap-1"><NavRows dark links={links} /></nav>
-      <div className="mt-auto flex flex-col gap-1 border-t border-surface/20 pt-4">
-        {account && <div className="px-4 pb-2">{account}</div>}
+      <nav aria-label="App" className="mt-2 flex flex-col gap-1"><NavRows dark links={links} /></nav>
+      <div className="mt-auto flex flex-col gap-1 border-t border-surface/20 pt-3">
+        {account && <div className="px-3 pb-1">{account}</div>}
         <NavRows dark links={extra} />
       </div>
     </header>
@@ -42,7 +42,7 @@ const isBarLinkActive = (pathname, to, end) => (end ? pathname === to : pathname
 
 /** The icon stands on a filled pill when its page is open. */
 function BarIcon({ icon: Icon, active, count }) {
-  return <span className={cx('relative flex h-8 w-control items-center justify-center rounded-full transition-colors', active && 'bg-primary text-surface')}><Icon aria-hidden="true" className="size-icon" /><Count className="absolute -top-1 -right-2">{count}</Count></span>
+  return <span className={cx('relative flex h-6 w-control items-center justify-center rounded-full transition-colors', active && 'bg-primary text-surface')}><Icon aria-hidden="true" className="size-icon" /><Count className="absolute -top-1 -right-2">{count}</Count></span>
 }
 
 /** Up to five links on phones. With `more`, the last place is a More button for the rest. */
@@ -51,7 +51,7 @@ export function BottomBar({ links, more = [] }) {
   const { pathname } = useLocation()
   const moreIsCurrent = more.some((link) => link.to && pathname.startsWith(link.to))
   const look = (active) => cx(
-    'flex min-h-16 min-w-0 flex-auto flex-col items-center justify-center gap-1 text-sm font-medium tracking-tight no-underline transition-colors',
+    'flex min-h-12 min-w-0 flex-auto py-1 flex-col items-center justify-center text-sm font-medium tracking-tight no-underline transition-colors',
     active ? 'text-primary' : 'text-muted',
   )
   return (

@@ -1,4 +1,5 @@
-import { Bike, Check, CookingPot, PackageCheck, Sparkle, ThumbsUp, X } from 'lucide-react'
+import { Bike, Check, CircleAlert, CircleDot, Clock, CookingPot, MapPin, Moon, PackageCheck, Sparkle, Store, ThumbsUp, Undo2, X } from 'lucide-react'
+import { deliveryNames, riderStates } from '@shared/delivery.js'
 import { statusNames } from '@shared/order-status.js'
 import { cx } from '../lib/cx.js'
 
@@ -26,6 +27,8 @@ const statusLooks = {
   ready: ['primary', PackageCheck],
   on_the_way: ['primary', Bike],
   delivered: ['good', Check],
+  failed: ['bad', CircleAlert],
+  returned: ['attention', Undo2],
   rejected: ['bad', X],
   cancelled: ['bad', X],
 }
@@ -34,4 +37,30 @@ const statusLooks = {
 export function StatusBadge({ status, names = statusNames }) {
   const [tone, icon] = statusLooks[status]
   return <Badge tone={tone} icon={icon}>{names[status]}</Badge>
+}
+
+const deliveryLooks = {
+  pending: ['attention', Clock],
+  assigned: ['attention', Bike],
+  accepted: ['primary', ThumbsUp],
+  at_pickup: ['primary', Store],
+  picked_up: ['primary', PackageCheck],
+  in_transit: ['primary', Bike],
+  at_customer: ['primary', MapPin],
+  delivered: ['good', Check],
+  failed: ['bad', CircleAlert],
+  returning: ['attention', Undo2],
+  returned: ['plain', Undo2],
+  cancelled: ['bad', X],
+}
+/** The step of the rider's delivery. */
+export function DeliveryBadge({ status }) {
+  const [tone, icon] = deliveryLooks[status]
+  return <Badge tone={tone} icon={icon}>{deliveryNames[status]}</Badge>
+}
+
+const riderLooks = { available: ['good', CircleDot], busy: ['attention', Bike], offline: ['plain', Moon], inactive: ['bad', X] }
+export function RiderBadge({ status }) {
+  const [tone, icon] = riderLooks[status]
+  return <Badge tone={tone} icon={icon}>{riderStates[status]}</Badge>
 }

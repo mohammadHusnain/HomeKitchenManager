@@ -10,7 +10,7 @@ const looks = {
   danger: 'bg-danger text-surface hover:bg-danger-strong',
 }
 
-const sizes = { normal: 'min-h-control px-6', large: 'min-h-12 px-8 text-lg', icon: 'size-control shrink-0' }
+const sizes = { normal: 'min-h-control px-4', large: 'min-h-12 px-6 text-lg', icon: 'size-control shrink-0' }
 
 /**
  * The only button. With `to` it is a page link, with `href` a normal link.

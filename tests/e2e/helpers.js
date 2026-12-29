@@ -17,6 +17,9 @@ export const accounts = {
   proOwner: { email: 'bilal@example.com', home: '/app' },
   customer: { email: 'hina@example.com', home: '/portal' },
   admin: { email: 'admin@homekitchen.test', home: '/admin' },
+  // Most tests cook in Shahkot, so the tests about riders use the other two cities.
+  faisalabadRider: { email: 'rider.faisalabad@homekitchen.test', home: '/rider' },
+  lahoreRider: { email: 'rider.lahore@homekitchen.test', home: '/rider' },
 }
 
 /** The demo data command generates the passwords, so they are read from its file. */
@@ -51,7 +54,7 @@ export async function pickPlace(where, city = 'Shahkot', area = 'Shahkot city') 
 
 let kitchenCount = 0
 /** Makes a kitchen with one dish on one day, through the API. Tests that change much use their own kitchen. */
-export async function newKitchen(request, { kitchen_name, dish: dishName, description = '', price_paisa = 30000, ingredient: ingredientName = 'Lentils', day }) {
+export async function newKitchen(request, { kitchen_name, dish: dishName, description = '', price_paisa = 30000, ingredient: ingredientName = 'Lentils', day, place = 'shahkot/shahkot-city' }) {
   const { name: screen, use: { baseURL } } = test.info().project
   const post = async (path, data = {}) => {
     const answer = await request.post(`/api${path}`, { headers: { Origin: baseURL }, data })
@@ -61,7 +64,7 @@ export async function newKitchen(request, { kitchen_name, dish: dishName, descri
   kitchenCount += 1
   const email = `owner-${screen}-${test.info().workerIndex}-${kitchenCount}@example.com`
   const password = 'a short sentence'
-  const { kitchen } = await post('/auth/signup', { owner_name: 'Test Owner', kitchen_name, place: 'shahkot/shahkot-city', email, password })
+  const { kitchen } = await post('/auth/signup', { owner_name: 'Test Owner', kitchen_name, place, email, password })
   await post('/auth/login', { email, password })
   const { ingredient } = await post('/ingredients', { name: ingredientName, unit: 'kg', unit_price_paisa: 38000 })
   const { dish } = await post('/dishes', { name: dishName, category: 'curry', description, price_paisa, portions_per_batch: 10, packaging_cost_paisa: 2000, other_cost_paisa: 1000, recipe: [{ ingredient_id: ingredient.id, quantity: 2 }] })

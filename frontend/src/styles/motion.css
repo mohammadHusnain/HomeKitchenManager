@@ -44,7 +44,7 @@
 
 /* The headline of the landing page: two bowls are the letters of "cook". */
 @layer components {
-  .hero { min-height: min(calc(100svh - 72px), 60rem); }
+  .hero { min-height: min(calc(100svh - 56px), 42rem); }
   .hero-scene { perspective: 900px; }
   .bowl {
     display: inline-block; position: relative; width: 0.56em; height: 0.56em; margin-inline: 0.012em; vertical-align: -0.045em; transform-style: preserve-3d;

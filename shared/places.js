@@ -81,6 +81,9 @@ export const isArea = (id) => byId.has(id)
 /** True for an area, and for a whole city, such as "shahkot". */
 export const isPlace = (id) => isArea(id) || cities.some((city) => city.id === id)
 
+/** "shahkot" for "shahkot/chak-82-rb". An order from before there were places has none. */
+export const cityOf = (id) => cities.find((city) => city.id === id?.split('/')[0]) ?? null
+
 /** "Chak 82 RB, Shahkot". Without an area the answer is empty. */
 export function placeName(id) {
   const area = findArea(id)
@@ -88,11 +91,13 @@ export function placeName(id) {
   return area.name.includes(area.city) ? area.name : `${area.name}, ${area.city}`
 }
 
-/** In a straight line. The road is longer. */
+/** Between two points { lat, lng }, in a straight line. The road is longer. */
+export const kmBetween = (a, b) => Math.hypot((a.lat - b.lat) * 110.9, (a.lng - b.lng) * 111.3 * Math.cos((a.lat * Math.PI) / 180))
+
+/** Between two areas. */
 export function distanceKm(from, to) {
   const [a, b] = [findArea(from), findArea(to)]
-  if (!a || !b) return null
-  return Math.hypot((a.lat - b.lat) * 110.9, (a.lng - b.lng) * 111.3 * Math.cos((a.lat * Math.PI) / 180))
+  return a && b ? kmBetween(a, b) : null
 }
 
 export const deliveryDistances = [3, 5, 10, 15, 20, 30]

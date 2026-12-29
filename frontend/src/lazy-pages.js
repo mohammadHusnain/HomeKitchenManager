@@ -30,7 +30,7 @@ export const Pricing = page('/pricing', () => import('./pages/Pricing.jsx'))
 export const Contact = page('/contact', () => import('./pages/Contact.jsx'))
 export const NotFound = page([], () => import('./pages/NotFound.jsx'))
 
-export const DataLayout = page(['/signup', '/login', '/join', '/verify-email', '/forgot-password', '/reset-password', '/portal/*', '/k/*', '/track/*', '/app/*', '/admin/*'], () => import('./layouts/DataLayout.jsx'))
+export const DataLayout = page(['/signup', '/login', '/join', '/verify-email', '/forgot-password', '/reset-password', '/portal/*', '/k/*', '/track/*', '/app/*', '/rider/*', '/admin/*'], () => import('./layouts/DataLayout.jsx'))
 export const Signup = page('/signup', () => import('./pages/Signup.jsx'))
 export const Login = page('/login', () => import('./pages/Login.jsx'))
 
@@ -48,7 +48,7 @@ export const PortalOrder = page('/portal/orders/:reference', () => import('./pag
 export const Cart = page('/portal/orders/cart', () => import('./pages/portal/Cart.jsx'))
 export const Checkout = page('/portal/orders/checkout', () => import('./pages/portal/Checkout.jsx'))
 export const Profile = page('/portal/profile', () => import('./pages/portal/Profile.jsx'))
-export const Messages = page(['/portal/messages/*', '/app/messages/*', '/admin/support/*'], () => import('./pages/messages/Messages.jsx'))
+export const Messages = page(['/portal/messages/*', '/app/messages/*', '/rider/messages/*', '/admin/support/*'], () => import('./pages/messages/Messages.jsx'))
 
 export const CustomerLayout = page(['/k/*', '/track/*'], () => import('./layouts/CustomerLayout.jsx'))
 export const KitchenMenu = page('/k/:slug', () => import('./pages/customer/KitchenMenu.jsx'))
@@ -64,13 +64,22 @@ export const Ingredients = page('/app/ingredients', () => import('./pages/owner/
 export const Reports = page('/app/reports', () => import('./pages/owner/Reports.jsx'))
 export const Settings = page('/app/settings', () => import('./pages/owner/Settings.jsx'))
 
+export const RiderLayout = page('/rider/*', () => import('./layouts/RiderLayout.jsx'))
+export const RiderDeliveries = page('/rider', () => import('./pages/rider/Deliveries.jsx'))
+export const RiderDelivery = page('/rider/deliveries/:reference', () => import('./pages/rider/Delivery.jsx'))
+export const RiderHistory = page('/rider/history', () => import('./pages/rider/History.jsx'))
+export const RiderProfile = page('/rider/profile', () => import('./pages/rider/Profile.jsx'))
+
 export const AdminLayout = page('/admin/*', () => import('./layouts/AdminLayout.jsx'))
 export const Overview = page('/admin', () => import('./pages/admin/Overview.jsx'))
 export const Kitchens = page('/admin/kitchens', () => import('./pages/admin/Kitchens.jsx'))
+export const Riders = page('/admin/riders', () => import('./pages/admin/Riders.jsx'))
+export const AdminDeliveries = page('/admin/deliveries', () => import('./pages/admin/Deliveries.jsx'))
+export const AdminDelivery = page('/admin/deliveries/:reference', () => import('./pages/admin/Delivery.jsx'))
 
 // The first data is asked for while these files are still on their way.
 downloads.push({
-  addresses: ['/app/*', '/admin/*', '/portal/*', '/k/:slug'],
+  addresses: ['/app/*', '/admin/*', '/portal/*', '/rider/*', '/k/:slug'],
   load: async () => (await import('./lib/queries.js')).startFirstRequest(window.location.pathname),
 })
 

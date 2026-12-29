@@ -135,7 +135,12 @@ test('J3 by keyboard: order, follow and cancel', async ({ page, request }) => {
 test('J4 by keyboard: the admin switches a kitchen off and on', async ({ page, request }) => {
   await newKitchen(request, { kitchen_name: 'Key Switch', dish: 'Haleem', day })
   await logIn(page, 'admin@homekitchen.test', passwordOf('admin@homekitchen.test'))
-  await press(page, nav(page, 'Kitchens'))
+  // On a phone it is behind "More".
+  const more = page.getByRole('button', { name: 'More' })
+  if (await more.isVisible()) {
+    await press(page, more)
+    await press(page, page.getByRole('dialog').getByRole('link', { name: 'Kitchens' }))
+  } else await press(page, nav(page, 'Kitchens'))
   await type(page, page.getByLabel('Search'), 'key switch')
   const power = page.getByRole('switch', { name: 'Key Switch is on' })
   await expect(page.getByRole('switch')).toHaveCount(1)

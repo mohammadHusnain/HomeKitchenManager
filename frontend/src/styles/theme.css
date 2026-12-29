@@ -42,7 +42,11 @@
   --color-primary-strong: color-mix(in srgb, var(--color-primary) 82%, black);
   --color-primary-tint: color-mix(in srgb, var(--color-primary) 7%, white);
 
-  /* Type: one family. Size and space make the difference, not many weights. */
+  /*
+    Type: one family. Size and space make the difference, not many weights.
+    The scale is compact, because most pages are for work: 13 for notes, 14 for text, 16 to 24 for headings.
+    index.css makes the text of phones one pixel larger.
+  */
   --font-*: initial;
   --font-heading: 'DM Sans', 'Segoe UI', system-ui, sans-serif;
   --font-body: 'DM Sans', 'Segoe UI', system-ui, sans-serif;
@@ -52,29 +56,29 @@
   --font-weight-semibold: 600;
   --font-weight-bold: 600;
   --text-*: initial;
-  --text-sm: 0.875rem;
-  --text-sm--line-height: 1.25rem;
-  --text-base: 1rem;
-  --text-base--line-height: 1.5rem;
-  --text-lg: 1.125rem;
-  --text-lg--line-height: 1.625rem;
-  --text-xl: 1.375rem;
-  --text-xl--line-height: 1.75rem;
-  --text-2xl: 1.75rem;
-  --text-2xl--line-height: 2rem;
-  --text-3xl: 2.25rem;
-  --text-3xl--line-height: 2.375rem;
-  --text-4xl: 3rem;
-  --text-4xl--line-height: 3rem;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.125rem;
+  --text-base: 0.875rem;
+  --text-base--line-height: 1.25rem;
+  --text-lg: 1rem;
+  --text-lg--line-height: 1.5rem;
+  --text-xl: 1.125rem;
+  --text-xl--line-height: 1.5rem;
+  --text-2xl: 1.25rem;
+  --text-2xl--line-height: 1.5rem;
+  --text-3xl: 1.5rem;
+  --text-3xl--line-height: 1.75rem;
+  --text-4xl: 2rem;
+  --text-4xl--line-height: 2.25rem;
   /* These three grow with the screen. */
-  --text-5xl: clamp(2.5rem, 1.6rem + 4.2vw, 5rem);
-  --text-5xl--line-height: 0.98;
-  --text-6xl: clamp(3rem, 1.2rem + 7.4vw, 8rem);
-  --text-6xl--line-height: 0.92;
-  --text-display: clamp(3.5rem, 17vw, 14rem);
+  --text-5xl: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem);
+  --text-5xl--line-height: 1.04;
+  --text-6xl: clamp(2rem, 1.4rem + 2.6vw, 3.5rem);
+  --text-6xl--line-height: 0.98;
+  --text-display: clamp(3rem, 10vw, 7.5rem);
   --text-display--line-height: 0.84;
 
-  /* Space: 4, 8, 12, 16, 24, 32, 48, 64, 96, 128 and 160 px */
+  /* Space: 4, 8, 12, 16, 20, 28, 40, 52, 64, 80 and 96 px. The first four are for the inside of things, the others for between them. */
   --spacing: initial;
   --spacing-*: initial;
   --spacing-0: 0px;
@@ -82,39 +86,46 @@
   --spacing-2: 0.5rem;
   --spacing-3: 0.75rem;
   --spacing-4: 1rem;
-  --spacing-6: 1.5rem;
-  --spacing-8: 2rem;
-  --spacing-12: 3rem;
-  --spacing-16: 4rem;
-  --spacing-24: 6rem;
-  --spacing-32: 8rem;
-  --spacing-40: 10rem;
+  --spacing-5: 1.125rem;
+  --spacing-6: 1.25rem;
+  --spacing-8: 1.75rem;
+  --spacing-12: 2.5rem;
+  --spacing-16: 3.25rem;
+  --spacing-24: 4rem;
+  --spacing-32: 5rem;
+  --spacing-40: 6rem;
 
   /* Fixed sizes with a job */
-  --spacing-icon: 1.25rem;
-  --spacing-control: 2.75rem;
-  --spacing-header: 4.5rem;
-  --spacing-sidebar: 17rem;
-  --spacing-stepper: 8.5rem;
-  --spacing-bar: 1.75rem;
-  --spacing-bar-lg: 3rem;
-  --spacing-column: 18rem;
+  --spacing-icon: 1.125rem;
+  /* Buttons, inputs and rows of a menu. index.css makes them 40 px on phones and tablets, for a thumb. */
+  --spacing-control: 2.25rem;
+  --spacing-header: 3.5rem;
+  --spacing-sidebar: 13.5rem;
+  --spacing-stepper: 7.5rem;
+  --spacing-switch: 2.625rem;
+  --spacing-bar: 1.25rem;
+  --spacing-bar-lg: 2rem;
+  --spacing-column: 16rem;
+  --spacing-cell: 9rem;
+  /* The inside of a card, and the row of a table */
+  --spacing-card: 1rem;
+  --spacing-row: 0.5rem;
 
   /* Widths */
   --container-*: initial;
-  --container-form: 28rem;
-  --container-text: 40rem;
-  --container-menu: 64rem;
-  --container-page: 82rem;
+  --container-form: 26rem;
+  --container-text: 38rem;
+  --container-menu: 60rem;
+  --container-page: 80rem;
 
   /* Columns: the list of conversations beside the open one */
-  --grid-template-columns-chat: 22rem minmax(0, 1fr);
+  --grid-template-columns-chat: 18rem minmax(0, 1fr);
 
   /* Corners. Buttons are fully round. */
   --radius-*: initial;
-  --radius-control: 10px;
-  --radius-card: 20px;
-  --radius-dialog: 28px;
+  --radius-control: 8px;
+  --radius-card: 14px;
+  --radius-dialog: 18px;
 
   /* Shadows: only for things that float above the page */
   --shadow-*: initial;

@@ -42,7 +42,7 @@ export default function Settings() {
 }
 
 const startValues = (kitchen) => ({
-  name: kitchen.name, phone: kitchen.phone, place: kitchen.place, delivery_km: String(kitchen.delivery_km), delivery_fee_paisa: paisaToInput(kitchen.delivery_fee_paisa),
+  name: kitchen.name, phone: kitchen.phone, place: kitchen.place, address: kitchen.address, delivery_km: String(kitchen.delivery_km), delivery_fee_paisa: paisaToInput(kitchen.delivery_fee_paisa),
   closing_time: kitchen.closing_time, menu_theme: kitchen.menu_theme,
 })
 
@@ -65,17 +65,18 @@ function KitchenForm({ kitchen }) {
     <form onSubmit={form.submit} noValidate className="flex flex-col gap-6">
       <UnsavedGuard when={isChanged && !form.isSending} />
       {form.failure && Object.keys(form.errors).length === 0 && <Alert tone="bad">{form.failure}</Alert>}
-      <Card title="Kitchen" className="md:p-8">
+      <Card title="Kitchen">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Kitchen name" help="Your menu link stays the same." error={form.errors.name}><Input dir="auto" {...form.field('name')} /></Field>
           <Field label="Mobile number" help="Customers can call it from your menu." error={form.errors.phone}><Input type="tel" autoComplete="tel" {...form.field('phone')} /></Field>
           <PlacePicker value={form.values.place} onChange={(place) => form.set('place', place)} help="Where you cook. Customers find you by it." error={form.errors.place} className="sm:col-span-2" />
+          <Field label="Street and house" help="Only the rider and the admin see it, to pick up the food." error={form.errors.address} className="sm:col-span-2"><Input dir="auto" autoComplete="street-address" {...form.field('address')} /></Field>
           <Field label="Delivers up to" help="Customers farther away cannot order." error={form.errors.delivery_km}><Select {...form.field('delivery_km')}>{deliveryDistances.map((km) => <option key={km} value={km}>{km} km</option>)}</Select></Field>
           <Field label="Delivery fee" help="Added once to every new order." error={form.errors.delivery_fee_paisa}><NumberInput before="Rs" {...form.number('delivery_fee_paisa')} /></Field>
           <Field label="Orders close at" help="On the evening before each day." error={form.errors.closing_time}><Input type="time" {...form.field('closing_time')} /></Field>
         </div>
       </Card>
-      <Card title="Menu color" className="md:p-8">
+      <Card title="Menu color">
         <div className="grid gap-6 lg:grid-cols-2">
           <ThemePicker legend="Choose one of six" value={form.values.menu_theme} onChange={(value) => form.set('menu_theme', value)} />
           <MenuPreview name={form.values.name} theme={form.values.menu_theme} />

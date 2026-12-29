@@ -36,10 +36,11 @@ A color never carries a meaning alone. A word, an icon or a number always says t
 | Item | Rule |
 | --- | --- |
 | Font | DM Sans for everything. 400 for text, 500 for headings, 600 for labels. Equal-width digits in tables |
-| Sizes | 14, 16, 18, 22, 28, 36, 48 px, and three large sizes that grow with the screen (`5xl`, `6xl`, `display`) |
-| Spacing | 4, 8, 12, 16, 24, 32, 48, 64, 96, 128, 160 px. No other step exists in the theme |
-| Corners | 10 px controls, 20 px cards, 28 px large panels and dialogs. Buttons are fully round |
-| Controls | 44 px high, so a thumb can hit them |
+| Sizes | Computers: 13, 14, 16, 18, 20, 24, 32 px, and three large sizes that grow with the screen (`5xl`, `6xl`, `display`). Phones and tablets: normal text is 15 px and text in inputs 16 px |
+| Spacing | 4, 8, 12, 16, 18, 20, 28, 40, 52, 64, 80, 96 px. No other step exists in the theme. The inside of a card is `card` (16 px), a row of a table is `row` (8 px) |
+| Corners | 8 px controls, 14 px cards, 18 px large panels and dialogs. Buttons are fully round |
+| Controls | 36 px high on computers, 40 px on phones and tablets, so a thumb can hit them |
+| Changing a size | Only in `theme.css`. A page never makes its own, so all pages stay equally compact |
 | Breakpoints | 640, 768, 1024, 1280 px, designed from 360 px upward |
 
 ## Motion
@@ -69,7 +70,9 @@ A color never carries a meaning alone. A word, an icon or a number always says t
 | Ingredients | A green panel to add one, then a plain price list |
 | Profit report | One large green or red number, then the chart and the table |
 | Settings | Form with a live menu preview, and the plan on black |
-| Admin | Three colored numbers, then messages or kitchens |
+| Admin | Three colored numbers, then messages or kitchens. Riders are three cards, deliveries one table |
+| Rider: deliveries | The question to answer first, then what is on the road, then what waits |
+| One delivery | The next step with its button on top, then the map, the two addresses and the bag, the history last |
 | Public menu | A header in the kitchen's color, photo cards, a bar with the total |
 | Track order | Steps beside a paper receipt |
 | Login, sign up | Form beside a picture that answers to it: a pot with a lid, a thali or a small shop. On a phone the picture is a band above the form |
@@ -94,7 +97,7 @@ A color never carries a meaning alone. A word, an icon or a number always says t
 | Checkbox, Switch | `<Switch label="Dish is active" checked={active} onChange={setActive} />` |
 | Card | `<Card title="Recipe">...</Card>` |
 | Table | `<Table caption="Dishes" columns={columns} rows={dishes} />`. On phones it becomes a list of cards |
-| Badge, StatusBadge | `<Badge tone="good">Pro plan</Badge>`, `<StatusBadge status="cooking" />` |
+| Badge, StatusBadge, DeliveryBadge, RiderBadge | `<Badge tone="good">Pro plan</Badge>`, `<StatusBadge status="cooking" />`, `<DeliveryBadge status="in_transit" />`, `<RiderBadge status="offline" />` |
 | Money | `<Money paisa={13500} />` shows Rs 135. The only way to show rupees |
 | StatNumber | `<StatNumber label="Profit" tone="good"><Money paisa={540000} /></StatNumber>` |
 | StatRow | `<StatRow>...</StatRow>` around several StatNumbers. One that does not fit moves to the next line |
@@ -105,7 +108,13 @@ A color never carries a meaning alone. A word, an icon or a number always says t
 | Dialog, ConfirmDialog, Drawer | `<Dialog open={open} onClose={close} title="Add an ingredient">...</Dialog>`. Escape closes them and focus returns |
 | Tabs | `<Tabs label="Day" items={days} value={day} onChange={setDay} panelId="dishes" />` |
 | WeekGrid | `<WeekGrid days={days} today={today}>{(day) => ...}</WeekGrid>`: seven columns on computers, a list on phones |
-| OrderSteps | `<OrderSteps status="cooking" live />` |
+| OrderSteps | `<OrderSteps status="cooking" live />`. `delivery` adds what the rider does |
+| DeliveryCard | The rider's part of an order, for its customer and its kitchen |
+| DeliveryFacts | Kitchen, customer and bag, for the rider and the admin |
+| Tracking | `<Tracking delivery={delivery} />`: the map, how old the place is, and roughly how long |
+| EventList | `<EventList events={order.events} />`: what happened, when, who and why |
+| ReasonDialog | `<ReasonDialog open={open} choices={['The kitchen is closed']} onConfirm={send} />` asks why, with ready answers |
+| PasswordCard | The form for a new password, for customers and riders |
 | ThemePicker | `<ThemePicker value={theme} onChange={setTheme} />` |
 | DishPhoto, Photo | `<DishPhoto dish={dish} sizes="96px" />` shows the photo that the owner chose, or the drawing of the category |
 | Plate | `<Plate name="biryani" sizes="38rem" />`, a bowl without its background |
@@ -125,6 +134,7 @@ A color never carries a meaning alone. A word, an icon or a number always says t
 | Layout | Pages | Frame |
 | --- | --- | --- |
 | `PublicLayout` | Website, login, sign up | Header and footer |
-| `OwnerLayout` | `/app` | 272 px dark sidebar from 1024 px. Below that a bottom bar: Dashboard, Menu, Orders, Dishes, More |
+| `OwnerLayout` | `/app` | 216 px dark sidebar from 1024 px. Below that a bottom bar: Dashboard, Menu, Orders, Dishes, More |
 | `AdminLayout` | `/admin` | The same frame with the admin links |
+| `RiderLayout` | `/rider` | The same frame with four links. It shares the rider's place on every page while a delivery runs, and says so on top |
 | `PortalLayout` | `/portal` | The same frame with the five links of the customer, and the cart in the bar on top (`TopBar`, with the bell, for all roles) |

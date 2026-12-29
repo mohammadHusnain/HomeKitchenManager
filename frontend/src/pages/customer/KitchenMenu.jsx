@@ -77,9 +77,9 @@ function Menu({ data, slug }) {
     <div data-theme={kitchen.menu_theme} className="menu-page">
       <title>{`${kitchen.name}: this week's menu`}</title>
       <meta name="description" content={`Home cooked food${kitchen.area ? ` from ${kitchen.area}` : ''}. See the menu of the next seven days and order online.`} />
-      <header className="on-dark rounded-dialog bg-primary p-6 text-surface md:p-8">
-        <h1 dir="auto" className="text-5xl">{kitchen.name}<Dot /></h1>
-        <div className="mt-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 md:mt-8">
+      <header className="on-dark rounded-dialog bg-primary p-4 text-surface md:p-6">
+        <h1 dir="auto" className="text-3xl">{kitchen.name}<Dot /></h1>
+        <div className="mt-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 md:mt-6">
           <p className="text-lg">{kitchen.area ? `Home cooked in ${kitchen.area}.` : 'Home cooked.'} Order at least one evening before.</p>
           {kitchen.phone && <Button look="light" icon={Phone} href={`tel:${kitchen.phone}`}>Call {kitchen.phone}</Button>}
         </div>
@@ -110,7 +110,7 @@ function Menu({ data, slug }) {
         )}
       </section>
       {!isOff && day.items.length > 0 && (
-        <div className="order-bar sticky bottom-0 -mx-4 mt-8 border-t border-line bg-surface px-4 pt-3 md:mx-0 md:rounded-t-card md:px-6 md:shadow-float">
+        <div className="order-bar sticky bottom-0 -mx-4 mt-6 border-t border-line bg-surface px-4 pt-3 md:mx-0 md:rounded-t-card md:px-6 md:shadow-float">
           <div className="flex items-center justify-between gap-4">
             <p aria-live="polite" className="min-w-0">
               <Money paisa={subtotal + (count > 0 ? kitchen.delivery_fee_paisa : 0)} className="block text-2xl font-medium" />

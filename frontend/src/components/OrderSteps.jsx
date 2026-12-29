@@ -1,4 +1,5 @@
 import { Check, X } from 'lucide-react'
+import { deliveryNames, isOver } from '@shared/delivery.js'
 import { customerStatusNames, orderSteps } from '@shared/order-status.js'
 import { cx } from '../lib/cx.js'
 import { momentText } from '../lib/dates.js'
@@ -12,15 +13,22 @@ const texts = {
   delivered: 'Enjoy your meal',
 }
 
-/** The path of an order, with the time of every step if `history` is there. The current step is marked with a word, a ring and, while live, a slow pulse. */
-export function OrderSteps({ status, history = [] }) {
+const problems = {
+  rejected: 'The kitchen could not take this order.',
+  cancelled: 'This order was cancelled.',
+  failed: 'The rider could not deliver this order.',
+  returned: 'This order went back to the kitchen. Please call them.',
+}
+
+/** The path of an order, with the time of every step if `history` is there. The current step is marked with a word, a ring and, while live, a slow pulse. `delivery` adds the step of the rider. */
+export function OrderSteps({ status, delivery, history = [] }) {
   const timeOf = (step) => history.find((row) => row.status === step)?.created_at
-  if (status === 'rejected' || status === 'cancelled') {
+  if (problems[status]) {
     return (
-      <div className="flex items-center gap-3 rounded-card border border-danger bg-danger-tint p-4 font-semibold text-danger">
+      <div className="flex items-center gap-3 rounded-card border border-danger bg-danger-tint p-3 font-semibold text-danger">
         <X aria-hidden="true" className="size-icon shrink-0" />
         <p>
-          {status === 'rejected' ? 'The kitchen could not take this order.' : 'This order was cancelled.'}
+          {problems[status]}
           {timeOf(status) && <span className="block font-normal">{momentText(timeOf(status))}</span>}
         </p>
       </div>
@@ -34,11 +42,11 @@ export function OrderSteps({ status, history = [] }) {
         const done = index < now || finished
         const current = index === now && !finished
         return (
-          <li key={step} aria-current={current ? 'step' : undefined} className="relative flex gap-4 pb-6 last:pb-0">
-            {index < orderSteps.length - 1 && <span aria-hidden="true" className={cx('absolute top-8 bottom-0 left-4 w-1 -translate-x-1/2', index < now ? 'bg-leaf' : 'bg-line')} />}
-            <span aria-hidden="true" className={cx('relative flex size-8 shrink-0 items-center justify-center rounded-full border-2', done ? 'border-leaf bg-leaf text-surface' : current ? 'border-primary bg-surface' : 'border-line bg-surface')}>
+          <li key={step} aria-current={current ? 'step' : undefined} className="relative flex gap-3 pb-3 last:pb-0">
+            {index < orderSteps.length - 1 && <span aria-hidden="true" className={cx('absolute top-6 bottom-0 left-2 w-1', index < now ? 'bg-leaf' : 'bg-line')} />}
+            <span aria-hidden="true" className={cx('relative flex size-6 shrink-0 items-center justify-center rounded-full border-2', done ? 'border-leaf bg-leaf text-surface' : current ? 'border-primary bg-surface' : 'border-line bg-surface')}>
               {current && <span className="absolute inset-0 animate-pulse-ring rounded-full bg-primary" />}
-              {done ? <Check className="size-4" /> : <span className={cx('relative size-3 rounded-full', current ? 'bg-primary' : 'bg-line')} />}
+              {done ? <Check className="size-3" /> : <span className={cx('relative size-2 rounded-full', current ? 'bg-primary' : 'bg-line')} />}
             </span>
             <span className="flex min-w-0 flex-col">
               <span className={cx('font-semibold', !done && !current && 'text-muted')}>
@@ -47,6 +55,7 @@ export function OrderSteps({ status, history = [] }) {
               </span>
               {timeOf(step) && <span className="text-sm text-muted">{momentText(timeOf(step))}</span>}
               {(current || (finished && step === 'delivered')) && <span className="text-muted">{texts[step]}</span>}
+              {current && delivery && !isOver(delivery) && <span className="font-semibold text-primary">{deliveryNames[delivery]}</span>}
             </span>
           </li>
         )

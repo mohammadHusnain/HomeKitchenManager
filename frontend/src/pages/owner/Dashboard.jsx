@@ -42,7 +42,7 @@ function FirstSteps({ done }) {
   if (steps.every((step) => step.done)) return null
   const next = steps.findIndex((step) => !step.done)
   return (
-    <Card title="Set up your kitchen" className="mb-6 md:p-8">
+    <Card title="Set up your kitchen" className="mb-6">
       <ol className="flex flex-col">
         {steps.map((step, index) => (
           <li key={step.to} className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line py-3 last:border-0 last:pb-0">
@@ -61,7 +61,7 @@ function FirstSteps({ done }) {
 
 function NewOrders({ orders }) {
   return (
-    <section aria-labelledby="new-orders" className="on-dark h-full rounded-dialog bg-coffee p-4 text-surface md:p-8">
+    <section aria-labelledby="new-orders" className="on-dark h-full rounded-card bg-coffee p-4 text-surface">
       <div className="mb-6 flex flex-wrap items-baseline justify-between gap-4">
         <h2 id="new-orders" className="text-3xl">{orders.length === 0 ? 'Orders to answer' : `Orders to answer: ${orders.length}`}</h2>
         <Link to="/app/orders" className="rounded-control text-surface underline decoration-latte decoration-2 underline-offset-8">All orders</Link>
@@ -85,9 +85,9 @@ function NewOrders({ orders }) {
 
 function CookToday({ data }) {
   return (
-    <section aria-labelledby="cook-today" className="h-full rounded-dialog bg-latte p-6 md:p-8">
+    <section aria-labelledby="cook-today" className="h-full rounded-dialog bg-latte p-4 md:p-6">
       <h2 id="cook-today" className="text-3xl">To cook today</h2>
-      <p className="mt-4"><span className="text-6xl font-medium tabular-nums">{data.portions_to_cook}</span> <span className="text-lg">{data.portions_to_cook === 1 ? 'portion' : 'portions'}</span></p>
+      <p className="mt-4"><span className="text-4xl font-medium tabular-nums">{data.portions_to_cook}</span> <span className="text-lg">{data.portions_to_cook === 1 ? 'portion' : 'portions'}</span></p>
       {data.dishes_to_cook.length > 0 && (
         <ul className="mt-6">
           {data.dishes_to_cook.map((dish) => <li key={dish.dish_name} className="flex justify-between gap-4 border-t border-ink/30 py-3 text-lg"><span dir="auto" className="min-w-0">{dish.dish_name}</span><span className="font-semibold tabular-nums">{dish.portions}</span></li>)}
@@ -101,7 +101,7 @@ function CookToday({ data }) {
 function Week({ week, best }) {
   const isLoss = week.profit_paisa < 0
   return (
-    <Card className="md:p-8" title={`This week, ${weekRange(week.week_start, week.week_end)}`} action={<TextLink to="/app/reports">Profit report</TextLink>}>
+    <Card title={`This week, ${weekRange(week.week_start, week.week_end)}`} action={<TextLink to="/app/reports">Profit report</TextLink>}>
       {week.orders_count === 0 ? <p className="text-muted">Nothing is delivered yet this week. Profit is counted when you mark an order as delivered.</p> : (
         <div className="flex flex-col gap-6">
           <StatRow>

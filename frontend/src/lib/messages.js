@@ -23,9 +23,9 @@ export const addMessage = (message) => queryClient.setQueryData(['messages', mes
   return { ...data, pages: [{ ...first, messages: [message, ...first.messages].toSorted((a, b) => b.id - a.id) }, ...rest] }
 })
 
-/** The other side has read up to this message. */
-export const setOtherRead = ({ conversation_id, message_id }) => queryClient.setQueryData(['messages', conversation_id], (data) => data && {
-  ...data, pages: data.pages.map((page) => ({ ...page, conversation: { ...page.conversation, other_read_id: Math.max(page.conversation.other_read_id, message_id) } })),
+/** The other side has everything up to this message ("got"), or has read it ("read"). */
+export const setOther = (what, { conversation_id, message_id }) => queryClient.setQueryData(['messages', conversation_id], (data) => data && {
+  ...data, pages: data.pages.map((page) => ({ ...page, conversation: { ...page.conversation, [`other_${what}_id`]: Math.max(page.conversation[`other_${what}_id`], message_id) } })),
 })
 
 /**

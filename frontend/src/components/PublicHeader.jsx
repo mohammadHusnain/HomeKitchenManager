@@ -12,7 +12,7 @@ const pages = [
   { to: '/contact', label: 'Contact' },
 ]
 const look = 'nav-line flex min-h-control items-center rounded-control px-3 font-medium text-ink no-underline'
-const phoneLook = 'flex min-h-16 items-center border-b border-line text-2xl font-medium text-ink no-underline aria-[current=page]:text-primary'
+const phoneLook = 'flex min-h-12 items-center border-b border-line text-lg font-medium text-ink no-underline aria-[current=page]:text-primary'
 
 export function PublicHeader() {
   const [menuOpen, setMenuOpen] = useState(false)

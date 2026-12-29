@@ -11,11 +11,16 @@ import { Drawer } from './Dialog.jsx'
 import { QueryView } from './QueryView.jsx'
 import { EmptyState } from './States.jsx'
 
-const orderLinks = { customer: (row) => `/portal/orders/${row.order_reference}`, owner: (row) => `/app/orders?order=${row.order_id}` }
-const messageLinks = { customer: '/portal/messages', owner: '/app/messages', admin: '/admin/support' }
+const orderLinks = {
+  customer: (row) => `/portal/orders/${row.order_reference}`,
+  owner: (row) => `/app/orders?order=${row.order_id}`,
+  rider: (row) => `/rider/deliveries/${row.order_reference}`,
+  admin: (row) => `/admin/deliveries/${row.order_reference}`,
+}
+const messageLinks = { customer: '/portal/messages', owner: '/app/messages', rider: '/rider/messages', admin: '/admin/support' }
 const linkOf = (row, role) => (row.conversation_id ? `${messageLinks[role]}/${row.conversation_id}` : orderLinks[role](row))
 
-/** New orders and messages for a kitchen, news about them for a customer, and questions for the support team. */
+/** New orders and messages for a kitchen, news about them for a customer, deliveries for a rider, and questions and problems for the support team. */
 export function Bell() {
   const [isOpen, setIsOpen] = useState(false)
   const { role } = useMe().data.user
@@ -38,7 +43,7 @@ export function Bell() {
         <QueryView query={notifications}>
           {({ pages }) => {
             const rows = pages.flatMap((page) => page.notifications)
-            if (rows.length === 0) return <EmptyState title="Nothing new">News about your orders and messages appears here.</EmptyState>
+            if (rows.length === 0) return <EmptyState title="Nothing new">News about orders, deliveries and messages appears here.</EmptyState>
             return (
               <>
                 <ul className="flex flex-col gap-2">

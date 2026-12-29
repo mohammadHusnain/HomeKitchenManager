@@ -19,6 +19,11 @@
   @keyframes way { from { stroke-dashoffset: 1; } }
   .map-reach { fill: var(--color-leaf); fill-opacity: 0.06; stroke: var(--color-leaf); stroke-opacity: 0.7; stroke-width: 2; }
   .map-reach.is-far { fill-opacity: 0.03; stroke-opacity: 0.25; }
+  /* The map of a delivery. The rider is the only one that moves. */
+  .map-spot.is-kitchen, .map-spot.is-customer, .map-spot.is-rider { width: 18px; height: 18px; border-width: 3px; animation: none; }
+  .map-spot.is-customer { background: var(--color-night); border-radius: 4px; }
+  .map-spot.is-rider { width: 26px; height: 26px; background: var(--color-leaf); box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-leaf) 25%, transparent); }
+  .is-old .map-spot.is-rider { background: var(--color-muted); box-shadow: none; }
   .street-map .map-label { background: var(--color-surface); color: var(--color-ink); border: 0; border-radius: 8px; padding: 6px 10px; font-size: 0.875rem; box-shadow: 0 2px 10px rgb(0 0 0 / 0.2); }
   .street-map .leaflet-bar a { color: var(--color-ink); background: var(--color-surface); }
   .street-map .leaflet-control-attribution { background: var(--color-surface); color: var(--color-ink); font-size: 0.75rem; padding: 2px 20px 4px 8px; }

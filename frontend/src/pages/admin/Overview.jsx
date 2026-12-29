@@ -15,20 +15,20 @@ export default function Overview() {
       <PageTitle title="Overview" />
       <QueryView query={overview} rows={2}>
         {({ kitchens, plans, orders }) => (
-          <div className="mb-6 grid gap-4 sm:grid-cols-3 md:gap-6">
-            <div className="rounded-dialog bg-coffee p-6 text-surface"><StatNumber tone="inherit" label="Kitchens" note={`${kitchens.active} on, ${kitchens.switched_off} switched off`} large>{kitchens.total}</StatNumber></div>
-            <div className="rounded-dialog bg-latte p-6"><StatNumber tone="inherit" label="On the Pro plan" note={`${plans.free} on Free`} large>{plans.pro}</StatNumber></div>
-            <div className="rounded-dialog bg-leaf p-6 text-surface"><StatNumber tone="inherit" label="Orders this month" note={`${orders.total} in total`} large>{orders.this_month}</StatNumber></div>
+          <div className="mb-4 grid gap-3 sm:grid-cols-3 md:gap-4">
+            <div className="rounded-card bg-coffee p-card text-surface"><StatNumber tone="inherit" label="Kitchens" note={`${kitchens.active} on, ${kitchens.switched_off} switched off`} large>{kitchens.total}</StatNumber></div>
+            <div className="rounded-card bg-latte p-card"><StatNumber tone="inherit" label="On the Pro plan" note={`${plans.free} on Free`} large>{plans.pro}</StatNumber></div>
+            <div className="rounded-card bg-leaf p-card text-surface"><StatNumber tone="inherit" label="Orders this month" note={`${orders.total} in total`} large>{orders.this_month}</StatNumber></div>
           </div>
         )}
       </QueryView>
-      <Card title="Messages" className="md:p-8">
+      <Card title="Messages">
         <QueryView query={messages}>
           {(list) => (list.length === 0 ? <EmptyState title="No messages yet">Messages from the contact page appear here.</EmptyState> : (
             <ul>
               {list.map((item) => (
-                <li key={item.id} className="border-b border-line py-6 first:pt-0 last:border-0 last:pb-0">
-                  <p className="flex flex-wrap justify-between gap-x-4"><span dir="auto" className="text-lg font-semibold">{item.name}</span><span className="text-muted">{momentText(item.created_at)}</span></p>
+                <li key={item.id} className="border-b border-line py-3 first:pt-0 last:border-0 last:pb-0">
+                  <p className="flex flex-wrap justify-between gap-x-4"><span dir="auto" className="font-semibold">{item.name}</span><span className="text-muted">{momentText(item.created_at)}</span></p>
                   <p dir="auto" className="my-1 max-w-text whitespace-pre-line">{item.message}</p>
                   <TextLink href={`mailto:${item.email}`}>{item.email}</TextLink>
                 </li>

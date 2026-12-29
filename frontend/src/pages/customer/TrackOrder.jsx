@@ -53,9 +53,9 @@ function Order({ order, code }) {
 
   return (
     <div data-theme={kitchen.menu_theme} className="flex flex-col gap-8">
-      <header className="on-dark rounded-dialog bg-primary p-6 text-surface md:p-12">
+      <header className="on-dark rounded-dialog bg-primary p-4 text-surface md:p-6">
         <p dir="auto" className="text-lg">{kitchen.name}</p>
-        <h1 className="mt-2 text-3xl md:text-5xl">Your order for {longDate(order.delivery_date)}<Dot /></h1>
+        <h1 className="mt-2 text-3xl">Your order for {longDate(order.delivery_date)}<Dot /></h1>
       </header>
       {seenTotal !== order.total_paisa && (
         <Alert tone="attention" title="The price changed while you were ordering">
@@ -63,7 +63,7 @@ function Order({ order, code }) {
         </Alert>
       )}
       <div className="grid items-start gap-8 md:grid-cols-2 md:gap-12">
-        <section aria-label="Order status" aria-live="polite" className="md:pt-6"><OrderSteps status={order.status} /></section>
+        <section aria-label="Order status" aria-live="polite" className="md:pt-6"><OrderSteps status={order.status} delivery={order.delivery_status} /></section>
         <section aria-labelledby="order-items" className="receipt bg-surface px-6 pt-6">
           <div className="mb-4 flex items-center justify-between gap-4 border-b border-dashed border-control pb-4">
             <h2 id="order-items" className="text-2xl">What you ordered</h2>
