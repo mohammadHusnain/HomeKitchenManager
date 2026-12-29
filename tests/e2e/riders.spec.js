@@ -138,7 +138,7 @@ test('customer, kitchen and rider write to each other, each in a conversation of
   await expect(cook.getByText('Nobody has written yet. Say hello.')).toBeVisible()
   await write(cook, 'The bag is on the table')
   await rider.goto('/rider/messages')
-  await expect(rider.getByRole('main').getByRole('listitem').filter({ hasText: 'The bag is on the table' })).toBeVisible()
+  await expect(rider.getByRole('main').getByRole('listitem').filter({ hasText: 'The bag is on the table' }).first()).toBeVisible()
   await expect(cook.getByText('Please ring the bell')).toHaveCount(0)
 
   // The delivery ends, and so do the conversations. They can still be read.

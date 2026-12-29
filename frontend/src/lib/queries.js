@@ -5,6 +5,7 @@ import { useToast } from '../components/Toast.jsx'
 import { api, onLoggedOut } from './api.js'
 import { currentPlace, usePlace } from './place.js'
 import { useLiveStatus } from './live.js'
+import { withNewest } from './tracking.js'
 
 const REFRESH_EVERY = 15_000
 
@@ -21,8 +22,13 @@ export const queryClient = new QueryClient({
 })
 onLoggedOut(() => queryClient.setQueryData(['me'], null))
 
+/** The last place from a live event, for each order. */
+const livePlaces = new Map()
+const placeIn = (order) => ({ ...order, delivery: withNewest(order.delivery, livePlaces.get(order.reference)) })
+
 /** Remembers who logged in, and forgets everything that another account loaded in this tab. */
 export function startSession(account) {
+  livePlaces.clear()
   queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== 'me' })
   queryClient.setQueryData(['me'], account)
 }
@@ -66,7 +72,7 @@ export const useReport = (week) => useQuery({ queryKey: ['report', week], queryF
 export const useOrders = (filters) => useQuery({ queryKey: ['orders', filters], queryFn: () => api.get(`/orders${query(filters)}`), refetchInterval: useFallback(), placeholderData: keepPreviousData })
 // A guest has no login and so no live connection. TanStack Query pauses the timer while the page is hidden.
 export const useTracking = (code) => useQuery({ queryKey: ['tracking', code], queryFn: async () => (await api.get(`/public/orders/${encodeURIComponent(code)}`)).order, refetchInterval: (state) => (state.state.data ? REFRESH_EVERY : false) })
-export const useOrder = (id) => useQuery({ queryKey: ['order', id], queryFn: async () => (await api.get(`/orders/${id}`)).order, enabled: Boolean(id), refetchInterval: useFallback() })
+export const useOrder = (id) => useQuery({ queryKey: ['order', id], queryFn: async () => placeIn((await api.get(`/orders/${id}`)).order), enabled: Boolean(id), refetchInterval: useFallback() })
 
 export const usePublicMenu = (slug) => useQuery(publicMenu(slug))
 
@@ -79,7 +85,7 @@ export const useHome = () => useQuery({ ...home(usePlace()), refetchInterval: us
 export const useBrowse = (filters) => useQuery({ queryKey: ['browse', filters], queryFn: () => api.get(`/customer/dishes${query(filters)}`), placeholderData: keepPreviousData })
 export const useBrowseKitchens = (filters) => useQuery({ queryKey: ['browse-kitchens', filters], queryFn: () => api.get(`/customer/kitchens${query(filters)}`), placeholderData: keepPreviousData })
 export const useCart = () => useQuery({ queryKey: ['cart'], queryFn: async () => (await api.get('/customer/cart')).cart })
-export const useMyOrder = (reference) => useQuery({ queryKey: ['my-order', reference], queryFn: async () => (await api.get(`/customer/orders/${encodeURIComponent(reference)}`)).order, refetchInterval: useFallback() })
+export const useMyOrder = (reference) => useQuery({ queryKey: ['my-order', reference], queryFn: async () => placeIn((await api.get(`/customer/orders/${encodeURIComponent(reference)}`)).order), refetchInterval: useFallback() })
 export const useProfile = () => useQuery({ queryKey: ['profile'], queryFn: () => api.get('/customer/profile') })
 export const useMyOrders = (state) => useInfiniteQuery({
   queryKey: ['my-orders', state], initialPageParam: null, queryFn: ({ pageParam }) => api.get(`/customer/orders${query({ state, before: pageParam })}`),
@@ -94,10 +100,11 @@ export const useRiderDelivery = (reference) => useQuery({ queryKey: ['rider', 'd
 
 export const useAdminRiders = () => useQuery({ queryKey: ['admin', 'riders'], queryFn: async () => (await api.get('/admin/riders')).riders, refetchInterval: useFallback() })
 export const useAdminDeliveries = (filters) => useQuery({ queryKey: ['admin', 'deliveries', filters], queryFn: async () => (await api.get(`/admin/deliveries${query(filters)}`)).deliveries, refetchInterval: useFallback(), placeholderData: keepPreviousData })
-export const useAdminDelivery = (reference) => useQuery({ queryKey: ['admin', 'delivery', reference], queryFn: async () => (await api.get(`/admin/deliveries/${encodeURIComponent(reference)}`)).delivery, refetchInterval: useFallback() })
+export const useAdminDelivery = (reference) => useQuery({ queryKey: ['admin', 'delivery', reference], queryFn: async () => withNewest((await api.get(`/admin/deliveries/${encodeURIComponent(reference)}`)).delivery, livePlaces.get(reference)), refetchInterval: useFallback() })
 
 /** The rider moved. The new place goes straight into the pages that show this order, so nothing has to be loaded again. */
 export function setRiderPlace({ reference, order_id, location }) {
+  livePlaces.set(reference, location)
   const move = (order) => order && { ...order, delivery: order.delivery && { ...order.delivery, location } }
   queryClient.setQueryData(['my-order', reference], move)
   queryClient.setQueriesData({ queryKey: ['order'] }, (order) => (order?.id === order_id ? move(order) : order))

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { ageText, isOld, minutesLeft } from '../../frontend/src/lib/tracking.js'
+import { ageText, isOld, minutesLeft, withNewest } from '../../frontend/src/lib/tracking.js'
 
 const now = Date.parse('2026-12-30T10:00:00.000Z')
 const place = (seconds = 0, changes = {}) => ({ lat: 31.57, lng: 73.48, accuracy_m: 12, located_at: new Date(now - seconds * 1000).toISOString(), ...changes })
@@ -20,6 +20,16 @@ describe('Where the rider is', () => {
     expect(minutesLeft(road, now)).toEqual([20, 45])
     // Next door it is still at least five minutes.
     expect(minutesLeft({ ...road, dropoff: { lat: 31.5701, lng: 73.4801 } }, now)).toEqual([5, 10])
+  })
+
+  test('an answer that was overtaken by a live event does not bring back the old place', () => {
+    const live = place(5)
+    expect(withNewest({ status: 'accepted', location: null }, live).location).toBe(live)
+    expect(withNewest({ status: 'in_transit', location: place(25) }, live).location).toBe(live)
+    expect(withNewest({ status: 'in_transit', location: place(0) }, live).location).toEqual(place(0))
+    // Afterwards nobody sees where the rider is.
+    for (const status of ['delivered', 'cancelled', 'pending', 'assigned']) expect(withNewest({ status, location: null }, live).location).toBeNull()
+    expect(withNewest(null, live)).toBeNull()
   })
 
   test('without enough to know it, no time is shown', () => {

@@ -1,5 +1,6 @@
 // What the pages say about the rider's place. Only what the last real place allows, never more.
 import { useEffect, useState } from 'react'
+import { trackedStatuses } from '@shared/delivery.js'
 import { kmBetween } from '@shared/places.js'
 
 const MINUTE = 60_000
@@ -33,6 +34,15 @@ export function minutesLeft({ status, location, dropoff }, now) {
   const minutes = kmBetween(location, dropoff) * MINUTES_FOR_KM
   const from = Math.max(5, Math.floor((minutes * 0.8) / 5) * 5)
   return [from, Math.max(from + 5, Math.ceil((minutes * 1.4) / 5) * 5)]
+}
+
+/**
+ * An answer from the backend can be older than a live event that overtook it on the way.
+ * Of the two places the newer one is shown. When the rider's part is over, there is none.
+ */
+export function withNewest(delivery, live) {
+  if (!delivery || !live || !trackedStatuses.includes(delivery.status)) return delivery
+  return delivery.location && delivery.location.located_at >= live.located_at ? delivery : { ...delivery, location: live }
 }
 
 /** The time, again every ten seconds, so "20 seconds ago" stays true. */
