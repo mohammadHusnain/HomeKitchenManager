@@ -26,11 +26,11 @@ function Overlay({ open, onClose, title, className, children }) {
       className={cx('overlay bg-surface text-ink shadow-float', className)}
     >
       <div className="flex max-h-full flex-col">
-        <div className="flex items-center justify-between gap-4 border-b border-line py-2 pr-2 pl-4 md:pl-6">
+        <div className="flex items-center justify-between gap-4 border-b border-line py-1 pr-1 pl-4">
           <h2 id={titleId} className="min-w-0 text-xl">{title}</h2>
           <IconButton label="Close" icon={X} onClick={onClose} />
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto p-4 md:p-6">{open && children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto p-card">{open && children}</div>
       </div>
     </dialog>
   )

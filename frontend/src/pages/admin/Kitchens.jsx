@@ -35,7 +35,7 @@ export default function Kitchens() {
         {(list) => (list.length === 0 ? (
           <EmptyState title={search ? 'No kitchen matches' : 'No kitchens yet'}>{search ? 'Try a shorter word.' : 'Kitchens appear here when owners sign up.'}</EmptyState>
         ) : (
-          <div className="rounded-card bg-surface px-4 py-2 md:p-8"><Table
+          <div className="rounded-card bg-surface px-4 py-2"><Table
             caption="Kitchens"
             rows={list}
             columns={[

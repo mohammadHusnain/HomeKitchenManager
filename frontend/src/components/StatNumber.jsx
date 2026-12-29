@@ -4,15 +4,15 @@ const tones = { inherit: '', plain: 'text-ink', good: 'text-leaf', bad: 'text-da
 
 /** Numbers next to each other. One that does not fit moves to the next line, so long amounts never touch. */
 export function StatRow({ children }) {
-  return <div className="flex flex-wrap gap-x-12 gap-y-4">{children}</div>
+  return <div className="flex flex-wrap gap-x-8 gap-y-3">{children}</div>
 }
 
 /** One important number with its name. */
 export function StatNumber({ label, note, tone = 'plain', large = false, children }) {
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col">
       <span className={tone === 'inherit' ? undefined : 'text-muted'}>{label}</span>
-      <span className={cx('font-heading font-medium tracking-tight tabular-nums', large ? 'text-3xl md:text-4xl' : 'text-2xl', tones[tone])}>{children}</span>
+      <span className={cx('font-heading font-medium tracking-tight tabular-nums', large ? 'text-3xl' : 'text-2xl', tones[tone])}>{children}</span>
       {note && <span className={cx('text-sm', tone !== 'inherit' && 'text-muted')}>{note}</span>}
     </div>
   )

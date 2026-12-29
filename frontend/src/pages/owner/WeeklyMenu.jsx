@@ -39,7 +39,7 @@ export default function WeeklyMenu() {
             <WeekGrid days={data.days} today={today} heading="h2">
               {(day) => <Day day={day} onAdd={() => setAdding(day.date)} onEdit={(item) => setEditing({ item, date: day.date })} />}
             </WeekGrid>
-            <section aria-labelledby="share" className="mt-6 grid gap-6 rounded-dialog bg-latte p-6 md:p-8 lg:grid-cols-2 lg:items-center">
+            <section aria-labelledby="share" className="mt-6 grid gap-6 rounded-dialog bg-latte p-4 md:p-6 lg:grid-cols-2 lg:items-center">
               <div>
                 <h2 id="share" className="text-3xl">Share your menu</h2>
                 <p className="mt-2">Send it on WhatsApp once. It always shows the next seven days.</p>

@@ -17,7 +17,7 @@ export function OrderSteps({ status, history = [] }) {
   const timeOf = (step) => history.find((row) => row.status === step)?.created_at
   if (status === 'rejected' || status === 'cancelled') {
     return (
-      <div className="flex items-center gap-3 rounded-card border border-danger bg-danger-tint p-4 font-semibold text-danger">
+      <div className="flex items-center gap-3 rounded-card border border-danger bg-danger-tint p-3 font-semibold text-danger">
         <X aria-hidden="true" className="size-icon shrink-0" />
         <p>
           {status === 'rejected' ? 'The kitchen could not take this order.' : 'This order was cancelled.'}
@@ -34,11 +34,11 @@ export function OrderSteps({ status, history = [] }) {
         const done = index < now || finished
         const current = index === now && !finished
         return (
-          <li key={step} aria-current={current ? 'step' : undefined} className="relative flex gap-4 pb-6 last:pb-0">
-            {index < orderSteps.length - 1 && <span aria-hidden="true" className={cx('absolute top-8 bottom-0 left-4 w-1 -translate-x-1/2', index < now ? 'bg-leaf' : 'bg-line')} />}
-            <span aria-hidden="true" className={cx('relative flex size-8 shrink-0 items-center justify-center rounded-full border-2', done ? 'border-leaf bg-leaf text-surface' : current ? 'border-primary bg-surface' : 'border-line bg-surface')}>
+          <li key={step} aria-current={current ? 'step' : undefined} className="relative flex gap-3 pb-3 last:pb-0">
+            {index < orderSteps.length - 1 && <span aria-hidden="true" className={cx('absolute top-6 bottom-0 left-2 w-1', index < now ? 'bg-leaf' : 'bg-line')} />}
+            <span aria-hidden="true" className={cx('relative flex size-6 shrink-0 items-center justify-center rounded-full border-2', done ? 'border-leaf bg-leaf text-surface' : current ? 'border-primary bg-surface' : 'border-line bg-surface')}>
               {current && <span className="absolute inset-0 animate-pulse-ring rounded-full bg-primary" />}
-              {done ? <Check className="size-4" /> : <span className={cx('relative size-3 rounded-full', current ? 'bg-primary' : 'bg-line')} />}
+              {done ? <Check className="size-3" /> : <span className={cx('relative size-2 rounded-full', current ? 'bg-primary' : 'bg-line')} />}
             </span>
             <span className="flex min-w-0 flex-col">
               <span className={cx('font-semibold', !done && !current && 'text-muted')}>

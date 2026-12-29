@@ -65,7 +65,7 @@ function KitchenForm({ kitchen }) {
     <form onSubmit={form.submit} noValidate className="flex flex-col gap-6">
       <UnsavedGuard when={isChanged && !form.isSending} />
       {form.failure && Object.keys(form.errors).length === 0 && <Alert tone="bad">{form.failure}</Alert>}
-      <Card title="Kitchen" className="md:p-8">
+      <Card title="Kitchen">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Kitchen name" help="Your menu link stays the same." error={form.errors.name}><Input dir="auto" {...form.field('name')} /></Field>
           <Field label="Mobile number" help="Customers can call it from your menu." error={form.errors.phone}><Input type="tel" autoComplete="tel" {...form.field('phone')} /></Field>
@@ -75,7 +75,7 @@ function KitchenForm({ kitchen }) {
           <Field label="Orders close at" help="On the evening before each day." error={form.errors.closing_time}><Input type="time" {...form.field('closing_time')} /></Field>
         </div>
       </Card>
-      <Card title="Menu color" className="md:p-8">
+      <Card title="Menu color">
         <div className="grid gap-6 lg:grid-cols-2">
           <ThemePicker legend="Choose one of six" value={form.values.menu_theme} onChange={(value) => form.set('menu_theme', value)} />
           <MenuPreview name={form.values.name} theme={form.values.menu_theme} />

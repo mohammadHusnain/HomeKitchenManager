@@ -18,7 +18,7 @@ export function MenuLinks() {
 export function PageButtons({ data, onTurn }) {
   if (data.pages <= 1) return null
   return (
-    <nav aria-label="Pages" className="mt-8 flex items-center justify-center gap-4">
+    <nav aria-label="Pages" className="mt-6 flex items-center justify-center gap-4">
       <Button look="quiet" disabled={data.page <= 1} onClick={() => onTurn(data.page - 1)}>Back</Button>
       <span className="tabular-nums">Page {data.page} of {data.pages}</span>
       <Button look="quiet" disabled={data.page >= data.pages} onClick={() => onTurn(data.page + 1)}>Next</Button>

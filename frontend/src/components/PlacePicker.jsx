@@ -16,7 +16,7 @@ export function PlacePicker({ value, onChange, error, help, isFilter = false, cl
   const city = cities.find((row) => value === row.id || value.startsWith(`${row.id}/`))
   const groups = city ? [...Map.groupBy(city.areas, (area) => area.group)] : []
   return (
-    <div className={cx('grid gap-4 sm:grid-cols-2', className)}>
+    <div className={cx('grid', isFilter ? 'grid-cols-2 gap-3' : 'gap-4 sm:grid-cols-2', className)}>
       <Field label="City" error={city ? undefined : error}>
         <Select value={city?.id ?? ''} disabled={!isReady} onChange={(event) => onChange(event.target.value)}>
           <option value="">{isFilter ? 'All cities' : 'Choose a city'}</option>

@@ -12,8 +12,13 @@
   font-display: swap;
 }
 
+/* Below a computer, fingers do the work: larger targets, and text that can be read at arm's length. */
+@media (width < 64rem) {
+  :root { --spacing-control: 2.5rem; --spacing-stepper: 8rem; --text-base: 0.9375rem; --text-base--line-height: 1.375rem; }
+}
+
 @layer base {
-  html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; scroll-padding-top: 96px; scroll-behavior: smooth; }
+  html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; scroll-padding-top: 72px; scroll-behavior: smooth; }
   html, body { overflow-x: clip; }
   html:has(dialog[open]) { overflow: hidden; }
   body {
@@ -25,6 +30,8 @@
   h1, h2, h3 { @apply font-heading font-medium; text-wrap: balance; letter-spacing: -0.03em; }
   p { text-wrap: pretty; }
   button, select, label[for], summary { cursor: pointer; }
+  /* iPhones zoom into a field with smaller text, and stay there. */
+  @media (width < 64rem) { input, select, textarea { font-size: 1rem; } }
   button:disabled, select:disabled { cursor: not-allowed; }
   /* Shown at once, never animated, so a keyboard user always knows the place. */
   :focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
@@ -81,8 +88,8 @@
   @media (width < 48rem) {
     .stack-table, .stack-table tbody, .stack-table tr { display: block; }
     .stack-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .stack-table tr { padding: 12px 0; border-bottom: 1px solid var(--color-line); }
-    .stack-table td { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 4px 0; text-align: right; }
+    .stack-table tr { padding: 8px 0; border-bottom: 1px solid var(--color-line); }
+    .stack-table td { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 2px 0; text-align: right; }
     .stack-table td::before { content: attr(data-label); color: var(--color-muted); text-align: left; flex-shrink: 0; }
     .stack-table td[data-label=''] { justify-content: flex-end; }
     .stack-table td[data-label='']::before { content: none; }
@@ -101,16 +108,16 @@
 
 /* Sizes that depend on the screen */
 @layer components {
-  .dialog-size { width: min(100vw - 32px, 32rem); max-height: min(100dvh - 32px, 44rem); }
+  .dialog-size { width: min(100vw - 32px, 28rem); max-height: min(100dvh - 32px, 44rem); }
   .dialog-size > div { max-height: min(100dvh - 32px, 44rem); }
   .drawer-size { width: 100%; max-width: none; height: auto; max-height: 90dvh; margin: auto 0 0; }
   .drawer-size > div { max-height: 90dvh; padding-bottom: env(safe-area-inset-bottom); }
   @media (width >= 40rem) {
-    .drawer-size { width: 28rem; height: 100dvh; max-height: none; margin: 0 0 0 auto; }
+    .drawer-size { width: 26rem; height: 100dvh; max-height: none; margin: 0 0 0 auto; }
     .drawer-size > div { height: 100%; max-height: none; }
   }
   .toast-area { bottom: calc(16px + env(safe-area-inset-bottom)); }
-  .has-phone-bar .toast-area { bottom: calc(80px + env(safe-area-inset-bottom)); }
+  .has-phone-bar .toast-area { bottom: calc(68px + env(safe-area-inset-bottom)); }
   .toast { transition: opacity 200ms var(--ease-standard), transform 200ms var(--ease-standard); }
   @starting-style { .toast { opacity: 0; transform: translateY(8px); } }
 }
@@ -121,9 +128,9 @@
   .order-bar { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
   /* Not "bottom-bar": Tailwind would read that as a distance from the bottom. */
   .phone-bar { padding-bottom: env(safe-area-inset-bottom); }
-  .app-main { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+  .app-main { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
   @media (width >= 64rem) {
-    .app-main { padding-bottom: 48px; }
+    .app-main { padding-bottom: 32px; }
     .has-phone-bar .toast-area { bottom: 16px; }
   }
 }
@@ -157,8 +164,8 @@
 
 /* Messages: the page stays as tall as the screen, and only the list and the conversation scroll. */
 @layer components {
-  .chat-size { height: calc(100dvh - 13rem - env(safe-area-inset-bottom)); min-height: 20rem; }
-  @media (width >= 64rem) { .chat-size { height: calc(100dvh - 17rem); min-height: 26rem; } }
+  .chat-size { height: calc(100dvh - 12.5rem - env(safe-area-inset-bottom)); min-height: 20rem; }
+  @media (width >= 64rem) { .chat-size { height: calc(100dvh - 9.5rem); min-height: 22rem; } }
   /* The box grows with the text, up to about six lines. */
   .grows { field-sizing: content; max-height: 10rem; resize: none; }
 }
@@ -166,5 +173,5 @@
 /* The film is never higher than 56% of the screen. The box of the map has its size before the map is there, so nothing jumps. */
 @layer components {
   .film-box { width: min(100%, calc(56svh * 16 / 9)); }
-  .street-map { height: clamp(22rem, 70vh, 36rem); isolation: isolate; }
+  .street-map { height: clamp(18rem, 60vh, 32rem); isolation: isolate; }
 }

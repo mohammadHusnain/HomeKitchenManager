@@ -17,8 +17,8 @@ export function LogoMark({ className = 'size-8' }) {
 export function Logo({ to = '/', short = false, tone = 'dark' }) {
   return (
     <Link to={to} aria-label="Home Kitchen Manager" className={cx('group flex min-h-control items-center gap-2 rounded-control no-underline', tone === 'light' ? 'text-surface' : 'text-ink')}>
-      <LogoMark className={cx('size-8 transition-transform duration-menu group-hover:-rotate-6', tone === 'light' ? 'text-surface' : 'text-coffee')} />
-      <span className="text-lg font-semibold tracking-tight whitespace-nowrap">
+      <LogoMark className={cx('transition-transform duration-menu group-hover:-rotate-6', tone === 'light' ? 'size-6 text-surface' : 'size-8 text-coffee')} />
+      <span className={cx('font-semibold tracking-tight whitespace-nowrap', tone !== 'light' && 'text-lg')}>
         <span className={cx(short && 'sr-only sm:not-sr-only')}>Home </span>Kitchen Manager
       </span>
     </Link>

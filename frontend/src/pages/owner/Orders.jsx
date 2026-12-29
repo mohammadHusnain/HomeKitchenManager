@@ -56,7 +56,7 @@ export default function Orders() {
                 ? <EmptyState title="No orders match" action={<Button look="quiet" onClick={() => update({ date: '', status: '' })}>Clear filters</Button>}>Choose another day or status.</EmptyState>
                 : <EmptyState plate="karahi" title="No orders yet" action={<Button to="/app/menu">Open weekly menu</Button>}>Put dishes on your menu and share its link. New orders appear here by themselves.</EmptyState>
             ) : (
-              <div className="rounded-card bg-surface px-4 py-2 md:p-6"><Table
+              <div className="rounded-card bg-surface px-4 py-2"><Table
                 caption="Orders"
                 rows={data.orders}
                 columns={[
@@ -90,7 +90,7 @@ export default function Orders() {
 /** How much to cook, day by day. Only accepted and cooking orders count. */
 function ToCook({ days }) {
   return (
-    <section aria-labelledby="to-cook" className="mb-8">
+    <section aria-labelledby="to-cook" className="mb-6">
       <h2 id="to-cook" className="mb-4 text-2xl">Portions to cook</h2>
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {days.map((day) => (

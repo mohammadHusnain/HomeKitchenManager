@@ -15,7 +15,7 @@ export function AppLayout({ links, extra, bottom, more, account, notice, toolbar
       <Sidebar links={links} extra={extra} account={account} />
       <div className="min-w-0 flex-1">
         {toolbar}
-        <main id="main" tabIndex={-1} className="app-main mx-auto max-w-page px-4 pt-6 outline-none md:px-8 md:pt-8">
+        <main id="main" tabIndex={-1} className="app-main mx-auto max-w-page px-4 pt-3 outline-none md:px-6 lg:pt-1">
           {notice}
           <Suspense fallback={<Skeleton rows={4} />}><Outlet /></Suspense>
         </main>

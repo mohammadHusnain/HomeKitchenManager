@@ -27,7 +27,7 @@ export default function Home() {
 
 function Section({ id, title, more, children }) {
   return (
-    <section aria-labelledby={id} className="mb-12">
+    <section aria-labelledby={id} className="mb-6">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-4"><h2 id={id} className="text-2xl">{title}</h2>{more && <TextLink to={more[0]}>{more[1]}</TextLink>}</div>
       {children}
     </section>
@@ -66,7 +66,7 @@ function Content({ data }) {
       {data.popular.length > 0 && <Section id="popular" title="Ordered most" more={['/portal/menu?sort=popular', 'See more']}><DishGrid dishes={data.popular} /></Section>}
       {data.newest.length > 0 && <Section id="newest" title="New dishes" more={['/portal/menu?sort=newest', 'See more']}><DishGrid dishes={data.newest} /></Section>}
       {data.last_orders.length > 0 && <Section id="last-orders" title="Your last orders" more={['/portal/orders?state=finished', 'See all']}><OrderList orders={data.last_orders} /></Section>}
-      <section aria-labelledby="help" className="flex flex-wrap items-center justify-between gap-6 rounded-dialog bg-coffee p-6 text-surface md:p-8">
+      <section aria-labelledby="help" className="flex flex-wrap items-center justify-between gap-6 rounded-dialog bg-coffee p-4 text-surface md:p-6">
         <div><h2 id="help" className="text-2xl">Do you need help?</h2><p className="mt-1">Write to us. You see the answer here at once.</p></div>
         <div className="flex flex-wrap gap-2"><SupportButton look="light" icon={LifeBuoy} /><Button look="light" to="/portal/messages">Your messages</Button></div>
       </section>
