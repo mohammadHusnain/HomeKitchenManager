@@ -1,6 +1,6 @@
 // Stage 7: attacks that need a real browser.
 import { expect } from '@playwright/test'
-import { addDays, todayInPakistan } from '../../shared/dates.js'
+import { addDays, mondayOf, todayInPakistan } from '../../shared/dates.js'
 import { expectGoodPage, logIn, logOut, newKitchen, test, watchErrors } from './helpers.js'
 
 const day = addDays(todayInPakistan(), 3)
@@ -25,7 +25,7 @@ test('script and image tags in names, notes and messages are shown as text and n
   await isSafe(`/k/${kitchen.slug}`, script)
   await isSafe(`/track/${order.tracking_code}`, script)
   await kitchen.logIn(page)
-  for (const [address, text] of [['/app', script], ['/app/orders', script], ['/app/menu', script], ['/app/dishes', script], ['/app/ingredients', image]]) await isSafe(address, text)
+  for (const [address, text] of [['/app', script], ['/app/orders', script], [`/app/menu?week=${mondayOf(day)}`, script], ['/app/dishes', script], ['/app/ingredients', image]]) await isSafe(address, text)
   await page.goto('/app/orders')
   await page.getByRole('button', { name: /^Details/ }).click()
   await expect(page.getByRole('dialog').getByText(`${image} Street 1`)).toBeVisible()

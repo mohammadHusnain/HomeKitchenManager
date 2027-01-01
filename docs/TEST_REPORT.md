@@ -22,7 +22,7 @@ In earlier runs some tests failed because of the tests themselves. One did not k
 
 After the change to coffee and cream (D145 to D148), lint, all 464 tests, the build and all Chromium browser tests ran again and passed. Those measure the contrast of the text on every page. Tablet and Edge were **not run again** after it.
 
-### The website on the internet (D185 to D187, 1 January 2027)
+### The website on the internet (D185 to D188, 1 January 2027)
 
 | No. | What was tried | Actual | Status | Evidence |
 | --- | --- | --- | --- | --- |
@@ -33,7 +33,9 @@ After the change to coffee and cream (D145 to D148), lint, all 464 tests, the bu
 | U5 | Go to the backend's computer directly, without the key or with a wrong one | 403 | Pass | By script, `api/hosting` |
 | U6 | Guess a password 13 times with made-up addresses | Refused from the 11th time | Pass | By script |
 | U7 | Open `/.env`, the database and the code on the website | 404 | Pass | By script |
-| U8 | The browser tests (`npm run test:e2e`), and a whole month on the free plan | | **Not run** | The pages did not change |
+| U8 | A whole month on the free plan | | **Not run** | It needs a month |
+| U9 | The rider login (D188) on the public address, at 1280 and 360 px | The footer and `/rider` lead to it, and Rider is chosen. Logging in with it was tried only on the local test server | Pass | By script, `riders.spec.js` |
+| U10 | After D188: `npm run lint`, `npm test` and all Chromium browser tests, one size after the other | Lint clean, 644 pass. Browser tests: 117 pass, 1 failed and 1 skipped on purpose on each size | Fixed: one failure was a mistake in a test, which opened the wrong week from Friday to Sunday. It passes now on both sizes. The other, J2 by keyboard on the phone size, lost one key press and then passed 6 of 6 times | `attacks.spec.js`, `keyboard.spec.js` |
 
 The trial customer, order and photo were removed from the public website afterwards.
 
