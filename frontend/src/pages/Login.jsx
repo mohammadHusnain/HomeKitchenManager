@@ -24,6 +24,7 @@ const googleProblems = {
 const looks = {
   customer: { side: 'What would you like to eat today?', ready: 'Your table is waiting', plate: 'dal', text: 'Order food and talk to the cooks.', after: 'New here?', link: ['/join', 'Register as a customer'] },
   kitchen: { side: 'What are you cooking today?', ready: 'Your kitchen is ready', plate: 'karahi', text: 'Manage your menu and your orders.', after: 'No kitchen yet?', link: ['/signup', 'Register your kitchen'] },
+  rider: { side: 'Who is waiting for dinner?', plate: 'biryani', text: 'See your deliveries and bring the food.', after: 'Riders get their login from the admin.', link: ['/contact', 'Ask for help'] },
 }
 
 /** Reads the message about the new account first, then the form. */
@@ -36,8 +37,9 @@ export default function Login() {
   const { state } = useLocation()
   const [params] = useSearchParams()
   const wanted = state?.from
-  const role = params.get('as') ?? (wanted?.startsWith('/app') ? 'kitchen' : 'customer')
-  const look = looks[role] ?? looks.customer
+  const asked = params.get('as') ?? (wanted?.startsWith('/app') ? 'kitchen' : wanted?.startsWith('/rider') ? 'rider' : 'customer')
+  const role = Object.hasOwn(looks, asked) ? asked : 'customer'
+  const look = looks[role]
   // Somebody who has just registered arrives here with the name and the email of the new account.
   const made = state?.made?.role === role ? state.made : null
   const [tried, setTried] = useState(null)
@@ -70,10 +72,10 @@ export default function Login() {
             : <Alert tone="good" title={`Your account is made, ${made.name.split(' ')[0]}`}>Log in to order your first meal.</Alert>)}
         </div>
       )}
-      <RoleChoice legend="Log in as" value={role} links={{ customer: '/login?as=customer', kitchen: '/login?as=kitchen' }} state={{ from: wanted }} />
+      <RoleChoice legend="Log in as" value={role} links={{ customer: '/login?as=customer', kitchen: '/login?as=kitchen', rider: '/login?as=rider' }} state={{ from: wanted }} />
       {googleProblem && !form.failure && <div className="mb-6"><Alert tone="bad">{googleProblem}</Alert></div>}
       {/* Only customers can use Google. See docs/DECISIONS.md. */}
-      {role !== 'kitchen' && <GoogleButton to={wanted} />}
+      {role === 'customer' && <GoogleButton to={wanted} />}
       <form onSubmit={form.submit} noValidate className="flex flex-col gap-4">
         {form.failure && <Alert tone="bad">{form.failure}</Alert>}
         <Field label="Email" error={form.errors.email}><Input type="email" autoComplete="username" {...form.field('email')} /></Field>

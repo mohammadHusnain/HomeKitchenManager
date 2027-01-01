@@ -19,3 +19,6 @@ coverage/
 
 # The original PDFs. Their text is in docs/PRD.md and docs/BLUEPRINT.md
 /*.pdf
+
+# The link to the project on Vercel, and its secrets
+.vercel/
