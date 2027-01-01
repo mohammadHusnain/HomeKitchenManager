@@ -5,6 +5,7 @@ import helmet from 'helmet'
 import { config } from './config.js'
 import { serveFrontend } from './frontend.js'
 import { AppError } from './lib/errors.js'
+import { passGate } from './lib/gate.js'
 import { handleErrors } from './middleware/errors.js'
 import { addLimits } from './middleware/limits.js'
 import { sameOrigin } from './middleware/same-origin.js'
@@ -43,8 +44,9 @@ const securityHeaders = helmet({
 })
 
 /** Builds the backend. server.js starts it. The tests use it without a port, most of them without limits. */
-export function createApp({ hasLimits = true } = {}) {
+export function createApp({ hasLimits = true, gateKey = config.gateKey } = {}) {
   const app = express()
+  app.use((request, response, next) => { if (passGate(request, gateKey)) next(); else response.status(403).end() })
   // Behind HTTPS there is one proxy in front of us. It tells us the visitor's real address.
   if (config.isHttps) app.set('trust proxy', 1)
   app.use(securityHeaders)

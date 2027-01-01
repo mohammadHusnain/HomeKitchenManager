@@ -50,6 +50,30 @@ const write = async (page, text) => {
   await page.getByRole('button', { name: 'Send', exact: true }).click()
 }
 
+test('a rider finds the login in the footer, and it opens the deliveries', async ({ browser }) => {
+  const page = await openTab(browser)
+  const errors = watchErrors(page)
+  await page.goto('/')
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Log in as a rider' }).click()
+  await expect(page.getByRole('navigation', { name: 'Log in as' }).getByRole('link', { name: 'Rider' })).toHaveAttribute('aria-current', 'true')
+  await expect(page.getByText('Riders get their login from the admin.')).toBeVisible()
+  await expectGoodPage(page)
+  await page.getByLabel('Email').fill(accounts.lahoreRider.email)
+  await page.getByLabel('Password', { exact: true }).fill(passwordOf(accounts.lahoreRider.email))
+  await page.getByRole('main').getByRole('button', { name: 'Log in' }).click()
+  await expect(page).toHaveURL(/\/rider/)
+  await expect(page.getByRole('button', { name: 'Available' })).toBeVisible()
+  expect(errors.filter((error) => !error.includes('401'))).toEqual([])
+})
+
+test('a page for riders leads to the login for riders, and nobody can register as one', async ({ browser }) => {
+  const page = await openTab(browser)
+  await page.goto('/rider')
+  await expect(page.getByRole('navigation', { name: 'Log in as' }).getByRole('link', { name: 'Rider' })).toHaveAttribute('aria-current', 'true')
+  await page.goto('/join')
+  await expect(page.getByRole('navigation', { name: 'Register as' }).getByRole('link')).toHaveText(['Customer', 'Kitchen manager'])
+})
+
 test('an order goes from the kitchen to the door, and everybody sees every step at once', async ({ browser }) => {
   test.setTimeout(60_000)
   const rider = await openTab(browser, road[0])

@@ -2,11 +2,11 @@
 import { categoryNames } from '../../../shared/schemas.js'
 import { distanceKm, servesPlace } from '../../../shared/places.js'
 import { addDays, closesAt, isClosed } from '../../../shared/dates.js'
-import { findKitchen, findKitchenBySlug, listOpenKitchens } from '../db/kitchens.js'
+import { findKitchenBySlug, listOpenKitchens } from '../db/kitchens.js'
 import { listMenusOfOpenKitchens, listMostOrdered } from '../db/menu.js'
 import { clock, today } from '../lib/clock.js'
 import { notFound } from '../lib/errors.js'
-import { isMonthFull } from './kitchens.js'
+import { findFullKitchens } from './kitchens.js'
 
 const LONGEST_LIST = 60
 const PAGE = 12
@@ -21,20 +21,14 @@ const kitchenView = ({ name, slug, area, place, delivery_km, delivery_fee_paisa,
  */
 function openDishes() {
   const now = clock.now()
-  const kitchens = new Map()
-  const kitchenOf = (id) => {
-    if (!kitchens.has(id)) {
-      const kitchen = findKitchen(id)
-      kitchens.set(id, { ...kitchen, isFull: isMonthFull(kitchen) })
-    }
-    return kitchens.get(id)
-  }
+  const isFull = findFullKitchens()
+  const kitchens = new Map(listOpenKitchens().filter((kitchen) => !isFull(kitchen)).map((kitchen) => [kitchen.id, kitchen]))
   const place = new Map(listMostOrdered(addDays(today(), -28)).map((row, index) => [row.dish_id, index + 1]))
 
   const dishes = new Map()
   for (const item of listMenusOfOpenKitchens(today(), addDays(today(), 6))) {
-    const kitchen = kitchenOf(item.kitchen_id)
-    if (kitchen.isFull || isClosed(item.menu_date, kitchen.closing_time, now)) continue
+    const kitchen = kitchens.get(item.kitchen_id)
+    if (!kitchen || isClosed(item.menu_date, kitchen.closing_time, now)) continue
     if (!dishes.has(item.dish_id)) dishes.set(item.dish_id, {
       dish_id: item.dish_id, dish_name: item.dish_name, category: item.category, description: item.description, photo: item.photo,
       price_paisa: item.price_paisa, popularity: place.get(item.dish_id) ?? null,

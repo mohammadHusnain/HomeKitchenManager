@@ -30,6 +30,8 @@ export const countOrdersForDay = (kitchenId, date) => one(`
   SELECT COUNT(*) AS count FROM orders WHERE kitchen_id = ? AND delivery_date = ? AND status NOT IN ('rejected', 'cancelled')`, kitchenId, date).count
 
 /** Every order counts toward the plan limit, also a cancelled one. */
+/** For every kitchen that has some: [{ kitchen_id, count }] */
+export const countOrdersOfAllSince = (moment) => all('SELECT kitchen_id, COUNT(*) AS count FROM orders WHERE created_at >= ? GROUP BY kitchen_id', moment)
 export const countOrdersSince = (kitchenId, moment) => one('SELECT COUNT(*) AS count FROM orders WHERE kitchen_id = ? AND created_at >= ?', kitchenId, moment).count
 export const countAllOrders = (since) => one('SELECT COUNT(*) AS total, COALESCE(SUM(created_at >= ?), 0) AS this_month FROM orders', since)
 

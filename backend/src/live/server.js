@@ -1,8 +1,10 @@
 // The WebSocket at /api/live. It uses the same login, the same rules and the same services as the normal API.
 import { WebSocketServer } from 'ws'
 import { conversationIdSchema, locationSchema, messageSchema, readSchema } from '../../../shared/schemas.js'
+import { config } from '../config.js'
 import { check } from '../lib/check.js'
 import { AppError } from '../lib/errors.js'
+import { passGate } from '../lib/gate.js'
 import { createLimiter } from '../lib/limiter.js'
 import { isOwnPage } from '../middleware/same-origin.js'
 import { readSession } from '../middleware/session.js'
@@ -52,13 +54,14 @@ function answer(user, socket, data) {
 const tokenOf = (request) => request.headers.cookie?.match(/(?:^|;\s*)session=([^;]+)/)?.[1]
 
 /** Adds the WebSocket to a running server. Returns a function that closes every connection. */
-export function attachLive(server) {
+export function attachLive(server, gateKey = config.gateKey) {
   const live = new WebSocketServer({ noServer: true, maxPayload: 16 * 1024 })
   const allow = createLimiter(60, 10_000)
 
   server.on('upgrade', (request, socket, head) => {
     socket.on('error', () => socket.destroy())
     const refuse = (status) => socket.end(`HTTP/1.1 ${status}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n`)
+    if (!passGate(request, gateKey)) return refuse('403 Forbidden')
     if (request.url.split('?')[0] !== '/api/live') return refuse('404 Not Found')
     // Without this, another website could connect with the cookie of its visitor.
     if (!isOwnPage(request.headers.origin, request.headers.host)) return refuse('403 Forbidden')

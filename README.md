@@ -87,6 +87,7 @@ The tests make their own temporary databases. They never touch the folder `data`
 | `frontend/` | The pages, made with React and Tailwind CSS |
 | `backend/` | The server, made with Express, and the SQLite database |
 | `shared/` | Rules that both sides use: costing, dates and form checks |
+| `api/`, `hosting/` | The website on the internet: see [DEPLOYMENT.md](docs/DEPLOYMENT.md) |
 | `tests/` | `unit`, `api` and `e2e` (whole journeys in a browser) |
 | `docs/` | The plan, the decisions, the reports and the learning notes |
 | `data/` | The database, the secrets, the demo passwords and the saved emails. Git ignores it. Never share it |
@@ -137,5 +138,7 @@ Both are off until you set them up. Copy `.env.example` to `.env`, fill in the l
 | The reports of the demo kitchen are empty | The demo data is older than four weeks. Make a fresh set, as described above |
 
 ## Credits
+
+The website also runs on the internet: https://home-kitchen-manager-sable.vercel.app. How, and how to bring a new version, is in [DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 The photographs are listed with their licenses in [IMAGE_CREDITS.md](docs/IMAGE_CREDITS.md). The code was written with the help of AI tools, as described in [AI_USE.md](docs/AI_USE.md).
