@@ -1,0 +1,14 @@
+# Private or not needed on the internet. Vercel never gets these files.
+/data
+/docs
+/tests
+/test-results
+/*.pdf
+.env
+.env.*
+node_modules
+dist
+dist-prerender
+/playwright.config.js
+/playwright.browsers.config.js
+/vitest.config.js

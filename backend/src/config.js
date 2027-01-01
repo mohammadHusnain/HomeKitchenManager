@@ -18,6 +18,8 @@ export const config = {
   // Set SITE_HTTPS=true when the site is hosted behind HTTPS.
   isHttps: env.SITE_HTTPS === 'true',
   isDev,
+  // Set by hosting/computer.js. Requests without this key are refused.
+  gateKey: env.GATE_KEY || null,
   // Links in emails start with this. It is never taken from a request, because a request can lie about it.
   siteUrl: (env.SITE_URL || `http://localhost:${isDev ? 5180 : port}`).replace(/\/+$/, ''),
   // Without a mail server, emails are saved as files in data/outbox.

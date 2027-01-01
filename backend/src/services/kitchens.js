@@ -1,7 +1,7 @@
 import { plans } from '../../../shared/plans.js'
 import { countActiveDishes } from '../db/dishes.js'
 import { findKitchen, setPlan, updateKitchen } from '../db/kitchens.js'
-import { countOrdersSince } from '../db/orders.js'
+import { countOrdersOfAllSince, countOrdersSince } from '../db/orders.js'
 import { monthStart } from '../lib/clock.js'
 
 export const kitchenView = (kitchen) => ({
@@ -12,9 +12,15 @@ export const kitchenView = (kitchen) => ({
 const ordersThisMonth = (kitchen) => countOrdersSince(kitchen.id, monthStart())
 
 /** True when the Free plan's orders of this month are used up. */
-export function isMonthFull(kitchen) {
+export function isMonthFull(kitchen, orders) {
   const limit = plans[kitchen.plan].order_limit
-  return limit !== null && ordersThisMonth(kitchen) >= limit
+  return limit !== null && (orders ?? ordersThisMonth(kitchen)) >= limit
+}
+
+/** The same for many kitchens, with one question to the database: returns isFull(kitchen). */
+export function findFullKitchens() {
+  const orders = new Map(countOrdersOfAllSince(monthStart()).map((row) => [row.kitchen_id, row.count]))
+  return (kitchen) => isMonthFull(kitchen, orders.get(kitchen.id) ?? 0)
 }
 
 export const getSettings = (kitchen) => ({

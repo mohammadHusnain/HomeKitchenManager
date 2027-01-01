@@ -22,6 +22,21 @@ In earlier runs some tests failed because of the tests themselves. One did not k
 
 After the change to coffee and cream (D145 to D148), lint, all 464 tests, the build and all Chromium browser tests ran again and passed. Those measure the contrast of the text on every page. Tablet and Edge were **not run again** after it.
 
+### The website on the internet (D185 to D187, 1 January 2027)
+
+| No. | What was tried | Actual | Status | Evidence |
+| --- | --- | --- | --- | --- |
+| U1 | `npm run lint` and `npm test` | No message; 644 pass, 0 fail | Pass | |
+| U2 | On the public address: register, order, kitchen, rider, delivery, with three live connections | Every step works. The kitchen's page heard of the order after 0.1 s. Half of the requests took less than 0.12 s | Fixed: changes were refused at first, because Vercel names its own computer in a header | By script, `api/hosting` |
+| U3 | The computer sleeps, also by itself after its time | Order, login and photo are still there. The waking visit took 4.7 s | Pass | By script, `api/hosting` |
+| U4 | Write until the computer stops by itself | The last saved row was there afterwards (36 quick writes, one try) | Pass | By script |
+| U5 | Go to the backend's computer directly, without the key or with a wrong one | 403 | Pass | By script, `api/hosting` |
+| U6 | Guess a password 13 times with made-up addresses | Refused from the 11th time | Pass | By script |
+| U7 | Open `/.env`, the database and the code on the website | 404 | Pass | By script |
+| U8 | The browser tests (`npm run test:e2e`), and a whole month on the free plan | | **Not run** | The pages did not change |
+
+The trial customer, order and photo were removed from the public website afterwards.
+
 ### Riders, deliveries and smaller pages (D167 to D184, 30 December 2026)
 
 | Command | Result |
@@ -435,4 +450,4 @@ None of them is critical or high. O3 (a copied login) and O4 (a forgotten passwo
 | O13 | Low | The map shows the middle of an area, not the house, and there is no route | Kitchens and customers give an area and a written address. Routes need another service |
 | O10 | Low | Registering says when an email is already taken | It helps honest people, and is limited to 10 tries an hour (D122) |
 
-A public launch would also need hosting, HTTPS, backups, a privacy policy and real payments. This is a project for one computer.
+A real business would also need a paid host, its own backups, a privacy policy and real payments. The website on the internet is a demonstration, see [DEPLOYMENT.md](DEPLOYMENT.md).
